@@ -86,7 +86,10 @@ def account(code):
     return found
 
 
-fiscalyear = set_fiscalyear_invoice_sequences(create_fiscalyear())
+# In Mexico the fiscal year is the calendar year
+year = dt.date.today().year
+fiscalyear = set_fiscalyear_invoice_sequences(create_fiscalyear(
+        today=(dt.date(year, 1, 1), dt.date(year, 12, 31))))
 fiscalyear.click('create_period')
 AccountConfig = Model.get('account.configuration')
 account_config = AccountConfig(1)

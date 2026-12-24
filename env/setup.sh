@@ -11,11 +11,11 @@ echo "==> Entorno virtual"
 [ -x "$VENV/bin/python" ] || uv venv -q -p 3.12 "$VENV"
 uv pip install -q -p "$VENV/bin/python" \
     "trytond~=8.2.0" "trytond_account_invoice~=8.2.0" "proteus~=8.2.0" \
-    lxml cryptography xlrd segno weasyprint
+    lxml cryptography xlrd segno weasyprint openpyxl
 
 echo "==> Enlazando los módulos"
 MODULES="$("$VENV/bin/python" -c 'import trytond.modules as m, os; print(os.path.dirname(m.__file__))')"
-for module in account_invoice_mx_cfdi account_mx_electronic account_mx; do
+for module in account_invoice_mx_cfdi account_mx_electronic account_mx account_mx_reports; do
     ln -sfn "$REPO_DIR/$module" "$MODULES/$module"
 done
 
