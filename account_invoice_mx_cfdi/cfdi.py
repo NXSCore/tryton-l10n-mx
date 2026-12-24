@@ -19,6 +19,7 @@ from lxml import etree
 
 CFDI_NS = 'http://www.sat.gob.mx/cfd/4'
 PAGO_NS = 'http://www.sat.gob.mx/Pagos20'
+LOCAL_NS = 'http://www.sat.gob.mx/implocal'
 XSI_NS = 'http://www.w3.org/2001/XMLSchema-instance'
 TFD_NS = 'http://www.sat.gob.mx/TimbreFiscalDigital'
 CFDI_SCHEMA_LOCATION = (
@@ -27,6 +28,9 @@ CFDI_SCHEMA_LOCATION = (
 PAGO_SCHEMA_LOCATION = (
     'http://www.sat.gob.mx/Pagos20 '
     'http://www.sat.gob.mx/sitio_internet/cfd/Pagos/Pagos20.xsd')
+LOCAL_SCHEMA_LOCATION = (
+    'http://www.sat.gob.mx/implocal '
+    'http://www.sat.gob.mx/sitio_internet/cfd/implocal/implocal.xsd')
 TFD_SCHEMA_LOCATION = (
     'http://www.sat.gob.mx/TimbreFiscalDigital '
     'http://www.sat.gob.mx/sitio_internet/cfd/TimbreFiscalDigital/'
@@ -66,6 +70,18 @@ class Tax:
     tipo_factor: str         # Tasa, Cuota, Exento
     tasa: Decimal            # siempre positiva, p. ej. 0.160000
     base: Decimal
+    importe: Decimal         # positivo
+    retencion: bool = False
+
+
+@dataclass
+class ImpuestoLocal:
+    """Impuesto o derecho estatal o municipal.
+
+    No va en los conceptos sino en el complemento «Impuestos Locales» 1.0.
+    """
+    nombre: str
+    tasa: Decimal            # en porcentaje y positiva, p. ej. 2.50
     importe: Decimal         # positivo
     retencion: bool = False
 
@@ -149,6 +165,8 @@ class Comprobante:
     # Receptor extranjero
     residencia_fiscal: str = None
     num_reg_id_trib: str = None
+    # Complemento «Impuestos Locales» 1.0
+    locales: list = field(default_factory=list)
     # Complemento para recepción de pagos 2.0
     pagos: list = field(default_factory=list)
 
@@ -268,8 +286,19 @@ def totals(comprobante):
         (i for k, (b, i) in traslados.items() if k[1] != 'Exento'),
         Decimal(0))
     total_retenidos = sum(retenciones.values(), Decimal(0))
-    total = subtotal + total_trasladados - total_retenidos
+    locales = {False: OrderedDict(), True: OrderedDict()}
+    for tax in comprobante.locales:
+        group = locales[tax.retencion]
+        key = (tax.nombre, money(tax.tasa))
+        group[key] = group.get(key, Decimal(0)) + money(tax.importe)
+    total_locales = {
+        k: sum(v.values(), Decimal(0)) for k, v in locales.items()}
+    total = (
+        subtotal + total_trasladados - total_retenidos
+        + total_locales[False] - total_locales[True])
     return {
+        'locales': locales,
+        'total_locales': total_locales,
         'subtotal': subtotal,
         'traslados': traslados,
         'retenciones': retenciones,
@@ -277,6 +306,26 @@ def totals(comprobante):
         'total_retenidos': total_retenidos,
         'total': total,
         }
+
+
+def _build_locales(parent, totals):
+    "Nodo implocal:ImpuestosLocales"
+    def i(tag):
+        return '{%s}%s' % (LOCAL_NS, tag)
+
+    node = etree.SubElement(parent, i('ImpuestosLocales'))
+    _set(node, 'version', '1.0')
+    _set(node, 'TotaldeRetenciones', fmt(totals['total_locales'][True]))
+    _set(node, 'TotaldeTraslados', fmt(totals['total_locales'][False]))
+    for retencion, tag, name, rate in [
+            (True, 'RetencionesLocales', 'ImpLocRetenido', 'TasadeRetencion'),
+            (False, 'TrasladosLocales', 'ImpLocTrasladado', 'TasadeTraslado'),
+            ]:
+        for (nombre, tasa), importe in totals['locales'][retencion].items():
+            child = etree.SubElement(node, i(tag))
+            _set(child, name, clean(nombre, 250))
+            _set(child, rate, fmt(tasa))
+            _set(child, 'Importe', fmt(importe))
 
 
 def concepto_pago():
@@ -424,6 +473,9 @@ def build(comprobante, csd=None):
     if comprobante.pagos:
         nsmap['pago20'] = PAGO_NS
         schema_location += ' ' + PAGO_SCHEMA_LOCATION
+    if comprobante.locales:
+        nsmap['implocal'] = LOCAL_NS
+        schema_location += ' ' + LOCAL_SCHEMA_LOCATION
     # El SAT exige importes "0" y cantidad "1", sin decimales, en el tipo P
     exp, exp_unit = (
         (Decimal(1), Decimal(1)) if comprobante.tipo_comprobante == 'P'
@@ -537,9 +589,12 @@ def build(comprobante, csd=None):
                 if factor != 'Exento':
                     _set(n, 'TasaOCuota', tasa)
                     _set(n, 'Importe', fmt(importe))
-    if comprobante.pagos:
-        _build_pagos(
-            etree.SubElement(root, _c('Complemento')), comprobante.pagos)
+    if comprobante.locales or comprobante.pagos:
+        complemento = etree.SubElement(root, _c('Complemento'))
+        if comprobante.locales:
+            _build_locales(complemento, t)
+        if comprobante.pagos:
+            _build_pagos(complemento, comprobante.pagos)
     return root
 
 
@@ -572,6 +627,12 @@ _ATTRS = {
     'Comprobante/Traslado': [
         'Base', 'Impuesto', 'TipoFactor', 'TasaOCuota', 'Importe'],
     'Comprobante/Retencion': ['Impuesto', 'Importe'],
+    }
+# Orden de atributos según implocal.xslt
+_LOCAL_ATTRS = {
+    'ImpuestosLocales': ['version', 'TotaldeRetenciones', 'TotaldeTraslados'],
+    'RetencionesLocales': ['ImpLocRetenido', 'TasadeRetencion', 'Importe'],
+    'TrasladosLocales': ['ImpLocTrasladado', 'TasadeTraslado', 'Importe'],
     }
 # Orden de atributos según Pagos20.xslt; los nodos van en el orden del XML
 _PAGO_ATTRS = {
@@ -610,6 +671,10 @@ def _walk_cfdi(node, parts, in_concepto=False):
     if etree.QName(node).namespace != CFDI_NS:
         return
     if tag == 'Complemento':
+        for local in node.iterfind('{%s}ImpuestosLocales' % LOCAL_NS):
+            for child in local.iter('{%s}*' % LOCAL_NS):
+                for attr in _LOCAL_ATTRS[etree.QName(child).localname]:
+                    _add(parts, child.get(attr))
         for pagos in node.iterfind('{%s}Pagos' % PAGO_NS):
             for child in pagos.iter('{%s}*' % PAGO_NS):
                 for attr in _PAGO_ATTRS.get(etree.QName(child).localname, []):
@@ -648,8 +713,8 @@ def cadena_original(root, xslt_path=None):
 
     Si `xslt_path` apunta al cadenaoriginal_4_0.xslt oficial del SAT (y sus
     includes descargados localmente) se usa; si no, se usa la
-    implementación en Python, suficiente para el nodo Comprobante y el
-    complemento de pagos.
+    implementación en Python, suficiente para el nodo Comprobante y los
+    complementos de pagos e impuestos locales.
     """
     if xslt_path:
         transform = etree.XSLT(etree.parse(xslt_path))

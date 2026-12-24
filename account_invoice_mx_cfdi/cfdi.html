@@ -97,6 +97,7 @@ td, th { vertical-align: top; text-align: left; padding: 0; }
 <tr><td>Subtotal</td><td class="n">${numero(cfdi.get('SubTotal'))}</td></tr>
 <tr py:for="t in traslados"><td>${tax_name(t)}</td><td class="n">${numero(t.get('Importe'))}</td></tr>
 <tr py:for="t in retenciones"><td>Retención ${tax_name(t)}</td><td class="n">-${numero(t.get('Importe'))}</td></tr>
+<tr py:for="t in locales"><td>${t.get('ImpLocTrasladado') or 'Retención ' + t.get('ImpLocRetenido')} ${numero(t.get('TasadeTraslado') or t.get('TasadeRetencion'), 0)} %</td><td class="n">${'-' if t.get('ImpLocRetenido') else ''}${numero(t.get('Importe'))}</td></tr>
 <tr class="total"><td>Total ${cfdi.get('Moneda')}</td><td class="n">${numero(cfdi.get('Total'))}</td></tr></table>
 <p>${importe_en_letra}</p>
 <div class="box stamp"><table><tr><td class="qr">${qr}</td><td>

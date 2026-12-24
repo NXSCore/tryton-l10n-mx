@@ -13,6 +13,9 @@
         <record model="ir.message" id="msg_tax_impuesto">
             <field name="text">El impuesto "%(tax)s" no tiene clave de Impuesto SAT.</field>
         </record>
+        <record model="ir.message" id="msg_tax_local">
+            <field name="text">El impuesto local "%(tax)s" de la factura "%(invoice)s" debe ser un porcentaje y no se admite en facturas a público en general.</field>
+        </record>
         <record model="ir.message" id="msg_total_mismatch">
             <field name="text">El total del CFDI (%(cfdi)s) no coincide con el de la factura "%(invoice)s" (%(total)s). Configure el redondeo de impuestos "Por línea" en la configuración contable.</field>
         </record>

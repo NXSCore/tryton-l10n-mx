@@ -250,6 +250,34 @@ class Invoice(ComprobanteMixin, metaclass=PoolMeta):
             'global_anio': date.year,
             }
 
+    def _mx_locales(self, sign):
+        "Impuestos locales de todas las líneas"
+        pool = Pool()
+        Tax = pool.get('account.tax')
+        locales = []
+        with Transaction().set_context(**self._get_tax_context()):
+            for line in self.lines:
+                if line.type != 'line':
+                    continue
+                quantity = Decimal(str(line.quantity)) * sign
+                for row in Tax.compute(
+                        Tax.browse(line.taxes), line.unit_price, quantity,
+                        line.tax_date):
+                    tax = row['tax']
+                    if not tax.mx_local:
+                        continue
+                    if (tax.type != 'percentage'
+                            or self.party.mx_receptor == 'publico'):
+                        raise CFDIError(gettext(
+                                'account_invoice_mx_cfdi.msg_tax_local',
+                                invoice=self.rec_name, tax=tax.rec_name))
+                    locales.append(cfdi.ImpuestoLocal(
+                            nombre=tax.description,
+                            tasa=abs(tax.rate) * 100,
+                            importe=abs(row['amount']),
+                            retencion=tax.rate < 0))
+        return locales
+
     def _mx_conceptos(self, sign):
         pool = Pool()
         Tax = pool.get('account.tax')
@@ -264,13 +292,18 @@ class Invoice(ComprobanteMixin, metaclass=PoolMeta):
                         Tax.browse(line.taxes), line.unit_price, quantity,
                         line.tax_date):
                     tax = row['tax']
+                    if tax.mx_local:
+                        continue
                     if not tax.mx_impuesto:
                         raise CFDIError(gettext(
                                 'account_invoice_mx_cfdi.msg_tax_impuesto',
                                 tax=tax.rec_name))
                     retencion = row['amount'] < 0 or (tax.rate or 0) < 0
+                    base = row['base']
                     if tax.type == 'fixed':
+                        # La base de una cuota es la cantidad
                         factor, tasa = 'Cuota', abs(tax.amount or 0)
+                        base = quantity
                     else:
                         factor, tasa = tax.mx_tipo_factor or 'Tasa', abs(
                             tax.rate or 0)
@@ -278,7 +311,7 @@ class Invoice(ComprobanteMixin, metaclass=PoolMeta):
                             impuesto=tax.mx_impuesto.code,
                             tipo_factor=factor,
                             tasa=tasa,
-                            base=abs(row['base']),
+                            base=abs(base),
                             importe=abs(row['amount']),
                             retencion=retencion))
                 if self.party.mx_receptor == 'publico':
@@ -381,6 +414,7 @@ class Invoice(ComprobanteMixin, metaclass=PoolMeta):
             condiciones_pago=(
                 self.payment_term.name[:1000] if self.payment_term else None),
             conceptos=self._mx_conceptos(sign),
+            locales=self._mx_locales(sign),
             **self._mx_receptor())
         if self.party.mx_receptor == 'publico' and sign > 0:
             if metodo == 'PPD':

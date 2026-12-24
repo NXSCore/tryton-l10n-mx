@@ -154,6 +154,8 @@ class CFDIReport(Report):
                     '{*}Impuestos/{*}Traslados/{*}Traslado'),
                 'retenciones': root.findall(
                     '{*}Impuestos/{*}Retenciones/{*}Retencion'),
+                'locales': root.findall(
+                    './/{%s}ImpuestosLocales/*' % cfdi.LOCAL_NS),
                 'relacionados': root.find('{*}CfdiRelacionados'),
                 'domicilio': (
                     ', '.join(address.full_address.splitlines())

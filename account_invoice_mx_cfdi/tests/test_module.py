@@ -75,6 +75,22 @@ class CFDITestCase(unittest.TestCase):
             '001|100.00|100.00|'
             '1000.00|002|Tasa|0.160000|160.00|160.00||')
 
+    def test_locales(self):
+        comprobante = sample_comprobante()
+        local = cfdi.ImpuestoLocal
+        comprobante.locales = [
+            local('ISH', Decimal('3.5'), Decimal('30.00')),
+            local('ISH', Decimal('3.5'), Decimal('5.00')),
+            local('5 al millar', Decimal('0.5'), Decimal('5.00'), True),
+            local('Cedular', Decimal('2.5'), Decimal('25.00'), True)]
+        t = cfdi.totals(comprobante)
+        self.assertEqual(t['total'], Decimal('1115.00'))
+        root = cfdi.build(comprobante, self.csd)
+        self.assertEqual(root.get('Total'), '1115.00')
+        self.assertTrue(cfdi.cadena_original(root).endswith(
+                '|160.00|160.00|1.0|30.00|35.00|'
+                '5 al millar|0.50|5.00|Cedular|2.50|25.00|ISH|3.50|35.00||'))
+
     def test_pago(self):
         iva = cfdi.Tax('002', 'Tasa', Decimal('0.16'), Decimal('1000'),
             Decimal('160'))
