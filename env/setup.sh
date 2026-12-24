@@ -52,7 +52,7 @@ touch "$ENV_DIR/db/$DB_NAME.sqlite"
 echo admin > "$ENV_DIR/.adminpass"
 TRYTONPASSFILE="$ENV_DIR/.adminpass" "$VENV/bin/trytond-admin" \
     -c "$ENV_DIR/trytond.conf" -d "$DB_NAME" --all --email admin@example.com \
-    -l es -v 2>&1 | grep -v "^INFO" || true
+    -l es es_419 -v 2>&1 | grep -v "^INFO" || true
 
 echo "==> Datos demo"
 "$VENV/bin/python" "$ENV_DIR/demo_data.py" "$ENV_DIR/trytond.conf" "$DB_NAME"

@@ -46,6 +46,10 @@ address.postal_code = '42501'
 address.city = 'Pachuca'
 emisor.save()
 create_company(party=emisor, currency='MXN')
+Currency = Model.get('currency.currency')
+mxn, = Currency.find([('code', '=', 'MXN')])
+mxn.symbol = '$'
+mxn.save()
 company = get_company()
 cer, key, password = create_test_csd()
 os.makedirs(os.path.join(ENV_DIR, 'csd'), exist_ok=True)
@@ -181,10 +185,12 @@ for item in ConfigItem.find([('state', '!=', 'done')]):
     item.state = 'done'
     item.save()
 Lang = Model.get('ir.lang')
-es, = Lang.find([('code', '=', 'es')])
-if not es.translatable:
-    es.translatable = True
-    es.save()
+# Formato de México: 1,234.56 y el signo de pesos antes del importe
+es, = Lang.find([('code', '=', 'es_419')])
+es.translatable = True
+es.p_cs_precedes = es.n_cs_precedes = True
+es.p_sep_by_space = es.n_sep_by_space = False
+es.save()
 User = Model.get('res.user')
 admin, = User.find([('login', '=', 'admin')])
 admin.language = es
