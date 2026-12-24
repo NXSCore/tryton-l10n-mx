@@ -8,26 +8,26 @@ from trytond.pool import PoolMeta
 class Party(metaclass=PoolMeta):
     __name__ = 'party.party'
     mx_regimen_fiscal = fields.Many2One(
-        'mx.sat.code', "Régimen Fiscal (SAT)", ondelete='RESTRICT',
+        'mx.sat.code', "Tax Regime (SAT)", ondelete='RESTRICT',
         domain=[('catalog', '=', 'c_RegimenFiscal')],
-        help="Régimen fiscal tal como aparece en la Constancia de "
-        "Situación Fiscal.")
+        help='The tax regime as it appears on the "Constancia de Situación '
+        'Fiscal".')
     mx_uso_cfdi = fields.Many2One(
-        'mx.sat.code', "Uso CFDI", ondelete='RESTRICT',
+        'mx.sat.code', "CFDI Use", ondelete='RESTRICT',
         domain=[('catalog', '=', 'c_UsoCFDI')],
-        help="Uso CFDI por defecto para las facturas de este tercero.")
+        help="The default CFDI use for the invoices of this party.")
 
     mx_tipo_receptor = fields.Selection([
-            (None, "Nacional con RFC"),
-            ('publico', "Público en general"),
-            ('extranjero', "Extranjero sin RFC"),
-            ], "Tipo de receptor CFDI", sort=False,
-        help="Con «Público en general» o «Extranjero» se factura con el RFC "
-        "genérico del SAT.")
+            (None, "National with RFC"),
+            ('publico', "General Public"),
+            ('extranjero', "Foreign without RFC"),
+            ], "CFDI Recipient Type", sort=False,
+        help='With "General Public" or "Foreign" the invoice uses the generic '
+        "RFC of the SAT.")
 
     @property
     def mx_receptor(self):
-        "'publico', 'extranjero' o None si es un receptor con RFC propio"
+        "Return 'publico', 'extranjero' or None for a recipient with RFC"
         return {
             'XAXX010101000': 'publico',
             'XEXX010101000': 'extranjero',
@@ -36,14 +36,14 @@ class Party(metaclass=PoolMeta):
     @property
     def mx_rfc(self):
         for identifier in self.identifiers:
-            # Tryton >= 7.x renombra mx_rfc a mx_vat
+            # Tryton >= 7.x renames mx_rfc to mx_vat
             if identifier.type in {'mx_vat', 'mx_rfc'}:
                 return identifier.code.upper().replace('-', '').replace(
                     ' ', '')
 
     @property
     def mx_persona(self):
-        "'fisica' (RFC de 13) o 'moral' (RFC de 12)"
+        "Return 'fisica' (RFC of 13) or 'moral' (RFC of 12)"
         rfc = self.mx_rfc
         if rfc:
             return 'fisica' if len(rfc) == 13 else 'moral'

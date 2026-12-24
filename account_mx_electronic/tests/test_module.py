@@ -30,7 +30,7 @@ def cuentas():
 
 
 class ContabilidadTestCase(unittest.TestCase):
-    "Archivos XML; cada uno se valida contra el esquema del SAT"
+    "Test the XML files; each is validated against the SAT schema"
 
     def polizas(self):
         banco, ventas = cuentas()[1:]

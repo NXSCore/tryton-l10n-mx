@@ -1,13 +1,13 @@
 # This file is part of account_invoice_mx_cfdi.  The COPYRIGHT file at the
 # top level of this repository contains the full copyright notices and
 # license terms.
-"""Lectura del catálogo oficial del SAT para CFDI 4.0 (catCFDI_V_4_*.xls).
+"""Reader of the official SAT catalog for CFDI 4.0 (catCFDI_V_4_*.xls).
 
-No depende de Tryton.  `parse_xls` devuelve un diccionario serializable en
-JSON que también se usa como copia local (`data/sat_catalogs.json.gz`).
+It does not use the database. `parse_xls` returns a dictionary that can be
+serialized to JSON, also used as local copy (`data/sat_catalogs.json.gz`).
 
     python -m trytond.modules.account_invoice_mx_cfdi.sat_catalog \
-        [catCFDI_V_4_AAAAMMDD.xls]   # sin argumento descarga la última
+        [catCFDI_V_4_YYYYMMDD.xls]   # without argument downloads the latest
 """
 import datetime as dt
 import gzip
@@ -24,8 +24,8 @@ SNAPSHOT = os.path.join(
     os.path.dirname(__file__), 'data', 'sat_catalogs.json.gz')
 USER_AGENT = 'Mozilla/5.0 (compatible; Tryton CFDI catalog updater)'
 
-# Catálogos pequeños que se guardan en el modelo genérico mx.sat.code
-# nombre de hoja -> (ancho del código, columnas extra)
+# Small catalogs stored in the generic model mx.sat.code; sheet name -> (width
+# of the code, extra columns)
 CODE_SHEETS = {
     'c_RegimenFiscal': 3,
     'c_UsoCFDI': None,
@@ -45,9 +45,9 @@ CODE_SHEETS = {
 
 
 def name_date(value):
-    """Fecha del nombre del archivo.
+    """Date in the name of the file.
 
-    El SAT la ha publicado como AAAAMMDD y como DDMMAAAA.
+    The SAT has published it as YYYYMMDD and as DDMMYYYY.
     """
     for fmt in ('%Y%m%d', '%d%m%Y'):
         try:
@@ -60,14 +60,14 @@ def name_date(value):
 
 
 def latest_url(timeout=60):
-    "URL del catálogo CFDI 4.0 más reciente publicado en el Anexo 20"
+    "URL of the latest CFDI 4.0 catalog published in the Anexo 20"
     req = urllib.request.Request(ANEXO20_URL, headers={
             'User-Agent': USER_AGENT})
     with urllib.request.urlopen(req, timeout=timeout) as response:
         html = response.read().decode('utf-8', 'replace')
     names = set(re.findall(r'catCFDI_V_4_(\d{8})\.xls', html))
     if not names:
-        raise ValueError("No se encontró el catálogo en el Anexo 20")
+        raise ValueError("The catalog was not found in the Anexo 20")
     name = max(names, key=lambda n: name_date(n) or dt.date.min)
     return DOCUMENTS_URL + 'catCFDI_V_4_%s.xls' % name
 
@@ -116,14 +116,14 @@ def _yes(value):
 
 
 def _rows(sheet, header):
-    "Filas de datos después de la fila cuyo primer valor es `header`"
+    "Data rows after the row whose first value is `header`"
     start = None
     for i in range(min(sheet.nrows, 15)):
         if _text(sheet.cell_value(i, 0)) == header:
             start = i + 1
             break
     if start is None:
-        raise ValueError("Encabezado %s no encontrado en %s" % (
+        raise ValueError("Header %s not found in %s" % (
                 header, sheet.name))
     for i in range(start, sheet.nrows):
         row = sheet.row_values(i)
@@ -134,7 +134,7 @@ def _rows(sheet, header):
 
 
 def _header_index(sheet, header, names):
-    "Índices de columnas por nombre (tolerante a espacios)"
+    "Indexes of the columns by name (ignoring spaces)"
     for i in range(min(sheet.nrows, 15)):
         if _text(sheet.cell_value(i, 0)) == header:
             cells = [_text(c).lower() for c in sheet.row_values(i)]
@@ -145,7 +145,7 @@ def _header_index(sheet, header, names):
 
 
 def _version(sheet, datemode):
-    "Fila de 'Versión catálogo' / 'Fecha publicación'"
+    "The row of 'Versión catálogo' / 'Fecha publicación'"
     for i in range(min(sheet.nrows, 10)):
         if _text(sheet.cell_value(i, 0)) == 'Versión CFDI':
             row = sheet.row_values(i + 1)

@@ -1,19 +1,19 @@
 # This file is part of account_invoice_mx_cfdi.  The COPYRIGHT file at the
 # top level of this repository contains the full copyright notices and
 # license terms.
-"""Proveedores Autorizados de Certificación (PAC).
+"""Authorized certification providers (PAC).
 
-Cada PAC implementa:
+Each PAC implements:
 
-- `stamp(xml) -> bytes`: XML timbrado. Repetir la llamada con el mismo XML
-  debe devolver el mismo timbre, no uno nuevo.
-- `cancel(csd, uuid, rfc_emisor, motivo, folio_sustitucion)`: devuelve
-  'cancelled' o 'pending'.
-- `status(uuid, rfc_emisor, rfc_receptor, total)`: devuelve 'stamped',
-  'pending', 'rejected', 'not_cancelable', 'cancelled' o 'unknown'.
+- `stamp(xml) -> bytes`: the stamped XML. Calling it again with the same XML
+  must return the same stamp, not a new one.
+- `cancel(csd, uuid, rfc_emisor, motivo, folio_sustitucion)`: returns
+  'cancelled' or 'pending'.
+- `status(uuid, rfc_emisor, rfc_receptor, total)`: returns 'stamped',
+  'pending', 'rejected', 'not_cancelable', 'cancelled' or 'unknown'.
 
-`PACRejected` indica que el PAC respondió y rechazó la petición;
-cualquier otro `PACError` es temporal y se puede reintentar.
+`PACRejected` means that the PAC answered and rejected the request; any other
+`PACError` is temporary and can be retried.
 """
 import base64
 import datetime as dt
@@ -26,6 +26,8 @@ from zoneinfo import ZoneInfo
 
 from lxml import etree
 
+from trytond.i18n import gettext
+
 from . import cfdi
 
 PACS = {}
@@ -33,11 +35,11 @@ TIMEOUT = 45
 
 
 class PACError(Exception):
-    "No se obtuvo una respuesta utilizable del PAC"
+    "There was no usable response from the PAC"
 
 
 class PACRejected(PACError):
-    "El PAC rechazó la petición"
+    "The PAC rejected the request"
 
 
 def register(name):
@@ -49,7 +51,7 @@ def register(name):
 
 def get_pac(name, **config):
     if name not in PACS:
-        raise PACError("PAC desconocido: %s" % name)
+        raise PACError("Unknown PAC: %s" % name)
     return PACS[name](**config)
 
 
@@ -71,31 +73,35 @@ class PAC:
 
 @register('demo')
 class DemoPAC(PAC):
-    """PAC simulado: valida mínimamente y agrega un TimbreFiscalDigital
-    ficticio. NO tiene validez fiscal."""
+    """Simulated PAC: validates the minimum and adds a fictitious
+    TimbreFiscalDigital. It has NO fiscal validity.
+    """
     rfc_prov_certif = 'SPR190613I52'
     no_certificado_sat = '00001000000000000000'
 
     def stamp(self, xml):
         root = etree.fromstring(xml)
         if not root.get('Sello'):
-            raise PACRejected("El comprobante no está sellado")
+            raise PACRejected(gettext(
+                    'account_invoice_mx_cfdi.msg_pac_not_sealed'))
         if root.get('Version') != '4.0':
-            raise PACRejected("Solo se acepta CFDI 4.0")
+            raise PACRejected(gettext(
+                    'account_invoice_mx_cfdi.msg_pac_version'))
         complemento = root.find('{%s}Complemento' % cfdi.CFDI_NS)
         if complemento is None:
             complemento = etree.SubElement(
                 root, '{%s}Complemento' % cfdi.CFDI_NS)
         elif complemento.find(
                 '{%s}TimbreFiscalDigital' % cfdi.TFD_NS) is not None:
-            raise PACRejected("El comprobante ya está timbrado")
+            raise PACRejected(gettext(
+                    'account_invoice_mx_cfdi.msg_pac_stamped'))
         tfd = etree.SubElement(
             complemento, '{%s}TimbreFiscalDigital' % cfdi.TFD_NS,
             nsmap={'tfd': cfdi.TFD_NS, 'xsi': cfdi.XSI_NS})
         tfd.set('{%s}schemaLocation' % cfdi.XSI_NS, cfdi.TFD_SCHEMA_LOCATION)
         now = dt.datetime.now(ZoneInfo('America/Mexico_City'))
         tfd.set('Version', '1.1')
-        # El mismo sello produce siempre el mismo folio fiscal
+        # The same seal always gives the same fiscal folio
         tfd.set('UUID', str(uuidlib.uuid5(
                     uuidlib.NAMESPACE_URL, root.get('Sello'))).upper())
         tfd.set('FechaTimbrado', now.strftime('%Y-%m-%dT%H:%M:%S'))
@@ -110,8 +116,8 @@ class DemoPAC(PAC):
 
     def cancel(self, csd, uuid, rfc_emisor, motivo, folio_sustitucion=None):
         if motivo == '01' and not folio_sustitucion:
-            raise PACRejected(
-                "El motivo 01 requiere el UUID que sustituye al CFDI")
+            raise PACRejected(gettext(
+                    'account_invoice_mx_cfdi.msg_pac_replacement'))
         return 'cancelled'
 
     def status(self, uuid, rfc_emisor, rfc_receptor, total):
@@ -120,10 +126,10 @@ class DemoPAC(PAC):
 
 @register('finkok')
 class FinkokPAC(PAC):
-    """Servicio SOAP de Finkok.
+    """SOAP service of Finkok.
 
-    Contrato: https://demo-facturacion.finkok.com/servicios/soap/stamp.wsdl
-    y https://demo-facturacion.finkok.com/servicios/soap/cancel.wsdl
+    Contract: https://demo-facturacion.finkok.com/servicios/soap/stamp.wsdl
+    and https://demo-facturacion.finkok.com/servicios/soap/cancel.wsdl
     """
     SOAP = 'http://schemas.xmlsoap.org/soap/envelope/'
     NS = 'http://facturacion.finkok.com/%s'
@@ -134,7 +140,7 @@ class FinkokPAC(PAC):
         }
 
     def _call(self, service, method, *params):
-        "Invoca `method` y devuelve el elemento con su resultado"
+        "Call `method` and return the element with its result"
         ns = self.NS % service
         envelope = etree.Element(
             '{%s}Envelope' % self.SOAP, nsmap={'soap': self.SOAP})
@@ -163,21 +169,25 @@ class FinkokPAC(PAC):
                         http_request, timeout=TIMEOUT) as response:
                     content = response.read()
             except urllib.error.HTTPError as error:
-                # Los errores SOAP llegan con código HTTP 500
+                # The SOAP errors come with the HTTP code 500
                 content = error.read()
             root = etree.fromstring(
                 content, etree.XMLParser(
                     resolve_entities=False, huge_tree=True))
         except (OSError, http.client.HTTPException) as error:
-            raise PACError("Finkok no responde: %s" % error) from error
+            raise PACError(gettext(
+                    'account_invoice_mx_cfdi.msg_pac_no_answer',
+                    error=error)) from error
         except etree.XMLSyntaxError as error:
-            raise PACError("Respuesta de Finkok ilegible") from error
+            raise PACError(gettext(
+                    'account_invoice_mx_cfdi.msg_pac_bad_answer')) from error
         fault = root.find('.//{%s}Fault' % self.SOAP)
         if fault is not None:
             raise PACError("Finkok: %s" % fault.findtext('faultstring'))
         result = root.find('.//{*}%sResult' % method)
         if result is None:
-            raise PACError("Finkok no devolvió un resultado")
+            raise PACError(gettext(
+                    'account_invoice_mx_cfdi.msg_pac_bad_answer'))
         return result
 
     @property
@@ -202,7 +212,7 @@ class FinkokPAC(PAC):
                 i.findtext('{*}ExtraInfo') or '')
             for i in result.iterfind('.//{*}Incidencia')]
         if any(code == '307' for code, _, _ in errors):
-            # Ya se había timbrado, p. ej. si se perdió la respuesta
+            # Already stamped, e.g. if the response was lost
             stamped = self._stamped_xml(self._call(
                     'stamp', 'stamped', ('xml', xml), *self._credentials))
             if stamped:
@@ -211,7 +221,8 @@ class FinkokPAC(PAC):
             raise PACError("Finkok: %s" % (
                     result.findtext('{*}faultstring')
                     or result.findtext('{*}CodEstatus')
-                    or "respuesta sin timbre"))
+                    or gettext(
+                        'account_invoice_mx_cfdi.msg_pac_bad_answer')))
         raise PACRejected('\n'.join(
                 ' '.join(filter(None, error)) for error in errors))
 
@@ -219,8 +230,8 @@ class FinkokPAC(PAC):
         attributes = {'UUID': uuid, 'Motivo': motivo}
         if motivo == '01':
             if not folio_sustitucion:
-                raise PACRejected(
-                    "El motivo 01 requiere el UUID que sustituye al CFDI")
+                raise PACRejected(gettext(
+                        'account_invoice_mx_cfdi.msg_pac_replacement'))
             attributes['FolioSustitucion'] = folio_sustitucion
         result = self._call('cancel', 'cancel',
             ('UUIDS', attributes),
@@ -234,15 +245,15 @@ class FinkokPAC(PAC):
                 else None) or '').strip()
         if code == '205' or 'no encontrado' in (
                 result.findtext('{*}CodEstatus') or '').lower():
-            raise PACError(
-                "El SAT todavía no registra este CFDI. Tarda unos minutos "
-                "después del timbrado; intente más tarde.")
+            raise PACError(gettext(
+                    'account_invoice_mx_cfdi.msg_pac_not_registered'))
         if folio is None:
             raise PACError("Finkok: %s" % (
                     result.findtext('{*}CodEstatus')
-                    or "respuesta de cancelación vacía"))
+                    or gettext(
+                        'account_invoice_mx_cfdi.msg_pac_bad_answer')))
         detail = folio.findtext('{*}EstatusCancelacion') or ''
-        # 201: solicitud recibida, 202: ya se había solicitado
+        # 201: request received, 202: already requested
         if code not in {'201', '202'}:
             raise PACRejected(' '.join(filter(None, [code, detail])))
         if detail.lower().startswith('cancelado'):

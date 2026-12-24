@@ -25,21 +25,21 @@
         <record model="ir.model.button" id="pago_mx_stamp_button">
             <field name="model">mx.cfdi.pago</field>
             <field name="name">mx_stamp</field>
-            <field name="string">Timbrar</field>
+            <field name="string">Stamp</field>
         </record>
         <record model="ir.model.button" id="pago_mx_cancel_button">
             <field name="model">mx.cfdi.pago</field>
             <field name="name">mx_cancel</field>
-            <field name="string">Cancelar CFDI</field>
+            <field name="string">Cancel CFDI</field>
         </record>
         <record model="ir.model.button" id="pago_mx_check_cancel_button">
             <field name="model">mx.cfdi.pago</field>
             <field name="name">mx_check_cancel</field>
-            <field name="string">Consultar cancelación</field>
+            <field name="string">Check Cancellation</field>
         </record>
 
         <record model="ir.action.act_window" id="act_pago">
-            <field name="name">Complementos de pago</field>
+            <field name="name">Payment Complements</field>
             <field name="res_model">mx.cfdi.pago</field>
         </record>
         <record model="ir.action.act_window.view" id="act_pago_view1">
@@ -53,20 +53,20 @@
             <field name="act_window" ref="act_pago"/>
         </record>
         <record model="ir.action.act_window.domain" id="act_pago_domain1">
-            <field name="name">Por timbrar</field>
+            <field name="name">To Stamp</field>
             <field name="sequence" eval="10"/>
             <field name="domain" eval="[('mx_cfdi_state', 'in', [None, 'to_stamp', 'error'])]" pyson="1"/>
             <field name="count" eval="True"/>
             <field name="act_window" ref="act_pago"/>
         </record>
         <record model="ir.action.act_window.domain" id="act_pago_domain2">
-            <field name="name">Timbrados</field>
+            <field name="name">Stamped</field>
             <field name="sequence" eval="20"/>
             <field name="domain" eval="[('mx_cfdi_state', 'in', ['stamped', 'cancel_pending'])]" pyson="1"/>
             <field name="act_window" ref="act_pago"/>
         </record>
         <record model="ir.action.act_window.domain" id="act_pago_domain3">
-            <field name="name">Todos</field>
+            <field name="name">All</field>
             <field name="sequence" eval="30"/>
             <field name="domain"></field>
             <field name="act_window" ref="act_pago"/>

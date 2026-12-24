@@ -10,16 +10,16 @@ from .catalogs import TIPO_FACTOR
 
 class TaxTemplate(metaclass=PoolMeta):
     __name__ = 'account.tax.template'
-    # Los catálogos del SAT no son datos del módulo, así que la plantilla
-    # guarda la clave y no el registro
+    # The SAT catalogs are not data of the module, so the template stores the
+    # code and not the record
     mx_impuesto = fields.Selection([
             (None, ""),
-            ('001', "ISR"),
-            ('002', "IVA"),
-            ('003', "IEPS"),
+            ('001', "Income Tax (ISR)"),
+            ('002', "VAT (IVA)"),
+            ('003', "Excise (IEPS)"),
             ('local', "Local"),
-            ], "Impuesto SAT", sort=False)
-    mx_tipo_factor = fields.Selection(TIPO_FACTOR, "Tipo Factor SAT")
+            ], "SAT Tax", sort=False)
+    mx_tipo_factor = fields.Selection(TIPO_FACTOR, "SAT Factor Type")
 
     @classmethod
     def default_mx_tipo_factor(cls):
@@ -48,18 +48,18 @@ class TaxTemplate(metaclass=PoolMeta):
 class Tax(metaclass=PoolMeta):
     __name__ = 'account.tax'
     mx_impuesto = fields.Many2One(
-        'mx.sat.code', "Impuesto SAT", ondelete='RESTRICT',
+        'mx.sat.code', "SAT Tax", ondelete='RESTRICT',
         domain=[('catalog', '=', 'c_Impuesto')],
         states={'invisible': Eval('mx_local', False)},
-        help="Clave c_Impuesto. Un impuesto con tasa negativa se reporta "
-        "como retención.")
+        help="The c_Impuesto code. A tax with a negative rate is reported as "
+        "a withholding.")
     mx_tipo_factor = fields.Selection(
-        TIPO_FACTOR, "Tipo Factor SAT",
+        TIPO_FACTOR, "SAT Factor Type",
         states={'invisible': Eval('mx_local', False)})
     mx_local = fields.Boolean(
-        "Impuesto local",
-        help="Impuesto o derecho estatal o municipal. Va en el complemento "
-        "«Impuestos Locales» del CFDI, con la descripción del impuesto.")
+        "Local Tax",
+        help='State or municipal tax or duty. It goes in the "Impuestos '
+        'Locales" complement of the CFDI, with the description of the tax.')
 
     @classmethod
     def default_mx_tipo_factor(cls):

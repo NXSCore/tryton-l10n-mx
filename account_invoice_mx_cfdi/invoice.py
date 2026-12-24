@@ -20,7 +20,7 @@ EXTRANJERO_RFC = 'XEXX010101000'
 
 
 def sat_code(catalog, code):
-    "Id del registro del catálogo SAT o None si no está cargado"
+    "Return the id of the SAT catalog record or None if not loaded"
     SATCode = Pool().get('mx.sat.code')
     record = SATCode.get(catalog, code)
     return record.id if record else None
@@ -30,46 +30,46 @@ class Invoice(ComprobanteMixin, metaclass=PoolMeta):
     __name__ = 'account.invoice'
 
     mx_is_cfdi = fields.Function(
-        fields.Boolean("Es CFDI"), 'on_change_with_mx_is_cfdi')
+        fields.Boolean("Is CFDI"), 'on_change_with_mx_is_cfdi')
     _mx_states = {
         'invisible': ~Eval('mx_is_cfdi'),
         'readonly': Eval('state').in_(['posted', 'paid', 'cancelled']),
         'required': Bool(Eval('mx_is_cfdi')) & (Eval('state') != 'draft'),
         }
     mx_uso_cfdi = fields.Many2One(
-        'mx.sat.code', "Uso CFDI", ondelete='RESTRICT', states=_mx_states,
+        'mx.sat.code', "CFDI Use", ondelete='RESTRICT', states=_mx_states,
         domain=[('catalog', '=', 'c_UsoCFDI')])
     mx_forma_pago = fields.Many2One(
-        'mx.sat.code', "Forma de Pago", ondelete='RESTRICT',
+        'mx.sat.code', "Payment Form", ondelete='RESTRICT',
         states=_mx_states, domain=[('catalog', '=', 'c_FormaPago')])
     mx_metodo_pago = fields.Many2One(
-        'mx.sat.code', "Método de Pago", ondelete='RESTRICT',
+        'mx.sat.code', "Payment Method", ondelete='RESTRICT',
         states=_mx_states, domain=[('catalog', '=', 'c_MetodoPago')])
     mx_ppd = fields.Function(
-        fields.Boolean("Pago en parcialidades o diferido"),
+        fields.Boolean("Installments or Deferred Payment"),
         'on_change_with_mx_ppd')
     mx_receptor_publico = fields.Function(
-        fields.Boolean("Público en general"),
+        fields.Boolean("General Public"),
         'on_change_with_mx_receptor_publico')
     mx_periodicidad = fields.Many2One(
-        'mx.sat.code', "Periodicidad", ondelete='RESTRICT',
+        'mx.sat.code', "Periodicity", ondelete='RESTRICT',
         domain=[('catalog', '=', 'c_Periodicidad')],
         states={
             'invisible': ~Eval('mx_receptor_publico'),
             'readonly': _mx_states['readonly'],
             },
-        help="Periodo que ampara la factura global. Para una sola venta use "
-        "Diario.")
+        help="Period covered by the global invoice. "
+        "Use Daily for a single sale.")
     del _mx_states
     mx_cancel_uuid_sustitucion = fields.Char(
-        "UUID que sustituye",
+        "Replacement UUID",
         states={
             'invisible': Eval('mx_cancel_motivo') != '01',
             'required': Eval('mx_cancel_motivo') == '01',
             'readonly': Eval('mx_cfdi_state') != 'stamped',
             })
     mx_pagos = fields.One2Many(
-        'mx.cfdi.pago.documento', 'invoice', "Complementos de pago",
+        'mx.cfdi.pago.documento', 'invoice', "Payment Complements",
         readonly=True, states={'invisible': ~Eval('mx_pagos')})
 
     @classmethod
@@ -145,12 +145,12 @@ class Invoice(ComprobanteMixin, metaclass=PoolMeta):
             self.mx_forma_pago = sat_code('c_FormaPago', '99')
 
     # -----------------------------------------------------------------
-    # Construcción del comprobante
+    # Building of the voucher
     # -----------------------------------------------------------------
     def _mx_fecha(self):
         now = self._mx_now()
         if self.invoice_date and self.invoice_date < now.date():
-            # El SAT acepta hasta 72 h de antigüedad
+            # The SAT accepts up to 72 hours old
             fecha = dt.datetime.combine(self.invoice_date, dt.time(23, 59))
             if now - fecha > dt.timedelta(hours=72):
                 raise CFDIError(gettext(
@@ -159,17 +159,18 @@ class Invoice(ComprobanteMixin, metaclass=PoolMeta):
             return fecha.strftime('%Y-%m-%dT%H:%M:%S')
         return now.strftime('%Y-%m-%dT%H:%M:%S')
 
-    def _mx_check_vigente(self, record, label):
-        "Valida que la clave del catálogo SAT esté vigente"
+    def _mx_check_vigente(self, record, owner, name):
+        "Check that the code of the SAT catalog is still valid"
         if not record.is_valid(self.invoice_date):
             raise CFDIError(gettext(
                     'account_invoice_mx_cfdi.msg_sat_code_invalid',
-                    invoice=self.rec_name, field=label,
+                    invoice=self.rec_name,
+                    field=owner.__names__(name)['field'],
                     code=record.rec_name))
         return record.code
 
     def _mx_receptor(self, uso=None):
-        "Datos del receptor; `uso` es la clave c_UsoCFDI si no es la propia"
+        "Data of the recipient; `uso` is the c_UsoCFDI code if not its own"
         pool = Pool()
         SATCode = pool.get('mx.sat.code')
         CodigoPostal = pool.get('mx.sat.codigo_postal')
@@ -219,7 +220,7 @@ class Invoice(ComprobanteMixin, metaclass=PoolMeta):
             raise CFDIError(gettext(
                     'account_invoice_mx_cfdi.msg_regimen_persona',
                     party=self.party.rec_name, regimen=regimen.rec_name,
-                    persona="física" if persona == 'fisica' else "moral"))
+                    persona=regimen.__names__(persona)['field']))
         uso = SATCode.get('c_UsoCFDI', uso) if uso else self.mx_uso_cfdi
         if not getattr(uso, persona) or not uso.allows_regimen(regimen.code):
             raise CFDIError(gettext(
@@ -231,16 +232,17 @@ class Invoice(ComprobanteMixin, metaclass=PoolMeta):
             'receptor_nombre': self.party.name.upper(),
             'receptor_domicilio_fiscal': postal_code,
             'receptor_regimen': self._mx_check_vigente(
-                regimen, "Régimen Fiscal"),
-            'uso_cfdi': self._mx_check_vigente(uso, "Uso CFDI"),
+                regimen, self.party, 'mx_regimen_fiscal'),
+            'uso_cfdi': self._mx_check_vigente(
+                uso, self, 'mx_uso_cfdi'),
             }
 
     def _mx_informacion_global(self):
-        "Periodo de la factura a público en general (c_Periodicidad, c_Meses)"
+        "Period of the general public invoice (c_Periodicidad, c_Meses)"
         date = self.invoice_date
         periodicidad = (
             self.mx_periodicidad.code if self.mx_periodicidad else '01')
-        if periodicidad == '05':  # Bimestral: claves 13 a 18
+        if periodicidad == '05':  # Bimonthly: codes 13 to 18
             meses = 12 + (date.month + 1) // 2
         else:
             meses = date.month
@@ -251,7 +253,7 @@ class Invoice(ComprobanteMixin, metaclass=PoolMeta):
             }
 
     def _mx_locales(self, sign):
-        "Impuestos locales de todas las líneas"
+        "Local taxes of all the lines"
         pool = Pool()
         Tax = pool.get('account.tax')
         locales = []
@@ -301,7 +303,7 @@ class Invoice(ComprobanteMixin, metaclass=PoolMeta):
                     retencion = row['amount'] < 0 or (tax.rate or 0) < 0
                     base = row['base']
                     if tax.type == 'fixed':
-                        # La base de una cuota es la cantidad
+                        # The base of a quota is the quantity
                         factor, tasa = 'Cuota', abs(tax.amount or 0)
                         base = quantity
                     else:
@@ -315,11 +317,11 @@ class Invoice(ComprobanteMixin, metaclass=PoolMeta):
                             importe=abs(row['amount']),
                             retencion=retencion))
                 if self.party.mx_receptor == 'publico':
-                    # Guía de la factura global: claves genéricas y el folio
-                    # de la venta como identificación
+                    # Guide of the global invoice: generic codes and the number
+                    # of the sale as identification
                     prodserv, descripcion = (
                         ('01010101', "Venta") if sign > 0
-                        else ('84111506', "Devolución"))
+                        else ('84111506', "Refund"))
                     conceptos.append(cfdi.Concepto(
                             clave_prod_serv=prodserv,
                             no_identificacion=self.number,
@@ -347,11 +349,11 @@ class Invoice(ComprobanteMixin, metaclass=PoolMeta):
                             unit=line.unit.rec_name if line.unit else '-'))
                 conceptos.append(cfdi.Concepto(
                         clave_prod_serv=self._mx_check_vigente(
-                            prodserv, "Clave Producto/Servicio"),
+                            prodserv, template, 'mx_clave_prod_serv'),
                         no_identificacion=product.code if product else None,
                         cantidad=quantity,
                         clave_unidad=self._mx_check_vigente(
-                            unidad, "Clave Unidad"),
+                            unidad, line.unit, 'mx_clave_unidad'),
                         unidad=line.unit.name if line.unit else None,
                         descripcion=(
                             line.description
@@ -397,12 +399,13 @@ class Invoice(ComprobanteMixin, metaclass=PoolMeta):
                     'account_invoice_mx_cfdi.msg_moneda',
                     currency=self.currency.rec_name))
         metodo = self.mx_metodo_pago.code
-        forma = self._mx_check_vigente(self.mx_forma_pago, "Forma de Pago")
+        forma = self._mx_check_vigente(
+            self.mx_forma_pago, self, 'mx_forma_pago')
         comprobante = cfdi.Comprobante(
             emisor_rfc=emisor_rfc,
             emisor_nombre=company.party.name.upper(),
             emisor_regimen=self._mx_check_vigente(
-                company.mx_regimen_fiscal, "Régimen Fiscal del emisor"),
+                company.mx_regimen_fiscal, company, 'mx_regimen_fiscal'),
             lugar_expedicion=company.mx_lugar_expedicion.code,
             fecha=self._mx_fecha(),
             moneda=self.currency.code,
@@ -425,7 +428,7 @@ class Invoice(ComprobanteMixin, metaclass=PoolMeta):
                 setattr(comprobante, name, value)
         related = self._mx_related_uuids()
         if related:
-            comprobante.tipo_relacion = '01'  # Nota de crédito
+            comprobante.tipo_relacion = '01'  # Credit note
             comprobante.uuids_relacionados = related
         total = cfdi.totals(comprobante)['total']
         if total != abs(self.total_amount):
@@ -436,7 +439,7 @@ class Invoice(ComprobanteMixin, metaclass=PoolMeta):
         return comprobante
 
     # -----------------------------------------------------------------
-    # Timbrado y cancelación
+    # Stamping and cancellation
     # -----------------------------------------------------------------
     @classmethod
     @ModelView.button
@@ -448,14 +451,14 @@ class Invoice(ComprobanteMixin, metaclass=PoolMeta):
 
     @classmethod
     def mx_cron(cls):
-        "Tarea programada: reintenta timbres y consulta cancelaciones"
+        "Scheduled task: retry the stamps and check the cancellations"
         Pago = Pool().get('mx.cfdi.pago')
         cls._mx_retry()
         Pago._mx_retry()
 
     @classmethod
     def _post(cls, invoices):
-        # `process` vuelve a llamar a _post con facturas ya contabilizadas
+        # `process` calls _post again with invoices already posted
         to_stamp = [
             i for i in invoices
             if i.mx_is_cfdi and not i.mx_cfdi_state
@@ -465,7 +468,7 @@ class Invoice(ComprobanteMixin, metaclass=PoolMeta):
 
     def _mx_cancel_sat(self, sustitucion=None):
         if not self.company.cancel_invoice_out:
-            # El mismo control de account_invoice, pero antes de llamar al PAC
+            # The same check as account_invoice, but before calling the PAC
             raise AccessError(gettext(
                     'account_invoice.msg_invoice_customer_cancel_move',
                     invoice=self.rec_name))
@@ -483,8 +486,8 @@ class Invoice(ComprobanteMixin, metaclass=PoolMeta):
                 raise AccessError(gettext(
                         'account_invoice_mx_cfdi.msg_cancel_to_stamp',
                         invoice=invoice.rec_name))
-            # Con cancel_move la canceló una nota de crédito con reembolso:
-            # el CFDI de ingreso sigue vigente y el de egreso lo relaciona.
+            # With cancel_move it was cancelled by a credit note with refund:
+            # the income CFDI is still valid and the expense one relates to it.
             if (invoice.mx_cfdi_state not in {'stamped', 'cancel_pending'}
                     or invoice.cancel_move):
                 to_cancel.append(invoice)
@@ -513,7 +516,7 @@ class Invoice(ComprobanteMixin, metaclass=PoolMeta):
         return cancelled
 
     # -----------------------------------------------------------------
-    # Complementos de pago
+    # Payment complements
     # -----------------------------------------------------------------
     def pay_invoice(self, amount, payment_method, *args, **kwargs):
         forma_pago = payment_method.mx_forma_pago
@@ -539,14 +542,14 @@ class Invoice(ComprobanteMixin, metaclass=PoolMeta):
     @classmethod
     @ModelView.button
     def mx_create_pagos(cls, invoices):
-        "Prepara los complementos que falten, p. ej. si se canceló uno"
+        "Prepare the missing complements, e.g. if one was cancelled"
         pool = Pool()
         Pago = pool.get('mx.cfdi.pago')
         Pago.create_from_lines({i: i.payment_lines for i in invoices})
 
     def _credit(self, **values):
         credit = super()._credit(**values)
-        # Devoluciones, descuentos o bonificaciones
+        # Returns, discounts or allowances
         credit.mx_uso_cfdi = sat_code('c_UsoCFDI', 'G02')
         credit.mx_metodo_pago = sat_code('c_MetodoPago', 'PUE')
         if self.mx_forma_pago and self.mx_forma_pago.code != '99':
@@ -566,9 +569,9 @@ class Invoice(ComprobanteMixin, metaclass=PoolMeta):
 class PaymentMethod(metaclass=PoolMeta):
     __name__ = 'account.invoice.payment.method'
     mx_forma_pago = fields.Many2One(
-        'mx.sat.code', "Forma de Pago SAT", ondelete='RESTRICT',
+        'mx.sat.code', "SAT Payment Form", ondelete='RESTRICT',
         domain=[
             ('catalog', '=', 'c_FormaPago'),
             ('code', '!=', '99'),
             ],
-        help="Se propone en los complementos de pago.")
+        help="Proposed on the payment complements.")

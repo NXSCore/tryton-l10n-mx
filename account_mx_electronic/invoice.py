@@ -15,16 +15,17 @@ UUID = re.compile(r'^[0-9A-F]{8}(-[0-9A-F]{4}){3}-[0-9A-F]{12}$')
 class Invoice(metaclass=PoolMeta):
     __name__ = 'account.invoice'
     mx_uuid_recibido = fields.Char(
-        "Folio fiscal del proveedor",
+        "Supplier Fiscal Folio",
         states={
             'invisible': Eval('type') != 'in',
             },
-        help="UUID del CFDI recibido. Se informa en las pólizas.")
+        help="The UUID of the received CFDI. It is reported on the journal "
+            "entries.")
 
     @classmethod
     def __setup__(cls):
         super().__setup__()
-        # Se puede capturar después de contabilizar
+        # It can be filled in after posting
         cls._check_modify_exclude.add('mx_uuid_recibido')
 
     @fields.depends('mx_uuid_recibido')

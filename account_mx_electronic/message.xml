@@ -2,36 +2,36 @@
 <tryton>
     <data>
         <record model="ir.message" id="msg_codigo_unique">
-            <field name="text">El código agrupador debe ser único.</field>
+            <field name="text">The grouping code must be unique.</field>
         </record>
         <record model="ir.message" id="msg_uuid_invalid">
-            <field name="text">El folio fiscal "%(uuid)s" de la factura "%(invoice)s" no es un UUID válido.</field>
+            <field name="text">The fiscal folio "%(uuid)s" of invoice "%(invoice)s" is not a valid UUID.</field>
         </record>
         <record model="ir.message" id="msg_currency">
-            <field name="text">La contabilidad electrónica se presenta en pesos y la moneda de "%(company)s" no es MXN.</field>
+            <field name="text">The electronic accounting is submitted in pesos and the currency of "%(company)s" is not MXN.</field>
         </record>
         <record model="ir.message" id="msg_month_13">
-            <field name="text">El mes 13 solo se usa en la balanza de comprobación.</field>
+            <field name="text">Month 13 is only used on the trial balance.</field>
         </record>
         <record model="ir.message" id="msg_empty">
-            <field name="text">No hay información que enviar en ese periodo.</field>
+            <field name="text">There is nothing to submit for that period.</field>
         </record>
         <record model="ir.message" id="msg_schema">
-            <field name="text">El archivo no cumple el esquema del SAT:
+            <field name="text">The file does not comply with the SAT schema:
 %(error)s</field>
         </record>
         <record model="ir.message" id="msg_accounts_missing">
-            <field name="text">%(count)s cuentas con movimientos no tienen código o código agrupador del SAT:
+            <field name="text">%(count)s accounts with moves do not have a code or a SAT grouping code:
 %(accounts)s</field>
         </record>
         <record model="ir.message" id="msg_account_duplicate">
-            <field name="text">El código "%(code)s" se repite en varias cuentas.</field>
+            <field name="text">The code "%(code)s" is used by several accounts.</field>
         </record>
         <record model="ir.message" id="msg_draft_moves">
-            <field name="text">Hay %(count)s asientos en borrador en el periodo: no se incluyen.</field>
+            <field name="text">There are %(count)s draft moves in the period: they are not included.</field>
         </record>
         <record model="ir.message" id="msg_invoices_without_uuid">
-            <field name="text">%(count)s facturas no tienen folio fiscal y van sin comprobante: %(invoices)s</field>
+            <field name="text">%(count)s invoices do not have a fiscal folio and are sent without voucher: %(invoices)s</field>
         </record>
     </data>
 </tryton>

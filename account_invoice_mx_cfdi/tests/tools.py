@@ -1,10 +1,10 @@
 # This file is part of account_invoice_mx_cfdi.  The COPYRIGHT file at the
 # top level of this repository contains the full copyright notices and
 # license terms.
-"""Genera un CSD de prueba (autofirmado) con la misma forma que los del SAT.
+"""Generate a test CSD (self-signed) shaped like those of the SAT.
 
-NO sirve para timbrar con un PAC real: para eso use los CSD de pruebas que
-publica el SAT (p. ej. EKU9003173C9) o los de su PAC.
+It can NOT be used to stamp with a real PAC: for that use the test CSDs
+published by the SAT (e.g. EKU9003173C9) or those of your PAC.
 """
 import datetime as dt
 
@@ -41,7 +41,7 @@ def create_test_csd(rfc='EKU9003173C9', name='ESCUELA KEMPER URGATE',
 
 
 def sat(catalog, code, config=None):
-    "Registro del catálogo SAT (proteus)"
+    "Return the record of the SAT catalog (proteus)"
     from proteus import Model
     if catalog == 'c_ClaveProdServ':
         Model_ = Model.get('mx.sat.prodserv', config=config)

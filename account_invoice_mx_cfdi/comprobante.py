@@ -1,7 +1,7 @@
 # This file is part of account_invoice_mx_cfdi.  The COPYRIGHT file at the
 # top level of this repository contains the full copyright notices and
 # license terms.
-"""Timbrado y cancelación, comunes a facturas y complementos de pago."""
+"Stamping and cancellation, shared by invoices and payment complements"
 import datetime as dt
 from zoneinfo import ZoneInfo
 
@@ -21,28 +21,28 @@ CFDI_FIELDS = [
 
 
 class ComprobanteMixin:
-    """Registro con un CFDI.
+    """Record with a CFDI.
 
-    El modelo debe tener `company` e implementar `mx_get_comprobante`.
+    The model must have `company` and implement `mx_get_comprobante`.
     """
     __slots__ = ()
 
     mx_cfdi_state = fields.Selection(
-        CFDI_STATE, "Estado CFDI", readonly=True)
+        CFDI_STATE, "CFDI State", readonly=True)
     mx_cfdi_error = fields.Text(
-        "Mensaje del PAC", readonly=True,
+        "PAC Message", readonly=True,
         states={'invisible': ~Eval('mx_cfdi_error')})
-    # Se guarda antes de llamar al PAC: si se pierde la respuesta, reenviar
-    # exactamente el mismo XML recupera el timbre en lugar de crear otro.
-    mx_cfdi_signed = fields.Binary("XML sellado sin timbrar", readonly=True)
-    mx_cfdi_uuid = fields.Char("Folio Fiscal (UUID)", readonly=True)
-    mx_cfdi_date = fields.Char("Fecha de Timbrado", readonly=True)
+    # Stored before calling the PAC: if the response is lost, sending exactly
+    # the same XML again recovers the stamp instead of creating another one.
+    mx_cfdi_signed = fields.Binary("Sealed XML not Stamped", readonly=True)
+    mx_cfdi_uuid = fields.Char("Fiscal Folio (UUID)", readonly=True)
+    mx_cfdi_date = fields.Char("Stamping Date", readonly=True)
     mx_cfdi_xml = fields.Binary(
-        "XML CFDI", readonly=True, filename='mx_cfdi_filename')
+        "CFDI XML", readonly=True, filename='mx_cfdi_filename')
     mx_cfdi_filename = fields.Function(
-        fields.Char("Nombre XML"), 'get_mx_cfdi_filename')
+        fields.Char("XML Name"), 'get_mx_cfdi_filename')
     mx_cancel_motivo = fields.Selection(
-        MOTIVO_CANCELACION, "Motivo de Cancelación",
+        MOTIVO_CANCELACION, "Cancellation Reason",
         states={
             'invisible': ~Eval('mx_cfdi_uuid'),
             'readonly': Eval('mx_cfdi_state') != 'stamped',
@@ -53,7 +53,7 @@ class ComprobanteMixin:
             return '%s.xml' % self.mx_cfdi_uuid
 
     def _mx_now(self):
-        "Hora local del emisor"
+        "Local time of the issuer"
         tz = ZoneInfo(self.company.timezone or 'America/Mexico_City')
         return dt.datetime.now(tz).replace(microsecond=0, tzinfo=None)
 
@@ -68,10 +68,10 @@ class ComprobanteMixin:
 
     @classmethod
     def _mx_prepare_stamp(cls, records):
-        """Sella los comprobantes y encola su timbrado.
+        """Seal the vouchers and queue their stamping.
 
-        El PAC se llama en otra transacción, después de confirmar esta: un
-        timbre no se puede deshacer con un rollback.
+        The PAC is called in another transaction, after this one is committed:
+        a stamp can not be undone with a rollback.
         """
         for record in records:
             if not record.mx_cfdi_signed:
@@ -84,7 +84,7 @@ class ComprobanteMixin:
 
     @classmethod
     def _mx_stamp(cls, records):
-        "Timbra comprobantes ya sellados; no lanza los errores del PAC"
+        "Stamp sealed vouchers; the errors of the PAC are not raised"
         cls.lock(records)
         for record in cls.browse(records):
             if record.mx_cfdi_state != 'to_stamp' or record.mx_cfdi_uuid:
@@ -94,15 +94,15 @@ class ComprobanteMixin:
                 stamped = record.company.mx_get_pac().stamp(signed)
                 tfd = cfdi.read_tfd(stamped)
                 if not tfd or tfd['SelloCFD'] != cfdi.read_sello(signed):
-                    raise PACError(
-                        "El timbre recibido no corresponde al comprobante")
+                    raise PACError(gettext(
+                            'account_invoice_mx_cfdi.msg_pac_other_stamp'))
             except PACRejected as error:
-                # Se corrige el dato y se vuelve a sellar con el botón
+                # Fix the data and seal it again with the button
                 record.mx_cfdi_state = 'error'
                 record.mx_cfdi_error = str(error)
                 record.mx_cfdi_signed = None
             except (PACError, CFDIError) as error:
-                # Temporal: la tarea programada reenvía el mismo XML
+                # Temporary: the scheduled task sends the same XML again
                 record.mx_cfdi_error = str(error)
             else:
                 record.mx_cfdi_xml = stamped
@@ -115,14 +115,14 @@ class ComprobanteMixin:
 
     @classmethod
     def _mx_retry(cls):
-        "Encola los timbres y las cancelaciones que quedaron pendientes"
+        "Queue the pending stamps and cancellations"
         for record in cls.search([('mx_cfdi_state', '=', 'to_stamp')]):
             cls.__queue__._mx_stamp([record])
         for record in cls.search([('mx_cfdi_state', '=', 'cancel_pending')]):
             cls.__queue__._mx_check_cancel([record])
 
     def _mx_cancel_sat(self, sustitucion=None):
-        "Pide la cancelación y devuelve su estatus"
+        "Request the cancellation and return its status"
         if not self.mx_cancel_motivo:
             raise AccessError(gettext(
                     'account_invoice_mx_cfdi.msg_cancel_motivo',
@@ -147,8 +147,8 @@ class ComprobanteMixin:
             self.mx_cfdi_error = gettext(
                 'account_invoice_mx_cfdi.msg_cancel_%s' % status)
         else:
-            # Falta que el receptor acepte: el comprobante sigue vigente en
-            # Tryton hasta que el SAT confirme
+            # The recipient still has to accept: the voucher remains valid in
+            # Tryton until the SAT confirms
             self.mx_cfdi_state = 'cancel_pending'
 
     def _mx_sat_status(self):
@@ -164,9 +164,9 @@ class ComprobanteMixin:
 
     @classmethod
     def _mx_check_cancel(cls, records):
-        """Consulta en el SAT las cancelaciones pendientes.
+        """Check the pending cancellations with the SAT.
 
-        Devuelve los registros cuya cancelación se confirmó.
+        Return the records whose cancellation was confirmed.
         """
         cancelled = []
         for record in records:

@@ -14,17 +14,17 @@
         <record model="ir.model.button" id="invoice_mx_stamp_button">
             <field name="model">account.invoice</field>
             <field name="name">mx_stamp</field>
-            <field name="string">Timbrar CFDI</field>
+            <field name="string">Stamp CFDI</field>
         </record>
         <record model="ir.model.button" id="invoice_mx_check_cancel_button">
             <field name="model">account.invoice</field>
             <field name="name">mx_check_cancel</field>
-            <field name="string">Consultar cancelación</field>
+            <field name="string">Check Cancellation</field>
         </record>
         <record model="ir.model.button" id="invoice_mx_create_pagos_button">
             <field name="model">account.invoice</field>
             <field name="name">mx_create_pagos</field>
-            <field name="string">Preparar complementos de pago</field>
+            <field name="string">Prepare Payment Complements</field>
         </record>
         <record model="ir.ui.view" id="payment_method_view_form">
             <field name="model">account.invoice.payment.method</field>

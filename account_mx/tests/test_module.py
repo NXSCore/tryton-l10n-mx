@@ -15,14 +15,14 @@ class AccountMxTestCase(CompanyTestMixin, ModuleTestCase):
 
     @with_transaction()
     def test_template(self):
-        "El plan tiene todos los códigos agrupadores que usa una empresa"
+        "Test the chart has all the grouping codes that a company uses"
         pool = Pool()
         Code = pool.get('mx.sat.codigo_agrupador')
         Template = pool.get('account.account.template')
         ModelData = pool.get('ir.model.data')
         root = ModelData.get_id('account_mx', 'plan_sat')
         templates = Template.search([('parent', 'child_of', [root])])
-        # Las de tercer nivel son desgloses propios
+        # Those of third level are additional details
         by_code = {
             t.code: t for t in templates if t.code and len(t.code) <= 6}
         detail = [t for t in templates if t.code and len(t.code) > 6]
@@ -41,7 +41,7 @@ class AccountMxTestCase(CompanyTestMixin, ModuleTestCase):
                 self.assertEqual(template.name, codes[code])
                 if template.mx_codigo_agrupador:
                     self.assertEqual(template.mx_codigo_agrupador.code, code)
-                # Solo se registra en las subcuentas
+                # Only the subaccounts have moves
                 self.assertEqual(
                     bool(template.type),
                     all(c in detail for c in template.childs))
@@ -56,7 +56,7 @@ class AccountMxTestCase(CompanyTestMixin, ModuleTestCase):
 
     @with_transaction()
     def test_create_chart(self):
-        "Crea y actualiza el plan de una empresa"
+        "Test create and update the chart of a company"
         pool = Pool()
         Account = pool.get('account.account')
         Tax = pool.get('account.tax')
@@ -95,8 +95,8 @@ class AccountMxTestCase(CompanyTestMixin, ModuleTestCase):
             self.assertTrue(TaxCode.search([]))
             count = Account.search([], count=True)
 
-            # Sin catálogos del SAT los impuestos quedan sin clave;
-            # al actualizar el plan se completa
+            # Without the SAT catalogs the taxes have no code; it is completed
+            # when the chart is updated
             taxes = Tax.search([('active', 'in', [True, False])])
             self.assertEqual(len(taxes), 145)
             self.assertEqual(len([t for t in taxes if t.active]), 17)
@@ -118,7 +118,8 @@ class AccountMxTestCase(CompanyTestMixin, ModuleTestCase):
                 {'Tasa', 'Cuota', 'Exento'})
             Code.create([{
                         'catalog': 'c_Impuesto', 'code': c, 'name': n}
-                    for c, n in [('001', 'ISR'), ('002', 'IVA'), ('003', 'IEPS')]])
+                    for c, n in [
+                        ('001', 'ISR'), ('002', 'IVA'), ('003', 'IEPS')]])
             session_id, _, _ = UpdateChart.create()
             update = UpdateChart(session_id)
             update.start.account, = Account.search([('parent', '=', None)])
@@ -131,13 +132,13 @@ class AccountMxTestCase(CompanyTestMixin, ModuleTestCase):
                     self.assertTrue(tax.mx_local)
                 else:
                     self.assertEqual(tax.mx_impuesto.code, code)
-            # Actualizar respeta los impuestos que activó la empresa
+            # The update keeps the taxes activated by the company
             self.assertTrue(Tax(ish.id).active)
             self.assertFalse(Tax(vat.id).active)
             self.assertEqual(Account.search([], count=True), count)
 
     def test_naturaleza_orden(self):
-        "La contracuenta de las cuentas de orden es acreedora"
+        "Test the contra account of the memorandum accounts is credit"
         self.assertEqual(naturaleza('801.01'), 'D')
         self.assertEqual(naturaleza('801.02'), 'A')
         self.assertEqual(naturaleza('899.02'), 'A')

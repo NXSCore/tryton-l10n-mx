@@ -2,115 +2,163 @@
 <tryton>
     <data grouped="1">
         <record model="ir.message" id="msg_emisor_rfc">
-            <field name="text">La empresa "%(company)s" no tiene un identificador RFC (tipo "Mexican Tax Number" / mx_vat).</field>
+            <field name="text">Company "%(company)s" does not have an RFC identifier (type "Mexican Tax Number" / mx_vat).</field>
         </record>
         <record model="ir.message" id="msg_receptor_cp">
-            <field name="text">La factura "%(invoice)s" requiere una dirección de facturación con código postal para "%(party)s" (DomicilioFiscalReceptor).</field>
+            <field name="text">Invoice "%(invoice)s" requires an invoice address with a postal code for "%(party)s" (DomicilioFiscalReceptor).</field>
         </record>
         <record model="ir.message" id="msg_receptor_regimen">
-            <field name="text">El tercero "%(party)s" no tiene Régimen Fiscal SAT.</field>
+            <field name="text">Party "%(party)s" does not have a SAT Tax Regime.</field>
         </record>
         <record model="ir.message" id="msg_tax_impuesto">
-            <field name="text">El impuesto "%(tax)s" no tiene clave de Impuesto SAT.</field>
+            <field name="text">Tax "%(tax)s" does not have a SAT Tax code.</field>
         </record>
         <record model="ir.message" id="msg_tax_local">
-            <field name="text">El impuesto local "%(tax)s" de la factura "%(invoice)s" debe ser un porcentaje y no se admite en facturas a público en general.</field>
+            <field name="text">The local tax "%(tax)s" of invoice "%(invoice)s" must be a percentage and is not allowed on invoices for the general public.</field>
         </record>
         <record model="ir.message" id="msg_total_mismatch">
-            <field name="text">El total del CFDI (%(cfdi)s) no coincide con el de la factura "%(invoice)s" (%(total)s). Configure el redondeo de impuestos "Por línea" en la configuración contable.</field>
+            <field name="text">The total of the CFDI (%(cfdi)s) differs from the total of invoice "%(invoice)s" (%(total)s). Set the tax rounding to "Per Line" in the accounting configuration.</field>
         </record>
         <record model="ir.message" id="msg_fecha_72h">
-            <field name="text">La fecha de la factura "%(invoice)s" tiene más de 72 horas; el SAT no permite timbrarla.</field>
+            <field name="text">The date of invoice "%(invoice)s" is more than 72 hours ago; the SAT does not allow it to be stamped.</field>
         </record>
         <record model="ir.message" id="msg_pac_error">
-            <field name="text">Error del PAC al procesar "%(invoice)s": %(error)s</field>
+            <field name="text">PAC error processing "%(invoice)s": %(error)s</field>
         </record>
         <record model="ir.message" id="msg_cancel_motivo">
-            <field name="text">Indique el motivo de cancelación SAT de "%(invoice)s" antes de cancelar.</field>
+            <field name="text">Set the SAT cancellation reason of "%(invoice)s" before cancelling it.</field>
         </record>
         <record model="ir.message" id="msg_sat_code_invalid">
-            <field name="text">En la factura "%(invoice)s" el campo %(field)s usa la clave "%(code)s", que no está vigente en el catálogo del SAT.</field>
+            <field name="text">On invoice "%(invoice)s" the field %(field)s uses the code "%(code)s", which is not valid in the SAT catalog.</field>
         </record>
         <record model="ir.message" id="msg_receptor_cp_sat">
-            <field name="text">El código postal "%(postal_code)s" de "%(party)s" no existe en el catálogo c_CodigoPostal del SAT.</field>
+            <field name="text">The postal code "%(postal_code)s" of "%(party)s" does not exist in the c_CodigoPostal catalog of the SAT.</field>
         </record>
         <record model="ir.message" id="msg_regimen_persona">
-            <field name="text">El régimen "%(regimen)s" de "%(party)s" no aplica a una persona %(persona)s.</field>
+            <field name="text">The regime "%(regimen)s" of "%(party)s" does not apply to this type of person: %(persona)s.</field>
         </record>
         <record model="ir.message" id="msg_uso_regimen">
-            <field name="text">En la factura "%(invoice)s" el uso CFDI "%(uso)s" no está permitido para el régimen "%(regimen)s" del receptor.</field>
+            <field name="text">On invoice "%(invoice)s" the CFDI use "%(uso)s" is not allowed for the regime "%(regimen)s" of the recipient.</field>
         </record>
         <record model="ir.message" id="msg_line_prodserv">
-            <field name="text">La línea "%(line)s" de la factura "%(invoice)s" no tiene un producto con Clave Producto/Servicio SAT.</field>
+            <field name="text">Line "%(line)s" of invoice "%(invoice)s" does not have a product with a SAT Product/Service Code.</field>
         </record>
         <record model="ir.message" id="msg_line_unidad">
-            <field name="text">La unidad "%(unit)s" usada en la factura "%(invoice)s" no tiene Clave Unidad SAT.</field>
+            <field name="text">The unit "%(unit)s" used on invoice "%(invoice)s" does not have a SAT Unit Code.</field>
         </record>
         <record model="ir.message" id="msg_moneda">
-            <field name="text">La moneda "%(currency)s" no existe en el catálogo c_Moneda del SAT.</field>
+            <field name="text">The currency "%(currency)s" does not exist in the c_Moneda catalog of the SAT.</field>
         </record>
         <record model="ir.message" id="msg_fernet_key">
-            <field name="text">Falta una llave de cifrado válida para guardar o usar la llave del CSD y las contraseñas. Agregue "fernet_key" en la sección [account_invoice_mx_cfdi] de trytond.conf.</field>
+            <field name="text">A valid encryption key is missing to store or use the CSD key and the passwords. Add "fernet_key" to the [account_invoice_mx_cfdi] section of trytond.conf.</field>
         </record>
         <record model="ir.message" id="msg_fernet_token">
-            <field name="text">No se pudieron descifrar los secretos de la empresa: la "fernet_key" de trytond.conf no es la que se usó para guardarlos.</field>
+            <field name="text">The secrets of the company could not be decrypted: the "fernet_key" of trytond.conf is not the one used to store them.</field>
         </record>
         <record model="ir.message" id="msg_csd_missing">
-            <field name="text">La empresa "%(company)s" no tiene certificado, llave y contraseña del CSD.</field>
+            <field name="text">Company "%(company)s" does not have the certificate, key and password of the CSD.</field>
         </record>
         <record model="ir.message" id="msg_csd_password">
-            <field name="text">No se pudo abrir el CSD de "%(company)s": revise los archivos y la contraseña.</field>
+            <field name="text">The CSD of "%(company)s" could not be opened: check the files and the password.</field>
         </record>
         <record model="ir.message" id="msg_csd_invalid">
-            <field name="text">El CSD de "%(company)s" no se puede usar: %(error)s.</field>
+            <field name="text">The CSD of "%(company)s" can not be used: %(error)s.</field>
         </record>
         <record model="ir.message" id="msg_receptor_rfc">
-            <field name="text">El tercero "%(party)s" no tiene RFC. Captúrelo o indique en su ficha que es público en general o extranjero.</field>
+            <field name="text">Party "%(party)s" does not have an RFC. Fill it in, or set on the party that it is the general public or foreign.</field>
         </record>
         <record model="ir.message" id="msg_global_ppd">
-            <field name="text">La factura "%(invoice)s" es a público en general y debe usar el método de pago PUE.</field>
+            <field name="text">Invoice "%(invoice)s" is for the general public and must use the payment method PUE.</field>
         </record>
         <record model="ir.message" id="msg_origin_not_stamped">
-            <field name="text">La factura "%(origin)s" todavía no está timbrada: tímbrela antes de contabilizar la nota de crédito "%(invoice)s".</field>
+            <field name="text">Invoice "%(origin)s" is not stamped yet: stamp it before posting the credit note "%(invoice)s".</field>
         </record>
         <record model="ir.message" id="msg_cancel_to_stamp">
-            <field name="text">La factura "%(invoice)s" está en proceso de timbrado. Use el botón "Timbrar CFDI" y cancélela cuando termine.</field>
+            <field name="text">Invoice "%(invoice)s" is being stamped. Use the "Stamp CFDI" button and cancel it once finished.</field>
         </record>
         <record model="ir.message" id="msg_cancel_rejected">
-            <field name="text">El receptor rechazó la cancelación.</field>
+            <field name="text">The recipient rejected the cancellation.</field>
         </record>
         <record model="ir.message" id="msg_cancel_not_cancelable">
-            <field name="text">El SAT indica que este CFDI no se puede cancelar. Suele tener otro CFDI vigente relacionado, que debe cancelarse antes.</field>
+            <field name="text">The SAT reports that this CFDI can not be cancelled. It usually has another valid related CFDI, which must be cancelled first.</field>
         </record>
         <record model="ir.message" id="msg_report_not_stamped">
-            <field name="text">"%(invoice)s" no tiene un CFDI timbrado que imprimir.</field>
+            <field name="text">"%(invoice)s" does not have a stamped CFDI to print.</field>
         </record>
         <record model="ir.message" id="msg_pago_remove_line">
-            <field name="text">El cobro de la factura "%(invoice)s" ya se declaró al SAT en "%(pago)s". Cancele antes ese complemento.</field>
+            <field name="text">The payment of invoice "%(invoice)s" has already been reported to the SAT on "%(pago)s". Cancel that complement first.</field>
         </record>
         <record model="ir.message" id="msg_pago_delete">
-            <field name="text">"%(pago)s" ya se envió al SAT y no se puede eliminar.</field>
+            <field name="text">"%(pago)s" has already been sent to the SAT and can not be deleted.</field>
         </record>
         <record model="ir.message" id="msg_pago_copy">
-            <field name="text">Los complementos de pago no se duplican: se crean desde los cobros de la factura.</field>
+            <field name="text">Payment complements can not be copied: they are created from the payments of the invoice.</field>
         </record>
         <record model="ir.message" id="msg_pago_empty">
-            <field name="text">"%(pago)s" no tiene facturas pagadas.</field>
+            <field name="text">"%(pago)s" does not have paid invoices.</field>
         </record>
         <record model="ir.message" id="msg_pago_forma">
-            <field name="text">Indique la forma de pago de "%(pago)s".</field>
+            <field name="text">Set the payment form of "%(pago)s".</field>
         </record>
         <record model="ir.message" id="msg_pago_future">
-            <field name="text">La fecha de "%(pago)s" es futura.</field>
+            <field name="text">The date of "%(pago)s" is in the future.</field>
         </record>
         <record model="ir.message" id="msg_pago_not_applied">
-            <field name="text">El cobro de "%(pago)s" ya no está aplicado a la factura "%(invoice)s". Elimine este borrador.</field>
+            <field name="text">The payment of "%(pago)s" is no longer applied to invoice "%(invoice)s". Delete this draft.</field>
         </record>
         <record model="ir.message" id="msg_pago_invoice">
-            <field name="text">No se puede timbrar "%(pago)s": la factura "%(invoice)s" no tiene un CFDI vigente.</field>
+            <field name="text">"%(pago)s" can not be stamped: invoice "%(invoice)s" does not have a valid CFDI.</field>
         </record>
         <record model="ir.message" id="msg_pago_balance">
-            <field name="text">En "%(pago)s" el importe pagado de la factura "%(invoice)s" (%(amount)s) es mayor que su saldo (%(balance)s).</field>
+            <field name="text">On "%(pago)s" the amount paid of invoice "%(invoice)s" (%(amount)s) is greater than its balance (%(balance)s).</field>
+        </record>
+        <record model="ir.message" id="msg_csd_not_yet_valid">
+            <field name="text">the certificate is not valid yet</field>
+        </record>
+        <record model="ir.message" id="msg_csd_expired">
+            <field name="text">the certificate expired on %(date)s</field>
+        </record>
+        <record model="ir.message" id="msg_csd_rfc">
+            <field name="text">the certificate is of the RFC %(certificate_rfc)s, not of %(rfc)s</field>
+        </record>
+        <record model="ir.message" id="msg_csd_key">
+            <field name="text">the private key does not match the certificate</field>
+        </record>
+        <record model="ir.message" id="msg_pac_not_sealed">
+            <field name="text">The voucher is not sealed.</field>
+        </record>
+        <record model="ir.message" id="msg_pac_version">
+            <field name="text">Only CFDI 4.0 is accepted.</field>
+        </record>
+        <record model="ir.message" id="msg_pac_stamped">
+            <field name="text">The voucher is already stamped.</field>
+        </record>
+        <record model="ir.message" id="msg_pac_replacement">
+            <field name="text">Reason 01 requires the UUID that replaces the CFDI.</field>
+        </record>
+        <record model="ir.message" id="msg_pac_no_answer">
+            <field name="text">The PAC does not answer: %(error)s</field>
+        </record>
+        <record model="ir.message" id="msg_pac_bad_answer">
+            <field name="text">The PAC did not return a result.</field>
+        </record>
+        <record model="ir.message" id="msg_pac_not_registered">
+            <field name="text">The SAT has not registered this CFDI yet. It takes a few minutes after the stamping; try again later.</field>
+        </record>
+        <record model="ir.message" id="msg_pac_other_stamp">
+            <field name="text">The stamp received does not match the voucher.</field>
+        </record>
+        <record model="ir.message" id="msg_sat_catalog_code_unique">
+            <field name="text">The code must be unique by catalog.</field>
+        </record>
+        <record model="ir.message" id="msg_sat_code_unique">
+            <field name="text">The code must be unique.</field>
+        </record>
+        <record model="ir.message" id="msg_sat_catalog_source">
+            <field name="text">Catalog: %(source)s</field>
+        </record>
+        <record model="ir.message" id="msg_sat_catalog_result">
+            <field name="text">%(catalog)s: %(created)s new, %(written)s updated, %(deactivated)s deactivated</field>
         </record>
     </data>
 </tryton>

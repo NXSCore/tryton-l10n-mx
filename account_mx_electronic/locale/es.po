@@ -1,0 +1,312 @@
+#
+msgid ""
+msgstr "Content-Type: text/plain; charset=utf-8\n"
+
+msgctxt "field:account.account,mx_codigo_agrupador:"
+msgid "SAT Grouping Code"
+msgstr "Código agrupador SAT"
+
+msgctxt "field:account.account,mx_naturaleza:"
+msgid "Nature"
+msgstr "Naturaleza"
+
+msgctxt "field:account.account.template,mx_codigo_agrupador:"
+msgid "SAT Grouping Code"
+msgstr "Código agrupador SAT"
+
+msgctxt "field:account.account.template,mx_naturaleza:"
+msgid "Nature"
+msgstr "Naturaleza"
+
+msgctxt "field:account.invoice,mx_uuid_recibido:"
+msgid "Supplier Fiscal Folio"
+msgstr "Folio fiscal del proveedor"
+
+msgctxt "field:account.mx.electronic.result,archivo:"
+msgid "File"
+msgstr "Archivo"
+
+msgctxt "field:account.mx.electronic.result,avisos:"
+msgid "Warnings"
+msgstr "Avisos"
+
+msgctxt "field:account.mx.electronic.result,nombre:"
+msgid "Name"
+msgstr "Nombre"
+
+msgctxt "field:account.mx.electronic.start,anio:"
+msgid "Year"
+msgstr "Año"
+
+msgctxt "field:account.mx.electronic.start,company:"
+msgid "Company"
+msgstr "Empresa"
+
+msgctxt "field:account.mx.electronic.start,fecha_modificacion:"
+msgid "Last Accounting Change"
+msgstr "Última modificación contable"
+
+msgctxt "field:account.mx.electronic.start,mes:"
+msgid "Month"
+msgstr "Mes"
+
+msgctxt "field:account.mx.electronic.start,num_orden:"
+msgid "Order Number"
+msgstr "Número de orden"
+
+msgctxt "field:account.mx.electronic.start,num_tramite:"
+msgid "Procedure Number"
+msgstr "Número de trámite"
+
+msgctxt "field:account.mx.electronic.start,tipo:"
+msgid "File"
+msgstr "Archivo"
+
+msgctxt "field:account.mx.electronic.start,tipo_envio:"
+msgid "Submission Type"
+msgstr "Tipo de envío"
+
+msgctxt "field:account.mx.electronic.start,tipo_solicitud:"
+msgid "Request Type"
+msgstr "Tipo de solicitud"
+
+msgctxt "field:mx.sat.codigo_agrupador,code:"
+msgid "Code"
+msgstr "Código"
+
+msgctxt "field:mx.sat.codigo_agrupador,name:"
+msgid "Name"
+msgstr "Nombre"
+
+msgctxt "help:account.account,mx_codigo_agrupador:"
+msgid "Accounts without a code are not included in the electronic accounting."
+msgstr "Las cuentas sin código no se incluyen en la contabilidad electrónica."
+
+msgctxt "help:account.account,mx_naturaleza:"
+msgid "Leave empty to use the usual one of its grouping code."
+msgstr "Si se deja vacía se usa la habitual de su código agrupador."
+
+msgctxt "help:account.invoice,mx_uuid_recibido:"
+msgid "The UUID of the received CFDI. It is reported on the journal entries."
+msgstr "UUID del CFDI recibido. Se informa en las pólizas."
+
+msgctxt "help:account.mx.electronic.start,mes:"
+msgid ""
+"Month 13 is only for the trial balance and includes the moves of the "
+"adjustment periods."
+msgstr ""
+"El mes 13 es solo para la balanza e incluye los asientos de los periodos de "
+"ajuste."
+
+msgctxt "help:account.mx.electronic.start,num_orden:"
+msgid "For example ABC1234567/26"
+msgstr "Por ejemplo ABC1234567/26"
+
+msgctxt "help:account.mx.electronic.start,num_tramite:"
+msgid "For example AB123456789012"
+msgstr "Por ejemplo AB123456789012"
+
+msgctxt "model:account.mx.electronic.result,string:"
+msgid "Electronic Accounting"
+msgstr "Contabilidad electrónica"
+
+msgctxt "model:account.mx.electronic.start,string:"
+msgid "Electronic Accounting"
+msgstr "Contabilidad electrónica"
+
+msgctxt "model:ir.action,name:act_codigo_agrupador"
+msgid "Grouping Codes"
+msgstr "Códigos agrupadores"
+
+msgctxt "model:ir.action,name:wizard_export"
+msgid "Electronic Accounting (SAT)"
+msgstr "Contabilidad electrónica (SAT)"
+
+#, python-format
+msgctxt "model:ir.message,text:msg_account_duplicate"
+msgid "The code \"%(code)s\" is used by several accounts."
+msgstr "El código \"%(code)s\" se repite en varias cuentas."
+
+#, python-format
+msgctxt "model:ir.message,text:msg_accounts_missing"
+msgid ""
+"%(count)s accounts with moves do not have a code or a SAT grouping code:\n"
+"%(accounts)s"
+msgstr ""
+"%(count)s cuentas con movimientos no tienen código o código agrupador del SAT:\n"
+"%(accounts)s"
+
+msgctxt "model:ir.message,text:msg_codigo_unique"
+msgid "The grouping code must be unique."
+msgstr "El código agrupador debe ser único."
+
+#, python-format
+msgctxt "model:ir.message,text:msg_currency"
+msgid ""
+"The electronic accounting is submitted in pesos and the currency of "
+"\"%(company)s\" is not MXN."
+msgstr ""
+"La contabilidad electrónica se presenta en pesos y la moneda de "
+"\"%(company)s\" no es MXN."
+
+#, python-format
+msgctxt "model:ir.message,text:msg_draft_moves"
+msgid "There are %(count)s draft moves in the period: they are not included."
+msgstr "Hay %(count)s asientos en borrador en el periodo: no se incluyen."
+
+msgctxt "model:ir.message,text:msg_empty"
+msgid "There is nothing to submit for that period."
+msgstr "No hay información que enviar en ese periodo."
+
+#, python-format
+msgctxt "model:ir.message,text:msg_invoices_without_uuid"
+msgid ""
+"%(count)s invoices do not have a fiscal folio and are sent without voucher: "
+"%(invoices)s"
+msgstr ""
+"%(count)s facturas no tienen folio fiscal y van sin comprobante: "
+"%(invoices)s"
+
+msgctxt "model:ir.message,text:msg_month_13"
+msgid "Month 13 is only used on the trial balance."
+msgstr "El mes 13 solo se usa en la balanza de comprobación."
+
+#, python-format
+msgctxt "model:ir.message,text:msg_schema"
+msgid ""
+"The file does not comply with the SAT schema:\n"
+"%(error)s"
+msgstr ""
+"El archivo no cumple el esquema del SAT:\n"
+"%(error)s"
+
+#, python-format
+msgctxt "model:ir.message,text:msg_uuid_invalid"
+msgid "The fiscal folio \"%(uuid)s\" of invoice \"%(invoice)s\" is not a valid UUID."
+msgstr ""
+"El folio fiscal \"%(uuid)s\" de la factura \"%(invoice)s\" no es un UUID "
+"válido."
+
+msgctxt "model:ir.ui.menu,name:menu_codigo_agrupador"
+msgid "Grouping Codes"
+msgstr "Códigos agrupadores"
+
+msgctxt "model:ir.ui.menu,name:menu_export"
+msgid "Electronic Accounting (SAT)"
+msgstr "Contabilidad electrónica (SAT)"
+
+msgctxt "model:mx.sat.codigo_agrupador,string:"
+msgid "SAT Grouping Code"
+msgstr "Código agrupador SAT"
+
+msgctxt "selection:account.account,mx_naturaleza:"
+msgid "Credit"
+msgstr "Acreedora"
+
+msgctxt "selection:account.account,mx_naturaleza:"
+msgid "Debit"
+msgstr "Deudora"
+
+msgctxt "selection:account.mx.electronic.start,mes:"
+msgid "01 - January"
+msgstr "01 - Enero"
+
+msgctxt "selection:account.mx.electronic.start,mes:"
+msgid "02 - February"
+msgstr "02 - Febrero"
+
+msgctxt "selection:account.mx.electronic.start,mes:"
+msgid "03 - March"
+msgstr "03 - Marzo"
+
+msgctxt "selection:account.mx.electronic.start,mes:"
+msgid "04 - April"
+msgstr "04 - Abril"
+
+msgctxt "selection:account.mx.electronic.start,mes:"
+msgid "05 - May"
+msgstr "05 - Mayo"
+
+msgctxt "selection:account.mx.electronic.start,mes:"
+msgid "06 - June"
+msgstr "06 - Junio"
+
+msgctxt "selection:account.mx.electronic.start,mes:"
+msgid "07 - July"
+msgstr "07 - Julio"
+
+msgctxt "selection:account.mx.electronic.start,mes:"
+msgid "08 - August"
+msgstr "08 - Agosto"
+
+msgctxt "selection:account.mx.electronic.start,mes:"
+msgid "09 - September"
+msgstr "09 - Septiembre"
+
+msgctxt "selection:account.mx.electronic.start,mes:"
+msgid "10 - October"
+msgstr "10 - Octubre"
+
+msgctxt "selection:account.mx.electronic.start,mes:"
+msgid "11 - November"
+msgstr "11 - Noviembre"
+
+msgctxt "selection:account.mx.electronic.start,mes:"
+msgid "12 - December"
+msgstr "12 - Diciembre"
+
+msgctxt "selection:account.mx.electronic.start,mes:"
+msgid "13 - Year-End Closing"
+msgstr "13 - Cierre del ejercicio"
+
+msgctxt "selection:account.mx.electronic.start,tipo:"
+msgid "Account Ledger"
+msgstr "Auxiliar de cuentas"
+
+msgctxt "selection:account.mx.electronic.start,tipo:"
+msgid "Chart of Accounts"
+msgstr "Catálogo de cuentas"
+
+msgctxt "selection:account.mx.electronic.start,tipo:"
+msgid "Journal Entries of the Period"
+msgstr "Pólizas del periodo"
+
+msgctxt "selection:account.mx.electronic.start,tipo:"
+msgid "Trial Balance"
+msgstr "Balanza de comprobación"
+
+msgctxt "selection:account.mx.electronic.start,tipo_envio:"
+msgid "Complementary"
+msgstr "Complementaria"
+
+msgctxt "selection:account.mx.electronic.start,tipo_envio:"
+msgid "Normal"
+msgstr "Normal"
+
+msgctxt "selection:account.mx.electronic.start,tipo_solicitud:"
+msgid "Audit"
+msgstr "Acto de fiscalización"
+
+msgctxt "selection:account.mx.electronic.start,tipo_solicitud:"
+msgid "Cross Audit"
+msgstr "Fiscalización compulsa"
+
+msgctxt "selection:account.mx.electronic.start,tipo_solicitud:"
+msgid "Offset"
+msgstr "Compensación"
+
+msgctxt "selection:account.mx.electronic.start,tipo_solicitud:"
+msgid "Refund"
+msgstr "Devolución"
+
+msgctxt "wizard_button:account.mx.electronic,result,end:"
+msgid "Close"
+msgstr "Cerrar"
+
+msgctxt "wizard_button:account.mx.electronic,start,end:"
+msgid "Cancel"
+msgstr "Cancelar"
+
+msgctxt "wizard_button:account.mx.electronic,start,generate:"
+msgid "Generate"
+msgstr "Generar"

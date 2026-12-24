@@ -1,10 +1,10 @@
 # This file is part of account_invoice_mx_cfdi.  The COPYRIGHT file at the
 # top level of this repository contains the full copyright notices and
 # license terms.
-"""Complemento para recepción de pagos 2.0 (REP).
+"""Payment receipt complement 2.0 (REP).
 
-Al cobrar una factura PPD se prepara un borrador por cada movimiento de
-cobro. Se revisa, se completa la forma de pago y se timbra con un botón.
+When a PPD invoice is paid, a draft is prepared for each payment move. It is
+reviewed, completed with the payment form and stamped with a button.
 """
 import datetime as dt
 from collections import defaultdict
@@ -23,44 +23,44 @@ from .catalogs import CFDI_STATE, MOTIVO_CANCELACION
 from .comprobante import ComprobanteMixin
 from .exceptions import CFDIError
 
-# Estados en los que el comprobante existe, o puede existir, ante el SAT
+# States in which the voucher exists, or may exist, for the SAT
 ACTIVE = ['to_stamp', 'stamped', 'cancel_pending']
-# Los que ocupan un cobro: todos menos los cancelados
+# Those that use a payment: all but the cancelled ones
 OPEN = [None, 'error', *ACTIVE]
 
 
 class Pago(ComprobanteMixin, ModelSQL, ModelView):
     __name__ = 'mx.cfdi.pago'
-    __string__ = "Complemento de pago"
+    __string__ = "Payment Complement"
 
     _states = {
         'readonly': Eval('mx_cfdi_state').in_([*ACTIVE, 'cancelled']),
         }
     company = fields.Many2One(
-        'company.company', "Empresa", required=True, readonly=True)
+        'company.company', "Company", required=True, readonly=True)
     party = fields.Many2One(
-        'party.party', "Cliente", required=True, readonly=True,
+        'party.party', "Customer", required=True, readonly=True,
         context={'company': Eval('company', -1)}, depends={'company'})
     move = fields.Many2One(
-        'account.move', "Asiento del cobro", required=True, readonly=True)
+        'account.move', "Payment Move", required=True, readonly=True)
     currency = fields.Many2One(
-        'currency.currency', "Moneda", required=True, readonly=True)
+        'currency.currency', "Currency", required=True, readonly=True)
     date = fields.Date(
-        "Fecha del pago", required=True, states=_states,
-        help="Día en que se recibió el pago.")
+        "Payment Date", required=True, states=_states,
+        help="The day the payment was received.")
     forma_pago = fields.Many2One(
-        'mx.sat.code', "Forma de Pago", ondelete='RESTRICT', states=_states,
+        'mx.sat.code', "Payment Form", ondelete='RESTRICT', states=_states,
         domain=[
             ('catalog', '=', 'c_FormaPago'),
             ('code', '!=', '99'),
             ])
     num_operacion = fields.Char(
-        "Número de operación", size=100, states=_states,
-        help="Opcional: clave de rastreo SPEI, número de cheque, etc.")
+        "Operation Number", size=100, states=_states,
+        help="Optional: SPEI tracking key, check number, etc.")
     documentos = fields.One2Many(
-        'mx.cfdi.pago.documento', 'pago', "Facturas pagadas", readonly=True)
+        'mx.cfdi.pago.documento', 'pago', "Paid Invoices", readonly=True)
     amount = fields.Function(Monetary(
-            "Importe", currency='currency', digits='currency'), 'get_amount')
+            "Amount", currency='currency', digits='currency'), 'get_amount')
     del _states
 
     @classmethod
@@ -68,9 +68,9 @@ class Pago(ComprobanteMixin, ModelSQL, ModelView):
         super().__setup__()
         cls._order = [('date', 'DESC'), ('id', 'DESC')]
         cls.mx_cfdi_state.selection = [
-            (None, "Borrador") if key is None else (key, name)
+            (None, "Draft") if key is None else (key, name)
             for key, name in CFDI_STATE]
-        # 01 exige un comprobante sustituto y 04 es de facturas globales
+        # 01 requires a replacement voucher and 04 is for global invoices
         cls.mx_cancel_motivo.selection = [
             (key, name) for key, name in MOTIVO_CANCELACION
             if key in {None, '02', '03'}]
@@ -105,15 +105,15 @@ class Pago(ComprobanteMixin, ModelSQL, ModelView):
         return sum((d.amount for d in self.documentos), Decimal(0))
 
     # -----------------------------------------------------------------
-    # Borradores a partir de los cobros
+    # Drafts from the payments
     # -----------------------------------------------------------------
     @classmethod
     def create_from_lines(cls, payments):
-        "Crea los borradores que falten para {factura: líneas de cobro}"
+        "Create the missing drafts for {invoice: payment lines}"
         pool = Pool()
         Documento = pool.get('mx.cfdi.pago.documento')
         SATCode = pool.get('mx.sat.code')
-        # Quien registra el cobro puede no tener permiso sobre este modelo
+        # The user who registers the payment may not have access to this model
         with Transaction().set_context(_check_access=False):
             candidates = [
                 (invoice, line) for invoice, lines in payments.items()
@@ -147,7 +147,7 @@ class Pago(ComprobanteMixin, ModelSQL, ModelView):
 
     @classmethod
     def remove_lines(cls, lines):
-        "Las líneas dejan de ser cobros de su factura"
+        "The lines are no longer payments of their invoice"
         pool = Pool()
         Documento = pool.get('mx.cfdi.pago.documento')
         with Transaction().set_context(_check_access=False):
@@ -187,7 +187,7 @@ class Pago(ComprobanteMixin, ModelSQL, ModelView):
     # Comprobante
     # -----------------------------------------------------------------
     def _mx_tipo_cambio(self):
-        "Pesos por unidad de la moneda del pago, el día del pago"
+        "Pesos per unit of the currency of the payment, on its date"
         pool = Pool()
         Currency = pool.get('currency.currency')
         if self.currency.code == 'MXN':
@@ -195,7 +195,7 @@ class Pago(ComprobanteMixin, ModelSQL, ModelView):
         lines = [d.payment_line for d in self.documentos]
         if (self.company.currency.code == 'MXN'
                 and all(x.second_currency == self.currency for x in lines)):
-            # El tipo de cambio con el que se contabilizó
+            # The exchange rate used to post it
             pesos = sum(x.credit - x.debit for x in lines)
             return pesos / sum(abs(x.amount_second_currency) for x in lines)
         with Transaction().set_context(date=self.date):
@@ -222,7 +222,7 @@ class Pago(ComprobanteMixin, ModelSQL, ModelView):
             raise CFDIError(gettext(
                     'account_invoice_mx_cfdi.msg_pago_future',
                     pago=self.rec_name))
-        # No se conoce la hora del pago: el SAT pide usar las 12:00
+        # The time of the payment is unknown: the SAT asks to use 12:00
         fecha_pago = min(dt.datetime.combine(self.date, dt.time(12)), now)
         pago = cfdi.Pago(
             fecha=fecha_pago.strftime('%Y-%m-%dT%H:%M:%S'),
@@ -250,7 +250,7 @@ class Pago(ComprobanteMixin, ModelSQL, ModelView):
         pool = Pool()
         Invoice = pool.get('account.invoice')
         Documento = pool.get('mx.cfdi.pago.documento')
-        # Las parcialidades se numeran por fecha y de una en una
+        # The installments are numbered by date and one at a time
         for pago in sorted(pagos, key=lambda p: (p.date, p.id)):
             if not pago.mx_cfdi_signed:
                 Invoice.lock([d.invoice for d in pago.documentos])
@@ -284,32 +284,32 @@ class Pago(ComprobanteMixin, ModelSQL, ModelView):
 
 class PagoDocumento(ModelSQL, ModelView):
     __name__ = 'mx.cfdi.pago.documento'
-    __string__ = "Factura pagada en un complemento de pago"
+    __string__ = "Paid Invoice of a Payment Complement"
 
     pago = fields.Many2One(
-        'mx.cfdi.pago', "Complemento de pago", ondelete='CASCADE',
+        'mx.cfdi.pago', "Payment Complement", ondelete='CASCADE',
         required=True, readonly=True)
     invoice = fields.Many2One(
-        'account.invoice', "Factura", ondelete='RESTRICT', required=True,
+        'account.invoice', "Invoice", ondelete='RESTRICT', required=True,
         readonly=True)
     payment_line = fields.Many2One(
-        'account.move.line', "Línea del cobro", ondelete='RESTRICT',
+        'account.move.line', "Payment Line", ondelete='RESTRICT',
         required=True, readonly=True)
     currency = fields.Function(fields.Many2One(
-            'currency.currency', "Moneda"), 'on_change_with_currency')
+            'currency.currency', "Currency"), 'on_change_with_currency')
     amount = Monetary(
-        "Importe pagado", currency='currency', digits='currency',
+        "Amount Paid", currency='currency', digits='currency',
         required=True, readonly=True)
-    parcialidad = fields.Integer("Parcialidad", readonly=True)
+    parcialidad = fields.Integer("Installment", readonly=True)
     saldo_anterior = Monetary(
-        "Saldo anterior", currency='currency', digits='currency',
+        "Previous Balance", currency='currency', digits='currency',
         readonly=True)
     saldo_insoluto = fields.Function(Monetary(
-            "Saldo pendiente", currency='currency', digits='currency'),
+            "Outstanding Balance", currency='currency', digits='currency'),
         'get_saldo_insoluto')
-    fecha = fields.Function(fields.Date("Fecha del pago"), 'get_pago')
+    fecha = fields.Function(fields.Date("Payment Date"), 'get_pago')
     estado = fields.Function(
-        fields.Selection('get_estados', "Estado CFDI"), 'get_pago')
+        fields.Selection('get_estados', "CFDI State"), 'get_pago')
 
     @fields.depends('invoice')
     def on_change_with_currency(self, name=None):
@@ -334,7 +334,7 @@ class PagoDocumento(ModelSQL, ModelView):
 
     @classmethod
     def compute_amount(cls, invoice, line):
-        "Importe del cobro en la moneda de la factura"
+        "Amount of the payment in the currency of the invoice"
         pool = Pool()
         Currency = pool.get('currency.currency')
         if line.second_currency == invoice.currency:
@@ -345,7 +345,7 @@ class PagoDocumento(ModelSQL, ModelView):
                 invoice.currency)
 
     def _is_applied(self):
-        "Si el cobro sigue aplicado a la factura"
+        "Whether the payment is still applied to the invoice"
         reconciliation = self.payment_line.reconciliation
         if not reconciliation:
             return self.payment_line in self.invoice.payment_lines
@@ -353,7 +353,7 @@ class PagoDocumento(ModelSQL, ModelView):
             line.reconciliation for line in self.invoice.lines_to_pay}
 
     def set_balance(self):
-        "Número de parcialidad y saldo con que se declara el pago"
+        "Number of installment and balance reported for the payment"
         pool = Pool()
         Invoice = pool.get('account.invoice')
         cls = self.__class__
@@ -371,7 +371,7 @@ class PagoDocumento(ModelSQL, ModelView):
                 ('id', '!=', self.id),
                 ('pago.mx_cfdi_state', 'in', ACTIVE),
                 ])
-        # Si se canceló un complemento, el nuevo retoma su número
+        # If a complement was cancelled, the new one takes its number
         numbers = {d.parcialidad for d in others}
         self.parcialidad = next(
             n for n in range(1, len(numbers) + 2) if n not in numbers)

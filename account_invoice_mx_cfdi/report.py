@@ -1,10 +1,10 @@
 # This file is part of account_invoice_mx_cfdi.  The COPYRIGHT file at the
 # top level of this repository contains the full copyright notices and
 # license terms.
-"""Representación impresa del CFDI.
+"""Printed representation of the CFDI.
 
-Los datos salen del XML timbrado, no de la factura, para que el impreso
-siempre coincida con el comprobante fiscal.
+The data comes from the stamped XML, not from the invoice, so the print always
+matches the fiscal voucher.
 """
 from decimal import Decimal
 from urllib.parse import urlencode
@@ -46,7 +46,7 @@ def _apocope(words):
 
 
 def en_letra(n):
-    "Entero en palabras, hasta 999 999 999 999"
+    "Integer in Spanish words, up to 999 999 999 999"
     if n < 30:
         return UNIDADES[n]
     if n < 100:
@@ -83,7 +83,7 @@ def importe_en_letra(total, moneda):
 
 
 def url_verificacion(root, uuid):
-    "Dirección del código QR (Anexo 20, sección II)"
+    "Address of the QR code (Anexo 20, section II)"
     return VERIFICACION_URL + urlencode([
             ('id', uuid),
             ('re', root.find('{*}Emisor').get('Rfc')),
@@ -94,14 +94,16 @@ def url_verificacion(root, uuid):
 
 
 def numero(value, decimals=2):
-    "Importe con separador de miles; sin ceros de relleno tras `decimals`"
+    """Amount with thousands separator; without padding zeros after
+    `decimals`
+    """
     value = Decimal(value or 0)
     exponent = max(decimals, -value.normalize().as_tuple().exponent)
     return '{:,.{}f}'.format(value, exponent)
 
 
 class CFDIReport(Report):
-    "Impreso de un registro con CFDI (ComprobanteMixin)"
+    "Print of a record with CFDI (ComprobanteMixin)"
 
     @classmethod
     def get_context(cls, records, header, data):
@@ -171,7 +173,7 @@ class CFDIReport(Report):
                 'cancelado': record.mx_cfdi_state == 'cancelled',
                 'motivo': dict(MOTIVO_CANCELACION).get(
                     record.mx_cancel_motivo) or '',
-                # Los certificados de prueba del SAT empiezan con 3000
+                # The test certificates of the SAT start with 3000
                 'prueba': bool(
                     tfd.get('Leyenda')
                     or tfd.get('NoCertificadoSAT', '').startswith('3000')),

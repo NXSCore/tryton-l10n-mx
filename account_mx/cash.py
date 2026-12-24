@@ -1,11 +1,12 @@
 # This file is part of account_mx.  The COPYRIGHT file at the
 # top level of this repository contains the full copyright notices and
 # license terms.
-"""Impuestos por flujo de efectivo.
+"""Taxes on cash basis.
 
-La factura registra el IVA como no cobrado o pendiente de pago. Al cobrarla o
-pagarla se traspasa la parte que corresponde a la cuenta definitiva y se
-guarda la base y el impuesto con la fecha del pago, que es como se declara.
+The invoice posts the VAT as not collected or pending payment. When it is paid,
+the corresponding part is transferred to the final account, and the base and
+the tax are stored with the date of the payment, which is how they are
+declared.
 """
 from collections import defaultdict
 from decimal import Decimal
@@ -24,38 +25,39 @@ from trytond.transaction import Transaction
 
 class TaxCash(ModelSQL, ModelView):
     __name__ = 'account.mx.tax_cash'
-    __string__ = "Impuesto cobrado o pagado"
+    __string__ = "Tax Collected or Paid"
 
     company = fields.Many2One(
-        'company.company', "Empresa", required=True, readonly=True)
-    date = fields.Date("Fecha", required=True, readonly=True)
+        'company.company', "Company", required=True, readonly=True)
+    date = fields.Date("Date", required=True, readonly=True)
     payment_date = fields.Date(
-        "Fecha del pago", required=True, readonly=True,
-        help="Difiere de la fecha si el periodo del pago ya estaba cerrado.")
+        "Payment Date", required=True, readonly=True,
+        help="It differs from the date if the period of the payment was "
+            "already closed.")
     invoice = fields.Many2One(
-        'account.invoice', "Factura", required=True, readonly=True,
+        'account.invoice', "Invoice", required=True, readonly=True,
         ondelete='RESTRICT')
     invoice_tax = fields.Many2One(
-        'account.invoice.tax', "Impuesto de la factura", required=True,
+        'account.invoice.tax', "Invoice Tax", required=True,
         readonly=True, ondelete='RESTRICT')
     party = fields.Function(
         fields.Many2One(
-            'party.party', "Tercero",
+            'party.party', "Party",
             context={'company': Eval('company', -1)}, depends={'company'}),
         'get_party', searcher='search_party')
     tax = fields.Many2One(
-        'account.tax', "Impuesto", required=True, readonly=True,
+        'account.tax', "Tax", required=True, readonly=True,
         ondelete='RESTRICT')
     currency = fields.Function(fields.Many2One(
-            'currency.currency', "Moneda"), 'on_change_with_currency')
+            'currency.currency', "Currency"), 'on_change_with_currency')
     base = Monetary(
         "Base", currency='currency', digits='currency', required=True,
         readonly=True)
     amount = Monetary(
-        "Impuesto", currency='currency', digits='currency', required=True,
+        "Tax", currency='currency', digits='currency', required=True,
         readonly=True)
     move = fields.Many2One(
-        'account.move', "Asiento", readonly=True, ondelete='RESTRICT')
+        'account.move', "Move", readonly=True, ondelete='RESTRICT')
 
     @classmethod
     def __setup__(cls):
@@ -93,18 +95,18 @@ class TaxCash(ModelSQL, ModelView):
 
 class TaxCashSummary(ModelSQL, ModelView):
     __name__ = 'account.mx.tax_cash.summary'
-    __string__ = "Impuestos cobrados y pagados"
+    __string__ = "Taxes Collected and Paid"
 
-    company = fields.Many2One('company.company', "Empresa")
+    company = fields.Many2One('company.company', "Company")
     type = fields.Selection([
-            ('out', "Cobrado a clientes"),
-            ('in', "Pagado a proveedores"),
-            ], "Tipo")
-    tax = fields.Many2One('account.tax', "Impuesto")
+            ('out', "Collected from Customers"),
+            ('in', "Paid to Suppliers"),
+            ], "Type")
+    tax = fields.Many2One('account.tax', "Tax")
     currency = fields.Function(fields.Many2One(
-            'currency.currency', "Moneda"), 'get_currency')
+            'currency.currency', "Currency"), 'get_currency')
     base = Monetary("Base", currency='currency', digits='currency')
-    amount = Monetary("Impuesto", currency='currency', digits='currency')
+    amount = Monetary("Tax", currency='currency', digits='currency')
 
     @classmethod
     def __setup__(cls):
@@ -142,18 +144,18 @@ class TaxCashSummary(ModelSQL, ModelView):
 
 class TaxCashContext(ModelView):
     __name__ = 'account.mx.tax_cash.context'
-    __string__ = "Periodo de los impuestos"
+    __string__ = "Taxes Period"
 
-    company = fields.Many2One('company.company', "Empresa", required=True)
+    company = fields.Many2One('company.company', "Company", required=True)
     from_date = fields.Date(
-        "Desde",
+        "From Date",
         domain=[
             If(Eval('to_date') & Eval('from_date'),
                 ('from_date', '<=', Eval('to_date')),
                 ()),
             ])
     to_date = fields.Date(
-        "Hasta",
+        "To Date",
         domain=[
             If(Eval('from_date') & Eval('to_date'),
                 ('to_date', '>=', Eval('from_date')),
@@ -211,15 +213,16 @@ class Invoice(metaclass=PoolMeta):
 
     @dualmethod
     def mx_update_tax_cash(cls, invoices):
-        """Registra la diferencia entre lo cobrado o pagado y lo traspasado.
+        """Post the difference between what was paid and what was transferred.
 
-        Se puede llamar las veces que sea: si nada cambió no hace nada, y si
-        se quitó un cobro registra lo contrario.
+        It can be called any number of times: it does nothing if nothing
+        changed, and it posts the opposite if a payment was removed.
         """
         pool = Pool()
         TaxCash = pool.get('account.mx.tax_cash')
         Move = pool.get('account.move')
-        # Quien registra el cobro puede no tener permiso para estos asientos
+        # The user who registers the payment may not have access to create
+        # these moves
         with Transaction().set_context(_check_access=False):
             to_save, moves = [], []
             for invoice in cls.browse(list({int(i): i for i in invoices})):
@@ -260,10 +263,10 @@ class Invoice(metaclass=PoolMeta):
             TaxCash.save(to_save)
 
     def _mx_payment_shares(self):
-        """[(fecha, proporción acumulada)] de lo cobrado o pagado.
+        """Return [(date, cumulated share)] of what was paid.
 
-        Cuenta todo lo que salda la factura, también las notas de crédito:
-        estas traspasan lo suyo en sentido contrario.
+        Everything that settles the invoice counts, also the credit notes: they
+        transfer their own taxes in the opposite direction.
         """
         pool = Pool()
         Currency = pool.get('currency.currency')
@@ -271,9 +274,9 @@ class Invoice(metaclass=PoolMeta):
                 or not self.move):
             return []
         if self.state == 'cancelled':
-            # Una factura saldada con su nota de crédito también queda
-            # cancelada, con el asiento de la nota: ambas se traspasan y se
-            # compensan
+            # An invoice settled with its credit note is also cancelled, with
+            # the move of the credit note: both are transferred and offset each
+            # other
             credit = self.cancel_move.origin if self.cancel_move else None
             if not isinstance(credit, self.__class__) or credit == self:
                 return []
@@ -290,7 +293,7 @@ class Invoice(metaclass=PoolMeta):
                     amount = Currency.compute(
                         self.company.currency, line.debit - line.credit,
                         self.currency)
-            # Un anticipo cuenta desde que existe la factura
+            # An advance counts from the date of the invoice
             date = max(line.move.date, self.move.date)
             paid[date] += amount if self.type == 'in' else -amount
         shares, total = [], Decimal(0)
@@ -299,20 +302,20 @@ class Invoice(metaclass=PoolMeta):
             share = total / self.total_amount if self.total_amount else 1
             shares.append((date, min(max(share, Decimal(0)), Decimal(1))))
         if self.reconciled:
-            # Saldada: ajusta redondeos y diferencias de cambio
+            # Settled: adjust the rounding and the exchange differences
             date = shares.pop()[0] if shares else self.reconciled
             shares.append((date, Decimal(1)))
         return shares
 
     def _mx_tax_cash_expected(self, taxes):
-        "{(impuesto, fecha del pago): [base, importe]} en moneda de la empresa"
+        "Return {(tax, payment date): [base, amount]} in company currency"
         pool = Pool()
         Currency = pool.get('currency.currency')
         currency = self.company.currency
         expected = defaultdict(lambda: [Decimal(0), Decimal(0)])
         shares = self._mx_payment_shares()
         for tax in taxes:
-            # Al tipo de cambio de la factura, como se contabilizó
+            # At the exchange rate of the invoice, as it was posted
             with Transaction().set_context(date=self.currency_date):
                 totals = [
                     Currency.compute(self.currency, value, currency)
@@ -327,7 +330,7 @@ class Invoice(metaclass=PoolMeta):
         return expected
 
     def _mx_tax_cash_period(self, date):
-        "Periodo abierto y fecha en que se registra un pago de `date`"
+        "Return the open period and date to post a payment of `date`"
         pool = Pool()
         Period = pool.get('account.period')
         Date = pool.get('ir.date')
@@ -382,8 +385,8 @@ class Reconciliation(metaclass=PoolMeta):
         Invoice = Pool().get('account.invoice')
         super().on_modification(
             mode, reconciliations, field_names=field_names)
-        # Un cobro cancelado se concilia con su cancelación, no con la
-        # factura
+        # A cancelled payment is reconciled with its cancellation, not with the
+        # invoice
         invoices = Invoice._mx_paid_by(
             [line for r in reconciliations for line in r.lines])
         if invoices:

@@ -44,7 +44,7 @@ def sample_comprobante():
 
 
 class CFDITestCase(unittest.TestCase):
-    "Pruebas del generador CFDI (sin base de datos)"
+    "Test the CFDI generator (without database)"
 
     def setUp(self):
         self.csd = cfdi.CSD(*create_test_csd())
@@ -134,7 +134,7 @@ class CFDITestCase(unittest.TestCase):
         root = cfdi.build(sample_comprobante(), self.csd)
         cadena = cfdi.sign(root, self.csd)
         signature = base64.b64decode(root.get('Sello'))
-        # Lanza InvalidSignature si el sello no corresponde
+        # Raises InvalidSignature if the seal does not match
         self.csd.certificate.public_key().verify(
             signature, cadena.encode('utf-8'), padding.PKCS1v15(),
             hashes.SHA256())
@@ -146,7 +146,7 @@ class CFDITestCase(unittest.TestCase):
         tfd = cfdi.read_tfd(stamped)
         self.assertEqual(len(tfd['UUID']), 36)
         self.assertEqual(tfd['SelloCFD'], root.get('Sello'))
-        # El timbre no altera la cadena original del comprobante
+        # The stamp does not change the original string of the voucher
         self.assertEqual(
             cfdi.cadena_original(etree.fromstring(stamped)),
             cfdi.cadena_original(root))
@@ -201,7 +201,7 @@ class CFDITestCase(unittest.TestCase):
 
 
 class FinkokTestCase(unittest.TestCase):
-    "Interpretación de las respuestas de Finkok (sin red)"
+    "Test reading the responses of Finkok (without network)"
 
     def result(self, xml):
         finkok = get_pac('finkok', username='u', password='p')
@@ -265,7 +265,7 @@ class FinkokTestCase(unittest.TestCase):
 
 
 class SATSnapshotTestCase(unittest.TestCase):
-    "Copia del catálogo SAT incluida en el módulo"
+    "Test the copy of the SAT catalog included in the module"
 
     @classmethod
     def setUpClass(cls):

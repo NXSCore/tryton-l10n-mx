@@ -1,6 +1,6 @@
-=================================
-Contabilidad electrónica Scenario
-=================================
+==============================
+Electronic Accounting Scenario
+==============================
 
 Imports::
 

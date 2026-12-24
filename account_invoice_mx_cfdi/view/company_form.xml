@@ -1,14 +1,14 @@
 <?xml version="1.0"?>
 <data>
     <xpath expr="/form/notebook" position="inside">
-        <page string="CFDI México" id="mx_cfdi">
+        <page string="CFDI Mexico" id="mx_cfdi">
             <label name="mx_cfdi_enabled"/>
             <field name="mx_cfdi_enabled"/>
             <label name="mx_regimen_fiscal"/>
             <field name="mx_regimen_fiscal"/>
             <label name="mx_lugar_expedicion"/>
             <field name="mx_lugar_expedicion"/>
-            <separator string="Certificado de Sello Digital" id="csd" colspan="4"/>
+            <separator string="Digital Seal Certificate" id="csd" colspan="4"/>
             <label name="mx_csd_certificate"/>
             <field name="mx_csd_certificate"/>
             <label name="mx_csd_key"/>

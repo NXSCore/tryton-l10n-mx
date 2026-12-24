@@ -1,0 +1,174 @@
+#
+msgid ""
+msgstr "Content-Type: text/plain; charset=utf-8\n"
+
+msgctxt "field:account.mx.tax_cash,amount:"
+msgid "Tax"
+msgstr "Impuesto"
+
+msgctxt "field:account.mx.tax_cash,base:"
+msgid "Base"
+msgstr "Base"
+
+msgctxt "field:account.mx.tax_cash,company:"
+msgid "Company"
+msgstr "Empresa"
+
+msgctxt "field:account.mx.tax_cash,currency:"
+msgid "Currency"
+msgstr "Moneda"
+
+msgctxt "field:account.mx.tax_cash,date:"
+msgid "Date"
+msgstr "Fecha"
+
+msgctxt "field:account.mx.tax_cash,invoice:"
+msgid "Invoice"
+msgstr "Factura"
+
+msgctxt "field:account.mx.tax_cash,invoice_tax:"
+msgid "Invoice Tax"
+msgstr "Impuesto de la factura"
+
+msgctxt "field:account.mx.tax_cash,move:"
+msgid "Move"
+msgstr "Asiento"
+
+msgctxt "field:account.mx.tax_cash,party:"
+msgid "Party"
+msgstr "Tercero"
+
+msgctxt "field:account.mx.tax_cash,payment_date:"
+msgid "Payment Date"
+msgstr "Fecha del pago"
+
+msgctxt "field:account.mx.tax_cash,tax:"
+msgid "Tax"
+msgstr "Impuesto"
+
+msgctxt "field:account.mx.tax_cash.context,company:"
+msgid "Company"
+msgstr "Empresa"
+
+msgctxt "field:account.mx.tax_cash.context,from_date:"
+msgid "From Date"
+msgstr "Desde"
+
+msgctxt "field:account.mx.tax_cash.context,to_date:"
+msgid "To Date"
+msgstr "Hasta"
+
+msgctxt "field:account.mx.tax_cash.summary,amount:"
+msgid "Tax"
+msgstr "Impuesto"
+
+msgctxt "field:account.mx.tax_cash.summary,base:"
+msgid "Base"
+msgstr "Base"
+
+msgctxt "field:account.mx.tax_cash.summary,company:"
+msgid "Company"
+msgstr "Empresa"
+
+msgctxt "field:account.mx.tax_cash.summary,currency:"
+msgid "Currency"
+msgstr "Moneda"
+
+msgctxt "field:account.mx.tax_cash.summary,tax:"
+msgid "Tax"
+msgstr "Impuesto"
+
+msgctxt "field:account.mx.tax_cash.summary,type:"
+msgid "Type"
+msgstr "Tipo"
+
+msgctxt "field:account.tax,mx_cash_account:"
+msgid "Account when Paid"
+msgstr "Cuenta al cobrar o pagar"
+
+msgctxt "field:account.tax.template,mx_archived:"
+msgid "Create Archived"
+msgstr "Crear archivado"
+
+msgctxt "field:account.tax.template,mx_cash_account:"
+msgid "Account when Paid"
+msgstr "Cuenta al cobrar o pagar"
+
+msgctxt "help:account.mx.tax_cash,payment_date:"
+msgid ""
+"It differs from the date if the period of the payment was already closed."
+msgstr "Difiere de la fecha si el periodo del pago ya estaba cerrado."
+
+msgctxt "help:account.tax,mx_cash_account:"
+msgid ""
+"When the invoice is paid, the tax is transferred to this account. Leave "
+"empty to neither transfer nor report it."
+msgstr ""
+"Al cobrar o pagar la factura, el impuesto se traspasa a esta cuenta. Si está"
+" vacía no se traspasa ni se informa."
+
+msgctxt "help:account.tax.template,mx_archived:"
+msgid "The tax is created inactive; each company activates those it uses."
+msgstr "El impuesto se crea inactivo; cada empresa activa los que usa."
+
+msgctxt "model:account.journal,name:journal_tax_cash"
+msgid "Tax Transfer"
+msgstr "Traspaso de impuestos"
+
+msgctxt "model:account.mx.tax_cash,string:"
+msgid "Tax Collected or Paid"
+msgstr "Impuesto cobrado o pagado"
+
+msgctxt "model:account.mx.tax_cash.context,string:"
+msgid "Taxes Period"
+msgstr "Periodo de los impuestos"
+
+msgctxt "model:account.mx.tax_cash.summary,string:"
+msgid "Taxes Collected and Paid"
+msgstr "Impuestos cobrados y pagados"
+
+msgctxt "model:ir.action,name:act_tax_cash"
+msgid "Taxes Collected and Paid by Invoice"
+msgstr "Impuestos cobrados y pagados por factura"
+
+msgctxt "model:ir.action,name:act_tax_cash_summary"
+msgid "Taxes Collected and Paid"
+msgstr "Impuestos cobrados y pagados"
+
+msgctxt "model:ir.message,text:msg_tax_cash_copy"
+msgid "The taxes collected or paid can not be copied."
+msgstr "Los impuestos cobrados o pagados no se pueden copiar."
+
+#, python-format
+msgctxt "model:ir.message,text:msg_tax_cash_paid"
+msgid "Taxes paid, invoice %(invoice)s - %(party)s"
+msgstr "Impuestos pagados, factura %(invoice)s - %(party)s"
+
+#, python-format
+msgctxt "model:ir.message,text:msg_tax_cash_received"
+msgid "Taxes collected, invoice %(invoice)s - %(party)s"
+msgstr "Impuestos cobrados, factura %(invoice)s - %(party)s"
+
+msgctxt "model:ir.rule.group,name:rule_group_tax_cash_companies"
+msgid "User in companies"
+msgstr "Usuario en las empresas"
+
+msgctxt "model:ir.rule.group,name:rule_group_tax_cash_summary_companies"
+msgid "User in companies"
+msgstr "Usuario en las empresas"
+
+msgctxt "model:ir.ui.menu,name:menu_tax_cash"
+msgid "Taxes Collected and Paid by Invoice"
+msgstr "Impuestos cobrados y pagados por factura"
+
+msgctxt "model:ir.ui.menu,name:menu_tax_cash_summary"
+msgid "Taxes Collected and Paid"
+msgstr "Impuestos cobrados y pagados"
+
+msgctxt "selection:account.mx.tax_cash.summary,type:"
+msgid "Collected from Customers"
+msgstr "Cobrado a clientes"
+
+msgctxt "selection:account.mx.tax_cash.summary,type:"
+msgid "Paid to Suppliers"
+msgstr "Pagado a proveedores"

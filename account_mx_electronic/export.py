@@ -22,8 +22,8 @@ from . import contabilidad
 
 CIERRE = 13
 MESES = (
-    "Enero Febrero Marzo Abril Mayo Junio Julio Agosto Septiembre Octubre "
-    "Noviembre Diciembre").split()
+    "January February March April May June July August September October "
+    "November December").split()
 
 
 class ExportError(ValidationError):
@@ -32,33 +32,33 @@ class ExportError(ValidationError):
 
 class ExportStart(ModelView):
     __name__ = 'account.mx.electronic.start'
-    __string__ = "Contabilidad electrónica"
+    __string__ = "Electronic Accounting"
     company = fields.Many2One(
-        'company.company', "Empresa", required=True, readonly=True)
+        'company.company', "Company", required=True, readonly=True)
     tipo = fields.Selection([
-            ('catalogo', "Catálogo de cuentas"),
-            ('balanza', "Balanza de comprobación"),
-            ('polizas', "Pólizas del periodo"),
-            ('auxiliar', "Auxiliar de cuentas"),
-            ], "Archivo", required=True, sort=False)
+            ('catalogo', "Chart of Accounts"),
+            ('balanza', "Trial Balance"),
+            ('polizas', "Journal Entries of the Period"),
+            ('auxiliar', "Account Ledger"),
+            ], "File", required=True, sort=False)
     anio = fields.Integer(
-        "Año", required=True,
+        "Year", required=True,
         domain=[('anio', '>=', 2015), ('anio', '<=', 2099)])
     mes = fields.Selection(
         [(str(i), "%02d - %s" % (i, name))
             for i, name in enumerate(MESES, 1)]
-        + [(str(CIERRE), "13 - Cierre del ejercicio")],
-        "Mes", required=True, sort=False,
-        help="El mes 13 es solo para la balanza e incluye los asientos de "
-        "los periodos de ajuste.")
+        + [(str(CIERRE), "13 - Year-End Closing")],
+        "Month", required=True, sort=False,
+        help="Month 13 is only for the trial balance and includes the moves "
+        "of the adjustment periods.")
     _balanza = Eval('tipo') == 'balanza'
     tipo_envio = fields.Selection([
             ('N', "Normal"),
-            ('C', "Complementaria"),
-            ], "Tipo de envío", sort=False,
+            ('C', "Complementary"),
+            ], "Submission Type", sort=False,
         states={'invisible': ~_balanza, 'required': _balanza})
     fecha_modificacion = fields.Date(
-        "Última modificación contable",
+        "Last Accounting Change",
         states={
             'invisible': ~_balanza | (Eval('tipo_envio') != 'C'),
             'required': _balanza & (Eval('tipo_envio') == 'C'),
@@ -66,22 +66,22 @@ class ExportStart(ModelView):
     _solicitud = Eval('tipo').in_(['polizas', 'auxiliar'])
     tipo_solicitud = fields.Selection([
             (None, ""),
-            ('AF', "Acto de fiscalización"),
-            ('FC', "Fiscalización compulsa"),
-            ('DE', "Devolución"),
-            ('CO', "Compensación"),
-            ], "Tipo de solicitud", sort=False,
+            ('AF', "Audit"),
+            ('FC', "Cross Audit"),
+            ('DE', "Refund"),
+            ('CO', "Offset"),
+            ], "Request Type", sort=False,
         states={'invisible': ~_solicitud, 'required': _solicitud})
     _orden = _solicitud & Eval('tipo_solicitud').in_(['AF', 'FC'])
     num_orden = fields.Char(
-        "Número de orden",
+        "Order Number",
         states={'invisible': ~_orden, 'required': _orden},
-        help="Por ejemplo ABC1234567/26")
+        help="For example ABC1234567/26")
     _tramite = _solicitud & Eval('tipo_solicitud').in_(['DE', 'CO'])
     num_tramite = fields.Char(
-        "Número de trámite",
+        "Procedure Number",
         states={'invisible': ~_tramite, 'required': _tramite},
-        help="Por ejemplo AB123456789012")
+        help="For example AB123456789012")
     del _balanza, _solicitud, _orden, _tramite
 
     @classmethod
@@ -112,25 +112,25 @@ class ExportStart(ModelView):
 
 class ExportResult(ModelView):
     __name__ = 'account.mx.electronic.result'
-    __string__ = "Contabilidad electrónica"
-    archivo = fields.Binary("Archivo", readonly=True, filename='nombre')
-    nombre = fields.Char("Nombre", readonly=True)
+    __string__ = "Electronic Accounting"
+    archivo = fields.Binary("File", readonly=True, filename='nombre')
+    nombre = fields.Char("Name", readonly=True)
     avisos = fields.Text(
-        "Avisos", readonly=True, states={'invisible': ~Bool(Eval('avisos'))})
+        "Warnings", readonly=True, states={'invisible': ~Bool(Eval('avisos'))})
 
 
 class Export(Wizard):
     __name__ = 'account.mx.electronic'
-    __string__ = "Contabilidad electrónica"
+    __string__ = "Electronic Accounting"
     start = StateView('account.mx.electronic.start',
         'account_mx_electronic.export_start_view_form', [
-            Button("Cancelar", 'end', 'tryton-cancel'),
-            Button("Generar", 'generate', 'tryton-ok', default=True),
+            Button("Cancel", 'end', 'tryton-cancel'),
+            Button("Generate", 'generate', 'tryton-ok', default=True),
             ])
     generate = StateTransition()
     result = StateView('account.mx.electronic.result',
         'account_mx_electronic.export_result_view_form', [
-            Button("Cerrar", 'end', 'tryton-close', default=True),
+            Button("Close", 'end', 'tryton-close', default=True),
             ])
 
     def transition_generate(self):
@@ -160,7 +160,7 @@ class Export(Wizard):
                 'num_orden': self.start.num_orden,
                 'num_tramite': self.start.num_tramite,
                 }
-        # Con el orden del árbol, cada cuenta va después de su cuenta mayor
+        # In the order of the tree each account goes after its parent
         lista = list(cuentas.values())
         if tipo == 'balanza':
             lista = [c for c in lista if c.activa]
@@ -197,17 +197,17 @@ class Export(Wizard):
             'nombre': self.result.nombre,
             'avisos': self.result.avisos,
             }
-        self.result.archivo = None  # No se guarda en la sesión
+        self.result.archivo = None  # It is not stored in the session
         return result
 
     # -----------------------------------------------------------------
-    # Datos contables
+    # Accounting data
     # -----------------------------------------------------------------
     @classmethod
     def _where(cls, move, period, anio, mes):
-        """Condiciones de los asientos anteriores y de los del periodo.
+        """Conditions for the previous moves and for those of the period.
 
-        Los periodos de ajuste solo cuentan en el mes 13 de su año.
+        The adjustment periods only count on the month 13 of their year.
         """
         ajuste = period.type == 'adjustment'
         normal = period.type == 'standard'
@@ -224,7 +224,7 @@ class Export(Wizard):
 
     @classmethod
     def _sumas(cls, company, anio, mes):
-        "{cuenta: (debe, haber)} antes del periodo y durante el periodo"
+        "Return {account: (debit, credit)} before and during the period"
         pool = Pool()
         move = pool.get('account.move').__table__()
         line = pool.get('account.move.line').__table__()
@@ -251,9 +251,9 @@ class Export(Wizard):
         return result
 
     def _cuentas(self, company, anio, mes, avisos):
-        """{id: Cuenta} con código agrupador, en el orden del árbol.
+        """Return {id: Cuenta} with grouping code, in the order of the tree.
 
-        Los importes incluyen los de las subcuentas.
+        The amounts include those of the subaccounts.
         """
         pool = Pool()
         Account = pool.get('account.account')
@@ -369,7 +369,7 @@ class Export(Wizard):
 
     @classmethod
     def _concepto(cls, move):
-        "Por ejemplo «Factura 8 - Cliente», o el diario si no hay origen"
+        """For example "Factura 8 - Cliente", or the journal without origin"""
         if not move.origin:
             return move.journal.rec_name
         concepto = '%s %s' % (
@@ -380,7 +380,7 @@ class Export(Wizard):
         return concepto
 
     def _comprobantes(self, move, without):
-        "Comprobantes de las facturas que el asiento registra, paga o cobra"
+        "Vouchers of the invoices that the move posts or pays"
         pool = Pool()
         Invoice = pool.get('account.invoice')
         Pago = pool.get('mx.cfdi.pago')

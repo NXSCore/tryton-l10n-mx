@@ -5,15 +5,15 @@ from trytond.model import ModelSQL, ModelView, Unique, fields
 from trytond.pool import PoolMeta
 from trytond.pyson import Eval
 
-# Rubros cuya naturaleza es contraria a la de su grupo
+# Codes whose nature is the opposite of their group
 ACREEDORAS = {
     '108', '116', '171', '172', '183', '189', '503', '702', '704'}
 DEUDORAS = {'304.02', '305.02', '402'}
 
 
 def naturaleza(code):
-    "Naturaleza habitual de un código agrupador: D deudora, A acreedora"
-    if code[0] == '8':  # Cuentas de orden: la .02 es la contracuenta
+    "Return the usual nature of a grouping code: D debit, A credit"
+    if code[0] == '8':  # Memorandum accounts: .02 is the contra account
         return 'A' if code[3:] == '.02' else 'D'
     for key in (code, code[:3]):
         if key in ACREEDORAS:
@@ -25,9 +25,9 @@ def naturaleza(code):
 
 class CodigoAgrupador(ModelSQL, ModelView):
     __name__ = 'mx.sat.codigo_agrupador'
-    __string__ = "Código agrupador SAT"
-    code = fields.Char("Código", required=True)
-    name = fields.Char("Nombre", required=True)
+    __string__ = "SAT Grouping Code"
+    code = fields.Char("Code", required=True)
+    name = fields.Char("Name", required=True)
 
     @classmethod
     def __setup__(cls):
@@ -59,9 +59,9 @@ class CodigoAgrupador(ModelSQL, ModelView):
 class AccountTemplate(metaclass=PoolMeta):
     __name__ = 'account.account.template'
     mx_codigo_agrupador = fields.Many2One(
-        'mx.sat.codigo_agrupador', "Código agrupador SAT",
+        'mx.sat.codigo_agrupador', "SAT Grouping Code",
         ondelete='RESTRICT')
-    mx_naturaleza = fields.Selection('get_naturalezas', "Naturaleza")
+    mx_naturaleza = fields.Selection('get_naturalezas', "Nature")
 
     @classmethod
     def get_naturalezas(cls):
@@ -79,17 +79,17 @@ class AccountTemplate(metaclass=PoolMeta):
 class Account(metaclass=PoolMeta):
     __name__ = 'account.account'
     mx_codigo_agrupador = fields.Many2One(
-        'mx.sat.codigo_agrupador', "Código agrupador SAT",
+        'mx.sat.codigo_agrupador', "SAT Grouping Code",
         ondelete='RESTRICT',
-        help="Las cuentas sin código no se incluyen en la contabilidad "
-        "electrónica.")
+        help="Accounts without a code are not included in the electronic "
+        "accounting.")
     mx_naturaleza = fields.Selection([
             (None, ""),
-            ('D', "Deudora"),
-            ('A', "Acreedora"),
-            ], "Naturaleza", sort=False,
+            ('D', "Debit"),
+            ('A', "Credit"),
+            ], "Nature", sort=False,
         states={'invisible': ~Eval('mx_codigo_agrupador')},
-        help="Si se deja vacía se usa la habitual de su código agrupador.")
+        help="Leave empty to use the usual one of its grouping code.")
 
     @property
     def mx_naturaleza_used(self):

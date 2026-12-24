@@ -12,7 +12,7 @@
             <field name="name">codigo_agrupador_list</field>
         </record>
         <record model="ir.action.act_window" id="act_codigo_agrupador">
-            <field name="name">Códigos agrupadores</field>
+            <field name="name">Grouping Codes</field>
             <field name="res_model">mx.sat.codigo_agrupador</field>
         </record>
         <record model="ir.action.act_window.view" id="act_codigo_agrupador_view1">

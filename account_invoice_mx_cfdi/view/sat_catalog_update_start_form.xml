@@ -1,7 +1,7 @@
 <?xml version="1.0"?>
 <form col="2">
     <image name="tryton-info" xexpand="0" xfill="0"/>
-    <label string="Importa los catálogos del Anexo 20 (CFDI 4.0) publicados por el SAT: claves de producto/servicio, unidades, códigos postales, regímenes, usos CFDI, formas de pago, monedas, países..." id="info" xalign="0" yalign="0.5"/>
+    <label string="Import the catalogs of the Anexo 20 (CFDI 4.0) published by the SAT: product/service codes, units, postal codes, tax regimes, CFDI uses, payment forms, currencies, countries..." id="info" xalign="0" yalign="0.5"/>
     <label name="current"/>
     <field name="current"/>
     <label name="snapshot"/>

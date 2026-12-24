@@ -1,10 +1,10 @@
 # This file is part of account_mx_electronic.  The COPYRIGHT file at the
 # top level of this repository contains the full copyright notices and
 # license terms.
-"""Archivos XML de contabilidad electrónica (Anexo 24, versión 1.3).
+"""XML files of the electronic accounting (Anexo 24, version 1.3).
 
-Este módulo NO depende de Tryton: recibe datos simples y devuelve bytes.
-Cada archivo se valida contra el esquema del SAT antes de entregarlo.
+This file does not use the database: it receives plain data and returns bytes.
+Each file is validated against the schema of the SAT before it is returned.
 """
 import io
 import os
@@ -17,7 +17,7 @@ from lxml import etree
 BASE = 'http://www.sat.gob.mx/esquemas/ContabilidadE/1_3/'
 XSI_NS = 'http://www.w3.org/2001/XMLSchema-instance'
 DATA = os.path.join(os.path.dirname(__file__), 'data')
-# tipo: (carpeta del esquema, prefijo, elemento raíz)
+# type: (folder of the schema, prefix, root element)
 SCHEMAS = {
     'catalogo': ('CatalogoCuentas', 'catalogocuentas', 'Catalogo'),
     'balanza': ('BalanzaComprobacion', 'BCE', 'Balanza'),
@@ -31,18 +31,18 @@ SUFFIXES = {
 
 
 class SchemaError(ValueError):
-    "El XML no cumple el esquema del SAT"
+    "The XML does not comply with the schema of the SAT"
 
 
 @dataclass
 class Cuenta:
     numero: str
     nombre: str
-    naturaleza: str          # D deudora, A acreedora
+    naturaleza: str          # D debit, A credit
     codigo_agrupador: str = None
     nivel: int = 1
     padre: str = None
-    # Cargos y abonos acumulados antes del periodo y durante el periodo
+    # Debits and credits cumulated before the period and in the period
     debe_inicial: Decimal = Decimal(0)
     haber_inicial: Decimal = Decimal(0)
     debe: Decimal = Decimal(0)
@@ -63,13 +63,13 @@ class Cuenta:
 
     @property
     def activa(self):
-        "Si tiene saldo o movimientos"
+        "Whether it has balance or moves"
         return bool(self.saldo_inicial or self.debe or self.haber)
 
 
 @dataclass
 class Comprobante:
-    "CFDI, o factura extranjera, que ampara una transacción"
+    "CFDI, or foreign invoice, that supports a transaction"
     total: Decimal
     uuid: str = None
     rfc: str = None
@@ -142,7 +142,7 @@ class _Document:
 
 
 class _LocalResolver(etree.Resolver):
-    "Usa la copia incluida de los esquemas importados"
+    "Use the included copy of the imported schemas"
     def resolve(self, url, public_id, context):
         path = os.path.join(DATA, os.path.basename(url))
         if os.path.exists(path):
@@ -202,7 +202,7 @@ def polizas(rfc, anio, mes, polizas, tipo_solicitud, num_orden=None,
                 Concepto=_text(t.concepto or p.concepto, 200),
                 Debe=_amount(t.debe),
                 Haber=_amount(t.haber))
-            # El esquema pide primero los nacionales
+            # The schema requires the national ones first
             for c in sorted(t.comprobantes, key=lambda c: not c.uuid):
                 currency = {}
                 if c.moneda != 'MXN':
@@ -248,13 +248,15 @@ def auxiliar(rfc, anio, mes, cuentas, polizas, tipo_solicitud,
 
 
 def nombre(tipo, rfc, anio, mes, tipo_envio='N'):
-    "Nombre que exige el SAT, sin extensión: RFC, año, mes y tipo"
+    """Name required by the SAT, without extension: RFC, year, month and
+    type
+    """
     key = (tipo, tipo_envio) if tipo == 'balanza' else tipo
     return '%s%04d%02d%s' % (rfc, anio, mes, SUFFIXES[key])
 
 
 def comprimir(name, xml):
-    "ZIP con un solo XML del mismo nombre"
+    "ZIP with a single XML of the same name"
     buffer = io.BytesIO()
     with zipfile.ZipFile(buffer, 'w', zipfile.ZIP_DEFLATED) as archive:
         archive.writestr(name + '.xml', xml)

@@ -19,56 +19,55 @@ SECRETS = ['mx_csd_key', 'mx_csd_password', 'mx_pac_password']
 class Company(metaclass=PoolMeta):
     __name__ = 'company.company'
     mx_cfdi_enabled = fields.Boolean(
-        "Facturación CFDI",
-        help="Timbrar automáticamente las facturas de cliente al "
-        "contabilizarlas.")
+        "CFDI Invoicing",
+        help="Stamp customer invoices automatically when they are posted.")
     _mx_states = {
         'required': Bool(Eval('mx_cfdi_enabled')),
         }
     mx_regimen_fiscal = fields.Many2One(
-        'mx.sat.code', "Régimen Fiscal", ondelete='RESTRICT',
+        'mx.sat.code', "Tax Regime", ondelete='RESTRICT',
         domain=[('catalog', '=', 'c_RegimenFiscal')], states=_mx_states)
     mx_lugar_expedicion = fields.Many2One(
-        'mx.sat.codigo_postal', "Lugar de Expedición", ondelete='RESTRICT',
+        'mx.sat.codigo_postal', "Place of Issue", ondelete='RESTRICT',
         states=_mx_states,
-        help="Código postal del domicilio de expedición.")
+        help="The postal code of the address of issue.")
     mx_csd_certificate = fields.Binary(
-        "Certificado CSD (.cer)", states=_mx_states)
-    # Los secretos solo se pueden escribir: se guardan cifrados y nunca se
-    # devuelven al cliente.
+        "CSD Certificate (.cer)", states=_mx_states)
+    # The secrets are write only: they are stored encrypted and never sent back
+    # to the client.
     mx_csd_key = fields.Function(fields.Binary(
-            "Llave privada CSD (.key)",
-            help="Por seguridad no se muestra después de guardarla."),
+            "CSD Private Key (.key)",
+            help="For security it is not displayed once saved."),
         'get_mx_secret', setter='set_mx_secret')
-    mx_csd_key_encrypted = fields.Binary("Llave CSD cifrada", readonly=True)
+    mx_csd_key_encrypted = fields.Binary("Encrypted CSD Key", readonly=True)
     mx_csd_password = fields.Function(fields.Char(
-            "Contraseña CSD", strip=False,
-            help="Por seguridad no se muestra después de guardarla."),
+            "CSD Password", strip=False,
+            help="For security it is not displayed once saved."),
         'get_mx_secret', setter='set_mx_secret')
     mx_csd_password_encrypted = fields.Binary(
-        "Contraseña CSD cifrada", readonly=True)
+        "Encrypted CSD Password", readonly=True)
     mx_csd_key_saved = fields.Function(
-        fields.Boolean("Llave y contraseña guardadas"),
+        fields.Boolean("Key and Password Stored"),
         'get_mx_csd_key_saved')
     mx_cadena_xslt = fields.Char(
-        "XSLT cadena original",
-        help="Ruta local opcional al cadenaoriginal_4_0.xslt del SAT. Si "
-        "se deja vacío se usa la implementación interna.")
+        "Original String XSLT",
+        help="Optional local path to the cadenaoriginal_4_0.xslt of the SAT. "
+        "Leave empty to use the internal implementation.")
     mx_pac = fields.Selection(PAC, "PAC", states=_mx_states)
-    mx_pac_username = fields.Char("Usuario PAC")
+    mx_pac_username = fields.Char("PAC User")
     mx_pac_password = fields.Function(fields.Char(
-            "Contraseña PAC", strip=False,
-            help="Por seguridad no se muestra después de guardarla."),
+            "PAC Password", strip=False,
+            help="For security it is not displayed once saved."),
         'get_mx_secret', setter='set_mx_secret')
     mx_pac_password_encrypted = fields.Binary(
-        "Contraseña PAC cifrada", readonly=True)
-    mx_pac_test = fields.Boolean("PAC en modo pruebas")
+        "Encrypted PAC Password", readonly=True)
+    mx_pac_test = fields.Boolean("PAC in Test Mode")
     mx_csd_no_certificado = fields.Function(
-        fields.Char("No. Certificado"), 'get_mx_csd_info')
+        fields.Char("Certificate Number"), 'get_mx_csd_info')
     mx_csd_rfc = fields.Function(
-        fields.Char("RFC del certificado"), 'get_mx_csd_info')
+        fields.Char("RFC of the Certificate"), 'get_mx_csd_info')
     mx_csd_valid_until = fields.Function(
-        fields.DateTime("Vigencia del certificado"), 'get_mx_csd_info')
+        fields.DateTime("Certificate Expiration"), 'get_mx_csd_info')
     del _mx_states
 
     @classmethod
@@ -84,7 +83,7 @@ class Company(metaclass=PoolMeta):
         cursor = Transaction().connection.cursor()
         table = cls.__table__()
         table_h = cls.__table_handler__(module)
-        # Las primeras versiones guardaban los secretos sin cifrar
+        # The first versions stored the secrets without encryption
         plain = {}
         for name in SECRETS:
             if table_h.column_exist(name):
@@ -109,7 +108,7 @@ class Company(metaclass=PoolMeta):
 
     @classmethod
     def set_mx_secret(cls, companies, name, value):
-        # El permiso se revisa sobre `name`; la columna cifrada es interna
+        # The access is checked on `name`; the encrypted column is internal
         with Transaction().set_context(_check_access=False):
             cls.write(cls.browse(companies), {
                     name + '_encrypted': crypto.encrypt(value),
@@ -124,7 +123,7 @@ class Company(metaclass=PoolMeta):
                 and company.mx_csd_password_encrypted)
 
     def _mx_secret(self, name):
-        "Secreto descifrado; solo para uso del servidor"
+        "Decrypted secret; only for use on the server"
         cls = self.__class__
         with Transaction().set_context(_check_access=False):
             return crypto.decrypt(
@@ -144,7 +143,7 @@ class Company(metaclass=PoolMeta):
         return csd.no_certificado
 
     def mx_get_csd(self):
-        "CSD listo para sellar por la empresa"
+        "CSD ready to seal for the company"
         key = self._mx_secret('mx_csd_key')
         password = self._mx_secret('mx_csd_password')
         if not (self.mx_csd_certificate and key and password):

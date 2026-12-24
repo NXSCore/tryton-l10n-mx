@@ -1,10 +1,10 @@
 # This file is part of account_invoice_mx_cfdi.  The COPYRIGHT file at the
 # top level of this repository contains the full copyright notices and
 # license terms.
-"""Construcción, cadena original y sellado de CFDI 4.0.
+"""Building, original string and sealing of CFDI 4.0.
 
-Este módulo NO depende de Tryton: recibe estructuras de datos simples y
-devuelve bytes XML. Así se puede probar de forma aislada y reutilizar.
+This file does not use the database: it receives plain data structures and
+returns XML bytes, so it can be tested on its own and reused.
 """
 import base64
 import datetime as dt
@@ -16,6 +16,8 @@ from cryptography import x509
 from cryptography.hazmat.primitives import hashes, serialization
 from cryptography.hazmat.primitives.asymmetric import padding
 from lxml import etree
+
+from trytond.i18n import gettext
 
 CFDI_NS = 'http://www.sat.gob.mx/cfd/4'
 PAGO_NS = 'http://www.sat.gob.mx/Pagos20'
@@ -51,10 +53,10 @@ def fmt(value, exp=TWO):
 
 
 def clean(value, size):
-    """Texto libre admitido por el XSD del SAT.
+    """Free text allowed by the XSD of the SAT.
 
-    El carácter | separa los campos de la cadena original y no se permite
-    dentro de los atributos.
+    The character | separates the fields of the original string and is not
+    allowed inside the attributes.
     """
     if value is None:
         return None
@@ -62,27 +64,27 @@ def clean(value, size):
 
 
 # ---------------------------------------------------------------------------
-# Estructuras de entrada
+# Input structures
 # ---------------------------------------------------------------------------
 @dataclass
 class Tax:
     impuesto: str            # 001 ISR, 002 IVA, 003 IEPS
     tipo_factor: str         # Tasa, Cuota, Exento
-    tasa: Decimal            # siempre positiva, p. ej. 0.160000
+    tasa: Decimal            # always positive, e.g. 0.160000
     base: Decimal
-    importe: Decimal         # positivo
+    importe: Decimal         # positive
     retencion: bool = False
 
 
 @dataclass
 class ImpuestoLocal:
-    """Impuesto o derecho estatal o municipal.
+    """State or municipal tax or duty.
 
-    No va en los conceptos sino en el complemento «Impuestos Locales» 1.0.
+    It does not go in the lines but in the "Impuestos Locales" 1.0 complement.
     """
     nombre: str
-    tasa: Decimal            # en porcentaje y positiva, p. ej. 2.50
-    importe: Decimal         # positivo
+    tasa: Decimal            # as a percentage and positive, e.g. 2.50
+    importe: Decimal         # positive
     retencion: bool = False
 
 
@@ -105,9 +107,9 @@ class Concepto:
 
 @dataclass
 class PagoDocumento:
-    "Factura que se paga, total o parcialmente"
+    "Invoice paid, totally or partially"
     uuid: str
-    moneda: str              # la misma del pago
+    moneda: str              # the same as the payment
     parcialidad: int
     saldo_anterior: Decimal
     pagado: Decimal
@@ -121,10 +123,10 @@ class PagoDocumento:
 
 @dataclass
 class Pago:
-    fecha: str               # AAAA-MM-DDThh:mm:ss
+    fecha: str               # YYYY-MM-DDThh:mm:ss
     forma_pago: str
     moneda: str = 'MXN'
-    tipo_cambio: Decimal = None  # pesos por unidad de `moneda`
+    tipo_cambio: Decimal = None  # pesos per unit of `moneda`
     num_operacion: str = None
     documentos: list = field(default_factory=list)
 
@@ -144,10 +146,10 @@ class Comprobante:
     receptor_regimen: str
     uso_cfdi: str
     lugar_expedicion: str
-    fecha: str               # AAAA-MM-DDThh:mm:ss (hora local del emisor)
+    fecha: str               # YYYY-MM-DDThh:mm:ss (local time of the issuer)
     moneda: str = 'MXN'
     tipo_cambio: Decimal = None
-    tipo_comprobante: str = 'I'  # I ingreso, E egreso, P pago
+    tipo_comprobante: str = 'I'  # I income, E expense, P payment
     forma_pago: str = None
     metodo_pago: str = None
     serie: str = None
@@ -155,44 +157,44 @@ class Comprobante:
     exportacion: str = '01'
     condiciones_pago: str = None
     conceptos: list = field(default_factory=list)
-    # Relación, p. ej. notas de crédito (01) contra la factura origen
+    # Relation, e.g. credit notes (01) of the original invoice
     tipo_relacion: str = None
     uuids_relacionados: list = field(default_factory=list)
-    # Factura global o venta a público en general
+    # Global invoice or sale to the general public
     global_periodicidad: str = None
     global_meses: str = None
     global_anio: int = None
-    # Receptor extranjero
+    # Foreign recipient
     residencia_fiscal: str = None
     num_reg_id_trib: str = None
-    # Complemento «Impuestos Locales» 1.0
+    # "Impuestos Locales" 1.0 complement
     locales: list = field(default_factory=list)
-    # Complemento para recepción de pagos 2.0
+    # Payment receipt complement 2.0
     pagos: list = field(default_factory=list)
 
 
 # ---------------------------------------------------------------------------
-# Certificado de Sello Digital (CSD)
+# Digital seal certificate (CSD)
 # ---------------------------------------------------------------------------
 class CSDError(ValueError):
     pass
 
 
 class CSD:
-    "Par .cer / .key emitido por el SAT"
+    "The .cer / .key pair issued by the SAT"
 
     def __init__(self, cer_der, key_der, password):
         self.certificate = x509.load_der_x509_certificate(cer_der)
         if isinstance(password, str):
             password = password.encode('utf-8')
-        # El .key del SAT es PKCS#8 DER cifrado
+        # The .key of the SAT is an encrypted PKCS#8 DER
         self.private_key = serialization.load_der_private_key(
             key_der, password=password or None)
         self._cer_der = cer_der
 
     @classmethod
     def from_certificate(cls, cer_der):
-        "Solo la parte pública, para consultar sus datos"
+        "Only the public part, to read its data"
         csd = cls.__new__(cls)
         csd.certificate = x509.load_der_x509_certificate(cer_der)
         csd.private_key = None
@@ -200,27 +202,30 @@ class CSD:
         return csd
 
     def check(self, rfc, now=None):
-        "Lanza CSDError si el certificado no puede sellar por `rfc`"
+        "Raise CSDError if the certificate can not seal for `rfc`"
         now = now or dt.datetime.now(dt.timezone.utc)
         if now < self.certificate.not_valid_before_utc:
-            raise CSDError("El certificado CSD todavía no es vigente")
+            raise CSDError(gettext(
+                    'account_invoice_mx_cfdi.msg_csd_not_yet_valid'))
         if now > self.certificate.not_valid_after_utc:
-            raise CSDError("El certificado CSD venció el %s" % (
-                    self.certificate.not_valid_after_utc.date()))
+            raise CSDError(gettext(
+                    'account_invoice_mx_cfdi.msg_csd_expired',
+                    date=self.certificate.not_valid_after_utc.date()))
         if self.rfc != rfc:
-            raise CSDError(
-                "El certificado CSD es del RFC %s, no de %s" % (
-                    self.rfc, rfc))
+            raise CSDError(gettext(
+                    'account_invoice_mx_cfdi.msg_csd_rfc',
+                    certificate_rfc=self.rfc, rfc=rfc))
         if (self.private_key.public_key().public_numbers()
                 != self.certificate.public_key().public_numbers()):
-            raise CSDError("La llave privada no corresponde al certificado")
+            raise CSDError(gettext(
+                    'account_invoice_mx_cfdi.msg_csd_key'))
 
     @property
     def certificate_pem(self):
         return self.certificate.public_bytes(serialization.Encoding.PEM)
 
     def key_pem(self, password):
-        "Llave privada en PEM, cifrada con `password`"
+        "Private key in PEM, encrypted with `password`"
         return self.private_key.private_bytes(
             serialization.Encoding.PEM,
             serialization.PrivateFormat.TraditionalOpenSSL,
@@ -228,8 +233,8 @@ class CSD:
 
     @property
     def no_certificado(self):
-        # El SAT codifica el número de certificado (20 dígitos) como los
-        # bytes ASCII del serial: 0x3330303031... -> "30001..."
+        # The SAT encodes the certificate number (20 digits) as the ASCII bytes
+        # of the serial: 0x3330303031... -> "30001..."
         serial = format(self.certificate.serial_number, 'x')
         if len(serial) % 2:
             serial = '0' + serial
@@ -241,7 +246,7 @@ class CSD:
 
     @property
     def rfc(self):
-        # x500UniqueIdentifier (2.5.4.45) contiene "RFC / CURP"
+        # x500UniqueIdentifier (2.5.4.45) contains "RFC / CURP"
         oid = x509.ObjectIdentifier('2.5.4.45')
         attrs = self.certificate.subject.get_attributes_for_oid(oid)
         if attrs:
@@ -254,7 +259,7 @@ class CSD:
 
 
 # ---------------------------------------------------------------------------
-# Generación del XML
+# Generation of the XML
 # ---------------------------------------------------------------------------
 def _set(node, name, value):
     if value is not None and value != '':
@@ -266,7 +271,7 @@ def _c(tag):
 
 
 def totals(comprobante):
-    "Agrupa impuestos a nivel comprobante (regla del Anexo 20)"
+    "Group the taxes at voucher level (rule of the Anexo 20)"
     subtotal = sum((c.importe for c in comprobante.conceptos), Decimal(0))
     traslados = OrderedDict()
     retenciones = OrderedDict()
@@ -309,7 +314,7 @@ def totals(comprobante):
 
 
 def _build_locales(parent, totals):
-    "Nodo implocal:ImpuestosLocales"
+    "The implocal:ImpuestosLocales node"
     def i(tag):
         return '{%s}%s' % (LOCAL_NS, tag)
 
@@ -329,15 +334,15 @@ def _build_locales(parent, totals):
 
 
 def concepto_pago():
-    "Único concepto que admite un comprobante de tipo P"
+    "The only line allowed on a voucher of type P"
     return Concepto(
         '84111506', Decimal(1), 'ACT', 'Pago', Decimal(0), objeto_imp='01')
 
 
 def prorate_taxes(xml, pagado):
-    """Impuestos de la factura timbrada que corresponden a un pago.
+    """Taxes of the stamped invoice that correspond to a payment.
 
-    Se agrupan por impuesto, factor y tasa, en proporción a lo pagado.
+    They are grouped by tax, factor and rate, in proportion to the amount paid.
     """
     root = parse(xml)
     bases = OrderedDict()
@@ -360,7 +365,7 @@ def prorate_taxes(xml, pagado):
 
 
 def _pago_totals(pago):
-    "Impuestos del pago: retenciones por impuesto, traslados por tasa"
+    "Taxes of the payment: withheld by tax, transferred by rate"
     retenciones, traslados = OrderedDict(), OrderedDict()
     for documento in pago.documentos:
         for x in documento.impuestos:
@@ -375,7 +380,7 @@ def _pago_totals(pago):
 
 
 def _build_pagos(parent, pagos):
-    "Nodo pago20:Pagos"
+    "The pago20:Pagos node"
     def p(tag):
         return '{%s}%s' % (PAGO_NS, tag)
 
@@ -466,7 +471,7 @@ def _build_pagos(parent, pagos):
 
 
 def build(comprobante, csd=None):
-    "Devuelve el árbol lxml del comprobante (sin sello)"
+    "Return the lxml tree of the voucher (without seal)"
     t = totals(comprobante)
     nsmap = {'cfdi': CFDI_NS, 'xsi': XSI_NS}
     schema_location = CFDI_SCHEMA_LOCATION
@@ -476,7 +481,8 @@ def build(comprobante, csd=None):
     if comprobante.locales:
         nsmap['implocal'] = LOCAL_NS
         schema_location += ' ' + LOCAL_SCHEMA_LOCATION
-    # El SAT exige importes "0" y cantidad "1", sin decimales, en el tipo P
+    # For type P the SAT requires the amounts "0" and the quantity "1", without
+    # decimals
     exp, exp_unit = (
         (Decimal(1), Decimal(1)) if comprobante.tipo_comprobante == 'P'
         else (TWO, SIX))
@@ -599,10 +605,11 @@ def build(comprobante, csd=None):
 
 
 # ---------------------------------------------------------------------------
-# Cadena original
+# Original string
 # ---------------------------------------------------------------------------
-# Orden de atributos según cadenaoriginal_4_0.xslt del SAT.  Para producción
-# se recomienda configurar la ruta del XSLT oficial (ver `cadena_original`).
+# Order of the attributes in cadenaoriginal_4_0.xslt of the SAT. For production
+# it is better to configure the path of the official XSLT (see
+# `cadena_original`).
 _ATTRS = {
     'Comprobante': [
         'Version', 'Serie', 'Folio', 'Fecha', 'FormaPago', 'NoCertificado',
@@ -628,13 +635,13 @@ _ATTRS = {
         'Base', 'Impuesto', 'TipoFactor', 'TasaOCuota', 'Importe'],
     'Comprobante/Retencion': ['Impuesto', 'Importe'],
     }
-# Orden de atributos según implocal.xslt
+# Order of the attributes in implocal.xslt
 _LOCAL_ATTRS = {
     'ImpuestosLocales': ['version', 'TotaldeRetenciones', 'TotaldeTraslados'],
     'RetencionesLocales': ['ImpLocRetenido', 'TasadeRetencion', 'Importe'],
     'TrasladosLocales': ['ImpLocTrasladado', 'TasadeTraslado', 'Importe'],
     }
-# Orden de atributos según Pagos20.xslt; los nodos van en el orden del XML
+# Order of the attributes in Pagos20.xslt; the nodes go in the order of the XML
 _PAGO_ATTRS = {
     'Pagos': ['Version'],
     'Totales': [
@@ -685,8 +692,8 @@ def _walk_cfdi(node, parts, in_concepto=False):
     else:
         key = tag
     if tag == 'Impuestos' and not in_concepto:
-        # Comprobante/Impuestos: Retenciones, TotalRetenidos,
-        # Traslados, TotalTrasladados
+        # Comprobante/Impuestos: Retenciones, TotalRetenidos, Traslados,
+        # TotalTrasladados
         for ret in node.iterfind('{%s}Retenciones/{%s}Retencion' % (
                     CFDI_NS, CFDI_NS)):
             _walk_cfdi(ret, parts)
@@ -709,12 +716,12 @@ def _add(parts, value):
 
 
 def cadena_original(root, xslt_path=None):
-    """Cadena original del comprobante.
+    """Return the original string of the voucher.
 
-    Si `xslt_path` apunta al cadenaoriginal_4_0.xslt oficial del SAT (y sus
-    includes descargados localmente) se usa; si no, se usa la
-    implementación en Python, suficiente para el nodo Comprobante y los
-    complementos de pagos e impuestos locales.
+    If `xslt_path` is the official cadenaoriginal_4_0.xslt of the SAT (with its
+    includes downloaded) it is used. Otherwise the Python implementation is
+    used, which covers the Comprobante node and the complements for payments
+    and local taxes.
     """
     if xslt_path:
         transform = etree.XSLT(etree.parse(xslt_path))
@@ -725,7 +732,7 @@ def cadena_original(root, xslt_path=None):
 
 
 def sign(root, csd, xslt_path=None):
-    "Calcula la cadena original y agrega el atributo Sello"
+    "Compute the original string and add the Sello attribute"
     cadena = cadena_original(root, xslt_path)
     root.set('Sello', csd.sign(cadena))
     return cadena
@@ -752,7 +759,7 @@ def read_sello(xml):
 
 
 def read_tfd(xml):
-    "Extrae los datos del TimbreFiscalDigital de un CFDI timbrado"
+    "Return the data of the TimbreFiscalDigital of a stamped CFDI"
     root = parse(xml)
     tfd = root.find('.//{%s}TimbreFiscalDigital' % TFD_NS)
     if tfd is None:

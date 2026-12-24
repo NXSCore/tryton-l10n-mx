@@ -2,12 +2,14 @@
 <!-- This file is part of account_mx.  The COPYRIGHT file at the top level of
 this repository contains the full copyright notices and license terms. -->
 <tryton>
-    <data>
+    <data noupdate="1">
         <record model="account.journal" id="journal_tax_cash">
-            <field name="name">Traspaso de impuestos</field>
+            <field name="name">Tax Transfer</field>
             <field name="code">IMP</field>
             <field name="type">general</field>
         </record>
+    </data>
+    <data>
         <record model="ir.ui.view" id="tax_cash_view_form">
             <field name="model">account.mx.tax_cash</field>
             <field name="type">form</field>
@@ -39,7 +41,7 @@ this repository contains the full copyright notices and license terms. -->
             <field name="name">tax_template_form</field>
         </record>
         <record model="ir.action.act_window" id="act_tax_cash_summary">
-            <field name="name">Impuestos cobrados y pagados</field>
+            <field name="name">Taxes Collected and Paid</field>
             <field name="res_model">account.mx.tax_cash.summary</field>
             <field name="context_model">account.mx.tax_cash.context</field>
         </record>
@@ -49,7 +51,7 @@ this repository contains the full copyright notices and license terms. -->
             <field name="act_window" ref="act_tax_cash_summary"/>
         </record>
         <record model="ir.action.act_window" id="act_tax_cash">
-            <field name="name">Impuestos cobrados y pagados por factura</field>
+            <field name="name">Taxes Collected and Paid by Invoice</field>
             <field name="res_model">account.mx.tax_cash</field>
         </record>
         <record model="ir.action.act_window.view" id="act_tax_cash_view1">
@@ -103,7 +105,7 @@ this repository contains the full copyright notices and license terms. -->
             <field name="perm_delete" eval="False"/>
         </record>
         <record model="ir.rule.group" id="rule_group_tax_cash_companies">
-            <field name="name">Usuario en las empresas</field>
+            <field name="name">User in companies</field>
             <field name="model">account.mx.tax_cash</field>
             <field name="global_p" eval="True"/>
         </record>
@@ -112,7 +114,7 @@ this repository contains the full copyright notices and license terms. -->
             <field name="rule_group" ref="rule_group_tax_cash_companies"/>
         </record>
         <record model="ir.rule.group" id="rule_group_tax_cash_summary_companies">
-            <field name="name">Usuario en las empresas</field>
+            <field name="name">User in companies</field>
             <field name="model">account.mx.tax_cash.summary</field>
             <field name="global_p" eval="True"/>
         </record>

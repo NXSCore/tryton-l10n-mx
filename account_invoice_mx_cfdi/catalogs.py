@@ -1,36 +1,36 @@
 # This file is part of account_invoice_mx_cfdi.  The COPYRIGHT file at the
 # top level of this repository contains the full copyright notices and
 # license terms.
-"""Selecciones fijas que no forman parte de catCFDI.
+"""Fixed selections that are not part of catCFDI.
 
-Los catálogos del Anexo 20 (régimen, uso CFDI, formas de pago, claves de
-producto, unidades, códigos postales...) son modelos: ver sat.py.
+The catalogs of the Anexo 20 (tax regimes, CFDI uses, payment forms, product
+codes, units, postal codes...) are models: see sat.py.
 """
 
 TIPO_FACTOR = [
-    ('Tasa', "Tasa"),
-    ('Cuota', "Cuota"),
-    ('Exento', "Exento"),
+    ('Tasa', "Rate"),
+    ('Cuota', "Quota"),
+    ('Exento', "Exempt"),
     ]
 
 MOTIVO_CANCELACION = [
     (None, ''),
-    ('01', "01 - Comprobante emitido con errores con relación"),
-    ('02', "02 - Comprobante emitido con errores sin relación"),
-    ('03', "03 - No se llevó a cabo la operación"),
-    ('04', "04 - Operación nominativa relacionada en factura global"),
+    ('01', "01 - Voucher issued with errors, with relation"),
+    ('02', "02 - Voucher issued with errors, without relation"),
+    ('03', "03 - The operation did not take place"),
+    ('04', "04 - Nominative operation related to a global invoice"),
     ]
 
 CFDI_STATE = [
     (None, ''),
-    ('to_stamp', "Por timbrar"),
-    ('error', "Rechazado por el PAC"),
-    ('stamped', "Timbrado"),
-    ('cancel_pending', "Cancelación pendiente"),
-    ('cancelled', "Cancelado"),
+    ('to_stamp', "To Stamp"),
+    ('error', "Rejected by the PAC"),
+    ('stamped', "Stamped"),
+    ('cancel_pending', "Cancellation Pending"),
+    ('cancelled', "Cancelled"),
     ]
 
 PAC = [
-    ('demo', "Demo (sin validez fiscal)"),
+    ('demo', "Demo (without fiscal validity)"),
     ('finkok', "Finkok"),
     ]

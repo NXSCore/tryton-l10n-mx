@@ -10,15 +10,16 @@ from trytond.transaction import Transaction
 class TaxTemplate(metaclass=PoolMeta):
     __name__ = 'account.tax.template'
     mx_cash_account = fields.Many2One(
-        'account.account.template', "Cuenta al cobrar o pagar")
+        'account.account.template', "Account when Paid")
     mx_archived = fields.Boolean(
-        "Crear archivado",
-        help="El impuesto se crea inactivo; cada empresa activa los que usa.")
+        "Create Archived",
+        help="The tax is created inactive; each company activates those it "
+            "uses.")
 
     def _get_tax_value(self, tax=None):
         values = super()._get_tax_value(tax=tax)
         if tax:
-            # Cada empresa decide qué impuestos tiene activos
+            # Each company chooses its active taxes
             values.pop('active', None)
         elif self.mx_archived:
             values['active'] = False
@@ -40,14 +41,14 @@ class TaxTemplate(metaclass=PoolMeta):
 class Tax(metaclass=PoolMeta):
     __name__ = 'account.tax'
     mx_cash_account = fields.Many2One(
-        'account.account', "Cuenta al cobrar o pagar",
+        'account.account', "Account when Paid",
         domain=[
             ('company', '=', Eval('company', -1)),
             ('type', '!=', None),
             ('closed', '!=', True),
             ],
-        help="Al cobrar o pagar la factura, el impuesto se traspasa a esta "
-        "cuenta. Si está vacía no se traspasa ni se informa.")
+        help="When the invoice is paid, the tax is transferred to this "
+        "account. Leave empty to neither transfer nor report it.")
 
     @classmethod
     def update_tax(cls, company_id, template2account, template2tax=None):
@@ -105,7 +106,7 @@ class CreateChart(metaclass=PoolMeta):
             with Transaction().set_context(
                     company=self.properties.company.id):
                 config = Configuration(1)
-                # Utilidad y pérdida cambiaria
+                # Currency exchange gain and loss
                 for name, account in [
                         ('credit', 'cuenta_702_01'),
                         ('debit', 'cuenta_701_01'),

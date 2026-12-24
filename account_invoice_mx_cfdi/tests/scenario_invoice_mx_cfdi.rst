@@ -1,5 +1,5 @@
 =========================
-Factura CFDI 4.0 Scenario
+Invoice CFDI 4.0 Scenario
 =========================
 
 Imports::
@@ -42,12 +42,12 @@ Load the SAT catalogs shipped with the module::
     >>> update.form.source = 'snapshot'
     >>> update.execute('update')
     >>> print(update.form.summary)  # doctest: +ELLIPSIS
-    Catálogo: catCFDI_V_4_...xls
+    Catalog: catCFDI_V_4_...xls
     <BLANKLINE>
-    Catálogos generales: ... nuevas, 0 actualizadas, 0 dadas de baja
-    c_ClaveProdServ: ... nuevas, 0 actualizadas, 0 dadas de baja
-    c_ClaveUnidad: ... nuevas, 0 actualizadas, 0 dadas de baja
-    c_CodigoPostal: ... nuevas, 0 actualizadas, 0 dadas de baja
+    SAT Catalog Code: ... new, 0 updated, 0 deactivated
+    SAT Product or Service Code: ... new, 0 updated, 0 deactivated
+    SAT Unit Code: ... new, 0 updated, 0 deactivated
+    SAT Postal Code: ... new, 0 updated, 0 deactivated
     >>> ProdServ = Model.get('mx.sat.prodserv')
     >>> ProdServ.find([('rec_name', 'ilike', '%consultor%')]) != []
     True
@@ -55,12 +55,12 @@ Load the SAT catalogs shipped with the module::
     >>> update.form.source = 'snapshot'
     >>> update.execute('update')
     >>> print(update.form.summary)  # doctest: +ELLIPSIS
-    Catálogo: ...
+    Catalog: ...
     <BLANKLINE>
-    Catálogos generales: 0 nuevas, 0 actualizadas, 0 dadas de baja
-    c_ClaveProdServ: 0 nuevas, 0 actualizadas, 0 dadas de baja
-    c_ClaveUnidad: 0 nuevas, 0 actualizadas, 0 dadas de baja
-    c_CodigoPostal: 0 nuevas, 0 actualizadas, 0 dadas de baja
+    SAT Catalog Code: 0 new, 0 updated, 0 deactivated
+    SAT Product or Service Code: 0 new, 0 updated, 0 deactivated
+    SAT Unit Code: 0 new, 0 updated, 0 deactivated
+    SAT Postal Code: 0 new, 0 updated, 0 deactivated
 
 Create Mexican company::
 

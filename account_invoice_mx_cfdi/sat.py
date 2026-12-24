@@ -1,7 +1,7 @@
 # This file is part of account_invoice_mx_cfdi.  The COPYRIGHT file at the
 # top level of this repository contains the full copyright notices and
 # license terms.
-"""Catálogos del SAT (Anexo 20, CFDI 4.0) como modelos de Tryton."""
+"SAT catalogs (Anexo 20, CFDI 4.0) as Tryton models"
 import datetime as dt
 import logging
 import os
@@ -9,6 +9,7 @@ import tempfile
 
 from sql import Column
 
+from trytond.i18n import gettext
 from trytond.model import (
     DeactivableMixin, Index, ModelSingleton, ModelSQL, ModelView, Unique,
     fields)
@@ -23,20 +24,20 @@ from . import sat_catalog
 logger = logging.getLogger(__name__)
 
 CATALOGS = [
-    ('c_RegimenFiscal', "Régimen Fiscal"),
-    ('c_UsoCFDI', "Uso CFDI"),
-    ('c_FormaPago', "Forma de Pago"),
-    ('c_MetodoPago', "Método de Pago"),
-    ('c_Impuesto', "Impuesto"),
-    ('c_ObjetoImp', "Objeto de Impuesto"),
-    ('c_TipoRelacion', "Tipo de Relación"),
-    ('c_Exportacion', "Exportación"),
-    ('c_TipoDeComprobante', "Tipo de Comprobante"),
-    ('c_Moneda', "Moneda"),
-    ('c_Pais', "País"),
-    ('c_Estado', "Estado"),
-    ('c_Periodicidad', "Periodicidad"),
-    ('c_Meses', "Meses"),
+    ('c_RegimenFiscal', "Tax Regime"),
+    ('c_UsoCFDI', "CFDI Use"),
+    ('c_FormaPago', "Payment Form"),
+    ('c_MetodoPago', "Payment Method"),
+    ('c_Impuesto', "Tax"),
+    ('c_ObjetoImp', "Tax Object"),
+    ('c_TipoRelacion', "Relation Type"),
+    ('c_Exportacion', "Export"),
+    ('c_TipoDeComprobante', "Voucher Type"),
+    ('c_Moneda', "Currency"),
+    ('c_Pais', "Country"),
+    ('c_Estado', "State"),
+    ('c_Periodicidad', "Periodicity"),
+    ('c_Meses', "Months"),
     ]
 
 
@@ -46,10 +47,10 @@ def _date(value):
 
 class SATMixin(DeactivableMixin):
     __slots__ = ()
-    code = fields.Char("Clave", required=True, readonly=True)
-    name = fields.Char("Descripción", readonly=True)
-    valid_from = fields.Date("Inicio de vigencia", readonly=True)
-    valid_to = fields.Date("Fin de vigencia", readonly=True)
+    code = fields.Char("Code", required=True, readonly=True)
+    name = fields.Char("Description", readonly=True)
+    valid_from = fields.Date("Start of Validity", readonly=True)
+    valid_to = fields.Date("End of Validity", readonly=True)
 
     @classmethod
     def __setup__(cls):
@@ -74,8 +75,8 @@ class SATMixin(DeactivableMixin):
             bool_op = 'OR'
         if (operator in {'ilike', 'like'} and isinstance(operand, str)
                 and len(operand.strip('% ').split()) > 1):
-            # Varias palabras: todas deben aparecer en algún campo de texto
-            # ("computador portatil" -> "Computadores portátiles")
+            # Several words: all must be in some text field ("computador
+            # portatil" -> "Computadores portátiles")
             return ['AND'] + [
                 ['OR'] + [(f, operator, '%' + word + '%', *extra)
                     for f in cls._rec_name_text_fields]
@@ -93,7 +94,7 @@ class SATMixin(DeactivableMixin):
             and (not self.valid_from or self.valid_from <= date)
             and (not self.valid_to or self.valid_to >= date))
 
-    # Importación ----------------------------------------------------------
+    # Import ----------------------------------------------------------
     @classmethod
     def _import_key(cls, row):
         return row['code']
@@ -120,10 +121,10 @@ class SATMixin(DeactivableMixin):
 
     @classmethod
     def import_rows(cls, rows, deactivate_missing=True):
-        """Crea/actualiza registros; desactiva los que ya no existen.
+        """Create and update records; deactivate those that no longer exist.
 
-        Usa SQL directo por lotes: el catálogo tiene más de 150 000 claves y
-        el ORM tardaría minutos validando cada registro.
+        It uses SQL in batches: the catalog has more than 150 000 codes and the
+        ORM would take minutes to validate each record.
         """
         transaction = Transaction()
         cursor = transaction.connection.cursor()
@@ -188,18 +189,18 @@ class SATMixin(DeactivableMixin):
 
 class SATCode(SATMixin, ModelSQL, ModelView):
     __name__ = 'mx.sat.code'
-    __string__ = "Clave de catálogo SAT"
+    __string__ = "SAT Catalog Code"
     catalog = fields.Selection(
-        CATALOGS, "Catálogo", required=True, readonly=True, sort=False)
-    fisica = fields.Boolean("Persona física", readonly=True)
-    moral = fields.Boolean("Persona moral", readonly=True)
+        CATALOGS, "Catalog", required=True, readonly=True, sort=False)
+    fisica = fields.Boolean("Natural Person", readonly=True)
+    moral = fields.Boolean("Legal Entity", readonly=True)
     regimenes = fields.Char(
-        "Regímenes del receptor", readonly=True,
+        "Tax Regimes of the Recipient", readonly=True,
         states={'invisible': Eval('catalog') != 'c_UsoCFDI'},
-        help="Régimenes fiscales del receptor para los que aplica el uso.")
-    parent = fields.Char("Padre", readonly=True,
+        help="The tax regimes of the recipient for which the use applies.")
+    parent = fields.Char("Parent", readonly=True,
         states={'invisible': Eval('catalog') != 'c_Estado'})
-    decimales = fields.Char("Decimales", readonly=True,
+    decimales = fields.Char("Decimals", readonly=True,
         states={'invisible': Eval('catalog') != 'c_Moneda'})
 
     @classmethod
@@ -208,7 +209,7 @@ class SATCode(SATMixin, ModelSQL, ModelView):
         t = cls.__table__()
         cls._sql_constraints = [
             ('catalog_code_unique', Unique(t, t.catalog, t.code),
-                "La clave debe ser única por catálogo."),
+                'account_invoice_mx_cfdi.msg_sat_catalog_code_unique'),
             ]
         cls._order.insert(0, ('catalog', 'ASC'))
 
@@ -218,7 +219,7 @@ class SATCode(SATMixin, ModelSQL, ModelView):
 
     @classmethod
     def get(cls, catalog, code):
-        "Devuelve el registro activo de `catalog` con `code` o None"
+        "Return the active record of `catalog` with `code` or None"
         records = cls.search([
                 ('catalog', '=', catalog),
                 ('code', '=', code),
@@ -233,13 +234,13 @@ class SATCode(SATMixin, ModelSQL, ModelView):
 
 class SATProdServ(SATMixin, ModelSQL, ModelView):
     __name__ = 'mx.sat.prodserv'
-    __string__ = "Clave de producto o servicio SAT (c_ClaveProdServ)"
-    iva = fields.Char("Incluir IVA trasladado", readonly=True)
-    ieps = fields.Char("Incluir IEPS trasladado", readonly=True)
-    complemento = fields.Char("Complemento que debe incluir", readonly=True)
+    __string__ = "SAT Product or Service Code"
+    iva = fields.Char("Include Transferred VAT", readonly=True)
+    ieps = fields.Char("Include Transferred IEPS", readonly=True)
+    complemento = fields.Char("Complement to Include", readonly=True)
     franja_fronteriza = fields.Boolean(
-        "Estímulo franja fronteriza", readonly=True)
-    keywords = fields.Char("Palabras similares", readonly=True)
+        "Border Region Incentive", readonly=True)
+    keywords = fields.Char("Similar Words", readonly=True)
     _rec_name_text_fields = ['name', 'keywords']
 
     @classmethod
@@ -247,42 +248,45 @@ class SATProdServ(SATMixin, ModelSQL, ModelView):
         super().__setup__()
         t = cls.__table__()
         cls._sql_constraints = [
-            ('code_unique', Unique(t, t.code), "La clave debe ser única."),
+            ('code_unique', Unique(t, t.code),
+                'account_invoice_mx_cfdi.msg_sat_code_unique'),
             ]
 
 
 
 class SATUnidad(SATMixin, ModelSQL, ModelView):
     __name__ = 'mx.sat.unidad'
-    __string__ = "Clave de unidad SAT (c_ClaveUnidad)"
-    description = fields.Text("Detalle", readonly=True)
-    symbol = fields.Char("Símbolo", readonly=True)
+    __string__ = "SAT Unit Code"
+    description = fields.Text("Detail", readonly=True)
+    symbol = fields.Char("Symbol", readonly=True)
 
     @classmethod
     def __setup__(cls):
         super().__setup__()
         t = cls.__table__()
         cls._sql_constraints = [
-            ('code_unique', Unique(t, t.code), "La clave debe ser única."),
+            ('code_unique', Unique(t, t.code),
+                'account_invoice_mx_cfdi.msg_sat_code_unique'),
             ]
 
 
 class SATCodigoPostal(SATMixin, ModelSQL, ModelView):
     __name__ = 'mx.sat.codigo_postal'
-    __string__ = "Código postal SAT (c_CodigoPostal)"
-    estado = fields.Char("Estado", readonly=True)
-    municipio = fields.Char("Municipio", readonly=True)
-    localidad = fields.Char("Localidad", readonly=True)
+    __string__ = "SAT Postal Code"
+    estado = fields.Char("State", readonly=True)
+    municipio = fields.Char("Municipality", readonly=True)
+    localidad = fields.Char("Locality", readonly=True)
     franja_fronteriza = fields.Boolean(
-        "Estímulo franja fronteriza", readonly=True)
-    huso_horario = fields.Char("Huso horario", readonly=True)
+        "Border Region Incentive", readonly=True)
+    huso_horario = fields.Char("Time Zone", readonly=True)
 
     @classmethod
     def __setup__(cls):
         super().__setup__()
         t = cls.__table__()
         cls._sql_constraints = [
-            ('code_unique', Unique(t, t.code), "La clave debe ser única."),
+            ('code_unique', Unique(t, t.code),
+                'account_invoice_mx_cfdi.msg_sat_code_unique'),
             ]
 
     def get_rec_name(self, name):
@@ -299,14 +303,14 @@ class SATCodigoPostal(SATMixin, ModelSQL, ModelView):
 
 class SATConfiguration(ModelSingleton, ModelSQL, ModelView):
     __name__ = 'mx.sat.configuration'
-    __string__ = "Configuración de catálogos SAT"
-    catalog_source = fields.Char("Catálogo cargado", readonly=True)
-    catalog_date = fields.Date("Fecha del catálogo", readonly=True)
-    catalog_updated = fields.DateTime("Última actualización", readonly=True)
+    __string__ = "SAT Catalogs Configuration"
+    catalog_source = fields.Char("Catalog Loaded", readonly=True)
+    catalog_date = fields.Date("Catalog Date", readonly=True)
+    catalog_updated = fields.DateTime("Last Update", readonly=True)
     auto_update = fields.Boolean(
-        "Actualizar automáticamente",
-        help="La tarea programada descarga el catálogo del SAT cuando se "
-        "publica una versión nueva.")
+        "Update Automatically",
+        help="The scheduled task downloads the SAT catalog when a new version "
+        "is published.")
 
     @classmethod
     def default_auto_update(cls):
@@ -314,7 +318,7 @@ class SATConfiguration(ModelSingleton, ModelSQL, ModelView):
 
 
 MODELS = [
-    ('codes', 'mx.sat.code', "Catálogos generales"),
+    ('codes', 'mx.sat.code', "General Catalogs"),
     ('prodserv', 'mx.sat.prodserv', "c_ClaveProdServ"),
     ('unidad', 'mx.sat.unidad', "c_ClaveUnidad"),
     ('codigo_postal', 'mx.sat.codigo_postal', "c_CodigoPostal"),
@@ -323,7 +327,7 @@ MODELS = [
 
 class SATCatalog(ModelView):
     __name__ = 'mx.sat.catalog'
-    __string__ = "Actualización de catálogos SAT"
+    __string__ = "SAT Catalogs Update"
 
     @classmethod
     def load(cls, data):
@@ -344,7 +348,7 @@ class SATCatalog(ModelView):
 
     @classmethod
     def load_snapshot(cls):
-        "Carga la copia del catálogo incluida en el módulo"
+        "Load the copy of the catalog included in the module"
         return cls.load(sat_catalog.read_snapshot())
 
     @classmethod
@@ -353,14 +357,14 @@ class SATCatalog(ModelView):
 
     @classmethod
     def load_latest(cls, force=False):
-        "Descarga del SAT el catálogo más reciente si es más nuevo"
+        "Download the latest catalog from the SAT if it is newer"
         pool = Pool()
         Configuration = pool.get('mx.sat.configuration')
         url = sat_catalog.latest_url()
         source = url.rsplit('/', 1)[-1]
         config = Configuration(1)
         if not force and config.catalog_source == source:
-            logger.info("Catálogo SAT al día: %s", source)
+            logger.info("SAT catalog up to date: %s", source)
             return None
         with tempfile.TemporaryDirectory() as tmp:
             path = sat_catalog.download(url, os.path.join(tmp, source))
@@ -368,7 +372,7 @@ class SATCatalog(ModelView):
 
     @classmethod
     def update(cls):
-        "Tarea programada"
+        "Scheduled task"
         pool = Pool()
         Configuration = pool.get('mx.sat.configuration')
         if Configuration(1).auto_update:
@@ -382,27 +386,27 @@ class Cron(metaclass=PoolMeta):
     def __setup__(cls):
         super().__setup__()
         cls.method.selection.append(
-            ('mx.sat.catalog|update', "Actualizar catálogos SAT"))
+            ('mx.sat.catalog|update', "Update SAT Catalogs"))
         cls.method.selection.append(
-            ('account.invoice|mx_cron', "Timbrado y cancelación de CFDI"))
+            ('account.invoice|mx_cron', "Stamping and Cancellation of CFDI"))
 
 
 class UpdateCatalogStart(ModelView):
     __name__ = 'mx.sat.catalog.update.start'
-    __string__ = "Actualizar catálogos SAT"
+    __string__ = "Update SAT Catalogs"
     source = fields.Selection([
-            ('sat', "Descargar la última versión del SAT"),
-            ('file', "Archivo catCFDI_V_4 (.xls)"),
-            ('snapshot', "Copia incluida en el módulo"),
-            ], "Origen", required=True)
-    file = fields.Binary("Archivo", filename='filename',
+            ('sat', "Download the latest version of the SAT"),
+            ('file', "File catCFDI_V_4 (.xls)"),
+            ('snapshot', "Copy included in the module"),
+            ], "Source", required=True)
+    file = fields.Binary("File", filename='filename',
         states={
             'invisible': Eval('source') != 'file',
             'required': Eval('source') == 'file',
             })
-    filename = fields.Char("Nombre del archivo")
-    current = fields.Char("Catálogo actual", readonly=True)
-    snapshot = fields.Char("Copia del módulo", readonly=True)
+    filename = fields.Char("File Name")
+    current = fields.Char("Current Catalog", readonly=True)
+    snapshot = fields.Char("Copy of the Module", readonly=True)
 
     @classmethod
     def default_source(cls):
@@ -411,22 +415,22 @@ class UpdateCatalogStart(ModelView):
 
 class UpdateCatalogResult(ModelView):
     __name__ = 'mx.sat.catalog.update.result'
-    __string__ = "Actualizar catálogos SAT"
-    summary = fields.Text("Resultado", readonly=True)
+    __string__ = "Update SAT Catalogs"
+    summary = fields.Text("Result", readonly=True)
 
 
 class UpdateCatalog(Wizard):
-    "Actualizar catálogos SAT"
+    "Update SAT Catalogs"
     __name__ = 'mx.sat.catalog.update'
     start = StateView('mx.sat.catalog.update.start',
         'account_invoice_mx_cfdi.sat_catalog_update_start_view_form', [
-            Button("Cancelar", 'end', 'tryton-cancel'),
-            Button("Actualizar", 'update', 'tryton-ok', default=True),
+            Button("Cancel", 'end', 'tryton-cancel'),
+            Button("Update", 'update', 'tryton-ok', default=True),
             ])
     update = StateTransition()
     result = StateView('mx.sat.catalog.update.result',
         'account_invoice_mx_cfdi.sat_catalog_update_result_view_form', [
-            Button("Cerrar", 'end', 'tryton-close', default=True),
+            Button("Close", 'end', 'tryton-close', default=True),
             ])
 
     def default_start(self, fields):
@@ -454,11 +458,16 @@ class UpdateCatalog(Wizard):
                 stats = Catalog.load_xls(path, name)
         else:
             stats = Catalog.load_snapshot()
-        lines = ["Catálogo: %s" % Configuration(1).catalog_source, ""]
-        labels = {model: label for _, model, label in MODELS}
+        lines = [
+            gettext('account_invoice_mx_cfdi.msg_sat_catalog_source',
+                source=Configuration(1).catalog_source), ""]
+        labels = {
+            m: pool.get(m).__names__()['model'] for _, m, _ in MODELS}
         for model, (created, written, deactivated) in (stats or {}).items():
-            lines.append("%s: %s nuevas, %s actualizadas, %s dadas de baja"
-                % (labels[model], created, written, deactivated))
+            lines.append(gettext(
+                    'account_invoice_mx_cfdi.msg_sat_catalog_result',
+                    catalog=labels[model], created=created, written=written,
+                    deactivated=deactivated))
         self.result.summary = '\n'.join(lines)
         return 'result'
 

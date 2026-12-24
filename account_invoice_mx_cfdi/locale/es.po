@@ -1,0 +1,1301 @@
+#
+msgid ""
+msgstr "Content-Type: text/plain; charset=utf-8\n"
+
+msgctxt "field:account.invoice,mx_cancel_motivo:"
+msgid "Cancellation Reason"
+msgstr "Motivo de Cancelación"
+
+msgctxt "field:account.invoice,mx_cancel_uuid_sustitucion:"
+msgid "Replacement UUID"
+msgstr "UUID que sustituye"
+
+msgctxt "field:account.invoice,mx_cfdi_date:"
+msgid "Stamping Date"
+msgstr "Fecha de Timbrado"
+
+msgctxt "field:account.invoice,mx_cfdi_error:"
+msgid "PAC Message"
+msgstr "Mensaje del PAC"
+
+msgctxt "field:account.invoice,mx_cfdi_filename:"
+msgid "XML Name"
+msgstr "Nombre XML"
+
+msgctxt "field:account.invoice,mx_cfdi_signed:"
+msgid "Sealed XML not Stamped"
+msgstr "XML sellado sin timbrar"
+
+msgctxt "field:account.invoice,mx_cfdi_state:"
+msgid "CFDI State"
+msgstr "Estado CFDI"
+
+msgctxt "field:account.invoice,mx_cfdi_uuid:"
+msgid "Fiscal Folio (UUID)"
+msgstr "Folio Fiscal (UUID)"
+
+msgctxt "field:account.invoice,mx_cfdi_xml:"
+msgid "CFDI XML"
+msgstr "XML CFDI"
+
+msgctxt "field:account.invoice,mx_forma_pago:"
+msgid "Payment Form"
+msgstr "Forma de Pago"
+
+msgctxt "field:account.invoice,mx_is_cfdi:"
+msgid "Is CFDI"
+msgstr "Es CFDI"
+
+msgctxt "field:account.invoice,mx_metodo_pago:"
+msgid "Payment Method"
+msgstr "Método de Pago"
+
+msgctxt "field:account.invoice,mx_pagos:"
+msgid "Payment Complements"
+msgstr "Complementos de pago"
+
+msgctxt "field:account.invoice,mx_periodicidad:"
+msgid "Periodicity"
+msgstr "Periodicidad"
+
+msgctxt "field:account.invoice,mx_ppd:"
+msgid "Installments or Deferred Payment"
+msgstr "Pago en parcialidades o diferido"
+
+msgctxt "field:account.invoice,mx_receptor_publico:"
+msgid "General Public"
+msgstr "Público en general"
+
+msgctxt "field:account.invoice,mx_uso_cfdi:"
+msgid "CFDI Use"
+msgstr "Uso CFDI"
+
+msgctxt "field:account.invoice.payment.method,mx_forma_pago:"
+msgid "SAT Payment Form"
+msgstr "Forma de Pago SAT"
+
+msgctxt "field:account.tax,mx_impuesto:"
+msgid "SAT Tax"
+msgstr "Impuesto SAT"
+
+msgctxt "field:account.tax,mx_local:"
+msgid "Local Tax"
+msgstr "Impuesto local"
+
+msgctxt "field:account.tax,mx_tipo_factor:"
+msgid "SAT Factor Type"
+msgstr "Tipo Factor SAT"
+
+msgctxt "field:account.tax.template,mx_impuesto:"
+msgid "SAT Tax"
+msgstr "Impuesto SAT"
+
+msgctxt "field:account.tax.template,mx_tipo_factor:"
+msgid "SAT Factor Type"
+msgstr "Tipo Factor SAT"
+
+msgctxt "field:company.company,mx_cadena_xslt:"
+msgid "Original String XSLT"
+msgstr "XSLT cadena original"
+
+msgctxt "field:company.company,mx_cfdi_enabled:"
+msgid "CFDI Invoicing"
+msgstr "Facturación CFDI"
+
+msgctxt "field:company.company,mx_csd_certificate:"
+msgid "CSD Certificate (.cer)"
+msgstr "Certificado CSD (.cer)"
+
+msgctxt "field:company.company,mx_csd_key:"
+msgid "CSD Private Key (.key)"
+msgstr "Llave privada CSD (.key)"
+
+msgctxt "field:company.company,mx_csd_key_encrypted:"
+msgid "Encrypted CSD Key"
+msgstr "Llave CSD cifrada"
+
+msgctxt "field:company.company,mx_csd_key_saved:"
+msgid "Key and Password Stored"
+msgstr "Llave y contraseña guardadas"
+
+msgctxt "field:company.company,mx_csd_no_certificado:"
+msgid "Certificate Number"
+msgstr "No. Certificado"
+
+msgctxt "field:company.company,mx_csd_password:"
+msgid "CSD Password"
+msgstr "Contraseña CSD"
+
+msgctxt "field:company.company,mx_csd_password_encrypted:"
+msgid "Encrypted CSD Password"
+msgstr "Contraseña CSD cifrada"
+
+msgctxt "field:company.company,mx_csd_rfc:"
+msgid "RFC of the Certificate"
+msgstr "RFC del certificado"
+
+msgctxt "field:company.company,mx_csd_valid_until:"
+msgid "Certificate Expiration"
+msgstr "Vigencia del certificado"
+
+msgctxt "field:company.company,mx_lugar_expedicion:"
+msgid "Place of Issue"
+msgstr "Lugar de Expedición"
+
+msgctxt "field:company.company,mx_pac:"
+msgid "PAC"
+msgstr "PAC"
+
+msgctxt "field:company.company,mx_pac_password:"
+msgid "PAC Password"
+msgstr "Contraseña PAC"
+
+msgctxt "field:company.company,mx_pac_password_encrypted:"
+msgid "Encrypted PAC Password"
+msgstr "Contraseña PAC cifrada"
+
+msgctxt "field:company.company,mx_pac_test:"
+msgid "PAC in Test Mode"
+msgstr "PAC en modo pruebas"
+
+msgctxt "field:company.company,mx_pac_username:"
+msgid "PAC User"
+msgstr "Usuario PAC"
+
+msgctxt "field:company.company,mx_regimen_fiscal:"
+msgid "Tax Regime"
+msgstr "Régimen Fiscal"
+
+msgctxt "field:mx.cfdi.pago,amount:"
+msgid "Amount"
+msgstr "Importe"
+
+msgctxt "field:mx.cfdi.pago,company:"
+msgid "Company"
+msgstr "Empresa"
+
+msgctxt "field:mx.cfdi.pago,currency:"
+msgid "Currency"
+msgstr "Moneda"
+
+msgctxt "field:mx.cfdi.pago,date:"
+msgid "Payment Date"
+msgstr "Fecha del pago"
+
+msgctxt "field:mx.cfdi.pago,documentos:"
+msgid "Paid Invoices"
+msgstr "Facturas pagadas"
+
+msgctxt "field:mx.cfdi.pago,forma_pago:"
+msgid "Payment Form"
+msgstr "Forma de Pago"
+
+msgctxt "field:mx.cfdi.pago,move:"
+msgid "Payment Move"
+msgstr "Asiento del cobro"
+
+msgctxt "field:mx.cfdi.pago,mx_cancel_motivo:"
+msgid "Cancellation Reason"
+msgstr "Motivo de Cancelación"
+
+msgctxt "field:mx.cfdi.pago,mx_cfdi_date:"
+msgid "Stamping Date"
+msgstr "Fecha de Timbrado"
+
+msgctxt "field:mx.cfdi.pago,mx_cfdi_error:"
+msgid "PAC Message"
+msgstr "Mensaje del PAC"
+
+msgctxt "field:mx.cfdi.pago,mx_cfdi_filename:"
+msgid "XML Name"
+msgstr "Nombre XML"
+
+msgctxt "field:mx.cfdi.pago,mx_cfdi_signed:"
+msgid "Sealed XML not Stamped"
+msgstr "XML sellado sin timbrar"
+
+msgctxt "field:mx.cfdi.pago,mx_cfdi_state:"
+msgid "CFDI State"
+msgstr "Estado CFDI"
+
+msgctxt "field:mx.cfdi.pago,mx_cfdi_uuid:"
+msgid "Fiscal Folio (UUID)"
+msgstr "Folio Fiscal (UUID)"
+
+msgctxt "field:mx.cfdi.pago,mx_cfdi_xml:"
+msgid "CFDI XML"
+msgstr "XML CFDI"
+
+msgctxt "field:mx.cfdi.pago,num_operacion:"
+msgid "Operation Number"
+msgstr "Número de operación"
+
+msgctxt "field:mx.cfdi.pago,party:"
+msgid "Customer"
+msgstr "Cliente"
+
+msgctxt "field:mx.cfdi.pago.documento,amount:"
+msgid "Amount Paid"
+msgstr "Importe pagado"
+
+msgctxt "field:mx.cfdi.pago.documento,currency:"
+msgid "Currency"
+msgstr "Moneda"
+
+msgctxt "field:mx.cfdi.pago.documento,estado:"
+msgid "CFDI State"
+msgstr "Estado CFDI"
+
+msgctxt "field:mx.cfdi.pago.documento,fecha:"
+msgid "Payment Date"
+msgstr "Fecha del pago"
+
+msgctxt "field:mx.cfdi.pago.documento,invoice:"
+msgid "Invoice"
+msgstr "Factura"
+
+msgctxt "field:mx.cfdi.pago.documento,pago:"
+msgid "Payment Complement"
+msgstr "Complemento de pago"
+
+msgctxt "field:mx.cfdi.pago.documento,parcialidad:"
+msgid "Installment"
+msgstr "Parcialidad"
+
+msgctxt "field:mx.cfdi.pago.documento,payment_line:"
+msgid "Payment Line"
+msgstr "Línea del cobro"
+
+msgctxt "field:mx.cfdi.pago.documento,saldo_anterior:"
+msgid "Previous Balance"
+msgstr "Saldo anterior"
+
+msgctxt "field:mx.cfdi.pago.documento,saldo_insoluto:"
+msgid "Outstanding Balance"
+msgstr "Saldo pendiente"
+
+msgctxt "field:mx.sat.catalog.update.result,summary:"
+msgid "Result"
+msgstr "Resultado"
+
+msgctxt "field:mx.sat.catalog.update.start,current:"
+msgid "Current Catalog"
+msgstr "Catálogo actual"
+
+msgctxt "field:mx.sat.catalog.update.start,file:"
+msgid "File"
+msgstr "Archivo"
+
+msgctxt "field:mx.sat.catalog.update.start,filename:"
+msgid "File Name"
+msgstr "Nombre del archivo"
+
+msgctxt "field:mx.sat.catalog.update.start,snapshot:"
+msgid "Copy of the Module"
+msgstr "Copia del módulo"
+
+msgctxt "field:mx.sat.catalog.update.start,source:"
+msgid "Source"
+msgstr "Origen"
+
+msgctxt "field:mx.sat.code,catalog:"
+msgid "Catalog"
+msgstr "Catálogo"
+
+msgctxt "field:mx.sat.code,code:"
+msgid "Code"
+msgstr "Clave"
+
+msgctxt "field:mx.sat.code,decimales:"
+msgid "Decimals"
+msgstr "Decimales"
+
+msgctxt "field:mx.sat.code,fisica:"
+msgid "Natural Person"
+msgstr "Persona física"
+
+msgctxt "field:mx.sat.code,moral:"
+msgid "Legal Entity"
+msgstr "Persona moral"
+
+msgctxt "field:mx.sat.code,name:"
+msgid "Description"
+msgstr "Descripción"
+
+msgctxt "field:mx.sat.code,parent:"
+msgid "Parent"
+msgstr "Padre"
+
+msgctxt "field:mx.sat.code,regimenes:"
+msgid "Tax Regimes of the Recipient"
+msgstr "Regímenes del receptor"
+
+msgctxt "field:mx.sat.code,valid_from:"
+msgid "Start of Validity"
+msgstr "Inicio de vigencia"
+
+msgctxt "field:mx.sat.code,valid_to:"
+msgid "End of Validity"
+msgstr "Fin de vigencia"
+
+msgctxt "field:mx.sat.codigo_postal,code:"
+msgid "Code"
+msgstr "Clave"
+
+msgctxt "field:mx.sat.codigo_postal,estado:"
+msgid "State"
+msgstr "Estado"
+
+msgctxt "field:mx.sat.codigo_postal,franja_fronteriza:"
+msgid "Border Region Incentive"
+msgstr "Estímulo franja fronteriza"
+
+msgctxt "field:mx.sat.codigo_postal,huso_horario:"
+msgid "Time Zone"
+msgstr "Huso horario"
+
+msgctxt "field:mx.sat.codigo_postal,localidad:"
+msgid "Locality"
+msgstr "Localidad"
+
+msgctxt "field:mx.sat.codigo_postal,municipio:"
+msgid "Municipality"
+msgstr "Municipio"
+
+msgctxt "field:mx.sat.codigo_postal,name:"
+msgid "Description"
+msgstr "Descripción"
+
+msgctxt "field:mx.sat.codigo_postal,valid_from:"
+msgid "Start of Validity"
+msgstr "Inicio de vigencia"
+
+msgctxt "field:mx.sat.codigo_postal,valid_to:"
+msgid "End of Validity"
+msgstr "Fin de vigencia"
+
+msgctxt "field:mx.sat.configuration,auto_update:"
+msgid "Update Automatically"
+msgstr "Actualizar automáticamente"
+
+msgctxt "field:mx.sat.configuration,catalog_date:"
+msgid "Catalog Date"
+msgstr "Fecha del catálogo"
+
+msgctxt "field:mx.sat.configuration,catalog_source:"
+msgid "Catalog Loaded"
+msgstr "Catálogo cargado"
+
+msgctxt "field:mx.sat.configuration,catalog_updated:"
+msgid "Last Update"
+msgstr "Última actualización"
+
+msgctxt "field:mx.sat.prodserv,code:"
+msgid "Code"
+msgstr "Clave"
+
+msgctxt "field:mx.sat.prodserv,complemento:"
+msgid "Complement to Include"
+msgstr "Complemento que debe incluir"
+
+msgctxt "field:mx.sat.prodserv,franja_fronteriza:"
+msgid "Border Region Incentive"
+msgstr "Estímulo franja fronteriza"
+
+msgctxt "field:mx.sat.prodserv,ieps:"
+msgid "Include Transferred IEPS"
+msgstr "Incluir IEPS trasladado"
+
+msgctxt "field:mx.sat.prodserv,iva:"
+msgid "Include Transferred VAT"
+msgstr "Incluir IVA trasladado"
+
+msgctxt "field:mx.sat.prodserv,keywords:"
+msgid "Similar Words"
+msgstr "Palabras similares"
+
+msgctxt "field:mx.sat.prodserv,name:"
+msgid "Description"
+msgstr "Descripción"
+
+msgctxt "field:mx.sat.prodserv,valid_from:"
+msgid "Start of Validity"
+msgstr "Inicio de vigencia"
+
+msgctxt "field:mx.sat.prodserv,valid_to:"
+msgid "End of Validity"
+msgstr "Fin de vigencia"
+
+msgctxt "field:mx.sat.unidad,code:"
+msgid "Code"
+msgstr "Clave"
+
+msgctxt "field:mx.sat.unidad,description:"
+msgid "Detail"
+msgstr "Detalle"
+
+msgctxt "field:mx.sat.unidad,name:"
+msgid "Description"
+msgstr "Descripción"
+
+msgctxt "field:mx.sat.unidad,symbol:"
+msgid "Symbol"
+msgstr "Símbolo"
+
+msgctxt "field:mx.sat.unidad,valid_from:"
+msgid "Start of Validity"
+msgstr "Inicio de vigencia"
+
+msgctxt "field:mx.sat.unidad,valid_to:"
+msgid "End of Validity"
+msgstr "Fin de vigencia"
+
+msgctxt "field:party.party,mx_regimen_fiscal:"
+msgid "Tax Regime (SAT)"
+msgstr "Régimen Fiscal (SAT)"
+
+msgctxt "field:party.party,mx_tipo_receptor:"
+msgid "CFDI Recipient Type"
+msgstr "Tipo de receptor CFDI"
+
+msgctxt "field:party.party,mx_uso_cfdi:"
+msgid "CFDI Use"
+msgstr "Uso CFDI"
+
+msgctxt "field:product.template,mx_clave_prod_serv:"
+msgid "SAT Product/Service Code"
+msgstr "Clave Producto/Servicio SAT"
+
+msgctxt "field:product.uom,mx_clave_unidad:"
+msgid "SAT Unit Code"
+msgstr "Clave Unidad SAT"
+
+msgctxt "help:account.invoice,mx_periodicidad:"
+msgid "Period covered by the global invoice. Use Daily for a single sale."
+msgstr "Periodo que ampara la factura global. Para una sola venta use Diario."
+
+msgctxt "help:account.invoice.payment.method,mx_forma_pago:"
+msgid "Proposed on the payment complements."
+msgstr "Se propone en los complementos de pago."
+
+msgctxt "help:account.tax,mx_impuesto:"
+msgid ""
+"The c_Impuesto code. A tax with a negative rate is reported as a "
+"withholding."
+msgstr ""
+"Clave c_Impuesto. Un impuesto con tasa negativa se reporta como retención."
+
+msgctxt "help:account.tax,mx_local:"
+msgid ""
+"State or municipal tax or duty. It goes in the \"Impuestos Locales\" "
+"complement of the CFDI, with the description of the tax."
+msgstr ""
+"Impuesto o derecho estatal o municipal. Va en el complemento «Impuestos "
+"Locales» del CFDI, con la descripción del impuesto."
+
+msgctxt "help:company.company,mx_cadena_xslt:"
+msgid ""
+"Optional local path to the cadenaoriginal_4_0.xslt of the SAT. Leave empty "
+"to use the internal implementation."
+msgstr ""
+"Ruta local opcional al cadenaoriginal_4_0.xslt del SAT. Si se deja vacío se "
+"usa la implementación interna."
+
+msgctxt "help:company.company,mx_cfdi_enabled:"
+msgid "Stamp customer invoices automatically when they are posted."
+msgstr "Timbrar automáticamente las facturas de cliente al contabilizarlas."
+
+msgctxt "help:company.company,mx_csd_key:"
+msgid "For security it is not displayed once saved."
+msgstr "Por seguridad no se muestra después de guardarla."
+
+msgctxt "help:company.company,mx_csd_password:"
+msgid "For security it is not displayed once saved."
+msgstr "Por seguridad no se muestra después de guardarla."
+
+msgctxt "help:company.company,mx_lugar_expedicion:"
+msgid "The postal code of the address of issue."
+msgstr "Código postal del domicilio de expedición."
+
+msgctxt "help:company.company,mx_pac_password:"
+msgid "For security it is not displayed once saved."
+msgstr "Por seguridad no se muestra después de guardarla."
+
+msgctxt "help:mx.cfdi.pago,date:"
+msgid "The day the payment was received."
+msgstr "Día en que se recibió el pago."
+
+msgctxt "help:mx.cfdi.pago,num_operacion:"
+msgid "Optional: SPEI tracking key, check number, etc."
+msgstr "Opcional: clave de rastreo SPEI, número de cheque, etc."
+
+msgctxt "help:mx.sat.code,regimenes:"
+msgid "The tax regimes of the recipient for which the use applies."
+msgstr "Régimenes fiscales del receptor para los que aplica el uso."
+
+msgctxt "help:mx.sat.configuration,auto_update:"
+msgid ""
+"The scheduled task downloads the SAT catalog when a new version is "
+"published."
+msgstr ""
+"La tarea programada descarga el catálogo del SAT cuando se publica una "
+"versión nueva."
+
+msgctxt "help:party.party,mx_regimen_fiscal:"
+msgid "The tax regime as it appears on the \"Constancia de Situación Fiscal\"."
+msgstr "Régimen fiscal tal como aparece en la Constancia de Situación Fiscal."
+
+msgctxt "help:party.party,mx_tipo_receptor:"
+msgid ""
+"With \"General Public\" or \"Foreign\" the invoice uses the generic RFC of "
+"the SAT."
+msgstr ""
+"Con «Público en general» o «Extranjero» se factura con el RFC genérico del "
+"SAT."
+
+msgctxt "help:party.party,mx_uso_cfdi:"
+msgid "The default CFDI use for the invoices of this party."
+msgstr "Uso CFDI por defecto para las facturas de este tercero."
+
+msgctxt "help:product.template,mx_clave_prod_serv:"
+msgid ""
+"Code of the c_ClaveProdServ catalog. Search by code, description or similar "
+"words."
+msgstr ""
+"Clave del catálogo c_ClaveProdServ. Busque por clave, descripción o palabras"
+" similares."
+
+msgctxt "help:product.uom,mx_clave_unidad:"
+msgid ""
+"Code of the c_ClaveUnidad catalog (e.g. H87 piece, E48 service, KGM "
+"kilogram)."
+msgstr ""
+"Clave del catálogo c_ClaveUnidad (p. ej. H87 pieza, E48 servicio, KGM "
+"kilogramo)."
+
+msgctxt "model:ir.action,name:act_pago"
+msgid "Payment Complements"
+msgstr "Complementos de pago"
+
+msgctxt "model:ir.action,name:act_sat_code"
+msgid "SAT Codes (General Catalogs)"
+msgstr "Claves SAT (catálogos generales)"
+
+msgctxt "model:ir.action,name:act_sat_codigo_postal"
+msgid "Postal Codes"
+msgstr "Códigos Postales"
+
+msgctxt "model:ir.action,name:act_sat_configuration"
+msgid "SAT Catalogs Configuration"
+msgstr "Configuración catálogos SAT"
+
+msgctxt "model:ir.action,name:act_sat_prodserv"
+msgid "Product/Service Codes"
+msgstr "Claves de Producto/Servicio"
+
+msgctxt "model:ir.action,name:act_sat_unidad"
+msgid "Unit Codes"
+msgstr "Claves de Unidad"
+
+msgctxt "model:ir.action,name:report_invoice_mx_cfdi"
+msgid "CFDI"
+msgstr "CFDI"
+
+msgctxt "model:ir.action,name:report_pago"
+msgid "CFDI"
+msgstr "CFDI"
+
+msgctxt "model:ir.action,name:wizard_sat_catalog_update"
+msgid "Update SAT Catalogs"
+msgstr "Actualizar catálogos SAT"
+
+msgctxt "model:ir.action.act_window.domain,name:act_pago_domain1"
+msgid "To Stamp"
+msgstr "Por timbrar"
+
+msgctxt "model:ir.action.act_window.domain,name:act_pago_domain2"
+msgid "Stamped"
+msgstr "Timbrados"
+
+msgctxt "model:ir.action.act_window.domain,name:act_pago_domain3"
+msgid "All"
+msgstr "Todos"
+
+#, python-format
+msgctxt "model:ir.message,text:msg_cancel_motivo"
+msgid "Set the SAT cancellation reason of \"%(invoice)s\" before cancelling it."
+msgstr ""
+"Indique el motivo de cancelación SAT de \"%(invoice)s\" antes de cancelar."
+
+msgctxt "model:ir.message,text:msg_cancel_not_cancelable"
+msgid ""
+"The SAT reports that this CFDI can not be cancelled. It usually has another "
+"valid related CFDI, which must be cancelled first."
+msgstr ""
+"El SAT indica que este CFDI no se puede cancelar. Suele tener otro CFDI "
+"vigente relacionado, que debe cancelarse antes."
+
+msgctxt "model:ir.message,text:msg_cancel_rejected"
+msgid "The recipient rejected the cancellation."
+msgstr "El receptor rechazó la cancelación."
+
+#, python-format
+msgctxt "model:ir.message,text:msg_cancel_to_stamp"
+msgid ""
+"Invoice \"%(invoice)s\" is being stamped. Use the \"Stamp CFDI\" button and "
+"cancel it once finished."
+msgstr ""
+"La factura \"%(invoice)s\" está en proceso de timbrado. Use el botón "
+"\"Timbrar CFDI\" y cancélela cuando termine."
+
+#, python-format
+msgctxt "model:ir.message,text:msg_csd_expired"
+msgid "the certificate expired on %(date)s"
+msgstr "el certificado venció el %(date)s"
+
+#, python-format
+msgctxt "model:ir.message,text:msg_csd_invalid"
+msgid "The CSD of \"%(company)s\" can not be used: %(error)s."
+msgstr "El CSD de \"%(company)s\" no se puede usar: %(error)s."
+
+msgctxt "model:ir.message,text:msg_csd_key"
+msgid "the private key does not match the certificate"
+msgstr "la llave privada no corresponde al certificado"
+
+#, python-format
+msgctxt "model:ir.message,text:msg_csd_missing"
+msgid ""
+"Company \"%(company)s\" does not have the certificate, key and password of "
+"the CSD."
+msgstr ""
+"La empresa \"%(company)s\" no tiene certificado, llave y contraseña del CSD."
+
+msgctxt "model:ir.message,text:msg_csd_not_yet_valid"
+msgid "the certificate is not valid yet"
+msgstr "el certificado todavía no es vigente"
+
+#, python-format
+msgctxt "model:ir.message,text:msg_csd_password"
+msgid ""
+"The CSD of \"%(company)s\" could not be opened: check the files and the "
+"password."
+msgstr ""
+"No se pudo abrir el CSD de \"%(company)s\": revise los archivos y la "
+"contraseña."
+
+#, python-format
+msgctxt "model:ir.message,text:msg_csd_rfc"
+msgid "the certificate is of the RFC %(certificate_rfc)s, not of %(rfc)s"
+msgstr "el certificado es del RFC %(certificate_rfc)s, no de %(rfc)s"
+
+#, python-format
+msgctxt "model:ir.message,text:msg_emisor_rfc"
+msgid ""
+"Company \"%(company)s\" does not have an RFC identifier (type \"Mexican Tax "
+"Number\" / mx_vat)."
+msgstr ""
+"La empresa \"%(company)s\" no tiene un identificador RFC (tipo \"Mexican Tax"
+" Number\" / mx_vat)."
+
+#, python-format
+msgctxt "model:ir.message,text:msg_fecha_72h"
+msgid ""
+"The date of invoice \"%(invoice)s\" is more than 72 hours ago; the SAT does "
+"not allow it to be stamped."
+msgstr ""
+"La fecha de la factura \"%(invoice)s\" tiene más de 72 horas; el SAT no "
+"permite timbrarla."
+
+msgctxt "model:ir.message,text:msg_fernet_key"
+msgid ""
+"A valid encryption key is missing to store or use the CSD key and the "
+"passwords. Add \"fernet_key\" to the [account_invoice_mx_cfdi] section of "
+"trytond.conf."
+msgstr ""
+"Falta una llave de cifrado válida para guardar o usar la llave del CSD y las"
+" contraseñas. Agregue \"fernet_key\" en la sección [account_invoice_mx_cfdi]"
+" de trytond.conf."
+
+msgctxt "model:ir.message,text:msg_fernet_token"
+msgid ""
+"The secrets of the company could not be decrypted: the \"fernet_key\" of "
+"trytond.conf is not the one used to store them."
+msgstr ""
+"No se pudieron descifrar los secretos de la empresa: la \"fernet_key\" de "
+"trytond.conf no es la que se usó para guardarlos."
+
+#, python-format
+msgctxt "model:ir.message,text:msg_global_ppd"
+msgid ""
+"Invoice \"%(invoice)s\" is for the general public and must use the payment "
+"method PUE."
+msgstr ""
+"La factura \"%(invoice)s\" es a público en general y debe usar el método de "
+"pago PUE."
+
+#, python-format
+msgctxt "model:ir.message,text:msg_line_prodserv"
+msgid ""
+"Line \"%(line)s\" of invoice \"%(invoice)s\" does not have a product with a "
+"SAT Product/Service Code."
+msgstr ""
+"La línea \"%(line)s\" de la factura \"%(invoice)s\" no tiene un producto con"
+" Clave Producto/Servicio SAT."
+
+#, python-format
+msgctxt "model:ir.message,text:msg_line_unidad"
+msgid ""
+"The unit \"%(unit)s\" used on invoice \"%(invoice)s\" does not have a SAT "
+"Unit Code."
+msgstr ""
+"La unidad \"%(unit)s\" usada en la factura \"%(invoice)s\" no tiene Clave "
+"Unidad SAT."
+
+#, python-format
+msgctxt "model:ir.message,text:msg_moneda"
+msgid ""
+"The currency \"%(currency)s\" does not exist in the c_Moneda catalog of the "
+"SAT."
+msgstr "La moneda \"%(currency)s\" no existe en el catálogo c_Moneda del SAT."
+
+#, python-format
+msgctxt "model:ir.message,text:msg_origin_not_stamped"
+msgid ""
+"Invoice \"%(origin)s\" is not stamped yet: stamp it before posting the "
+"credit note \"%(invoice)s\"."
+msgstr ""
+"La factura \"%(origin)s\" todavía no está timbrada: tímbrela antes de "
+"contabilizar la nota de crédito \"%(invoice)s\"."
+
+msgctxt "model:ir.message,text:msg_pac_bad_answer"
+msgid "The PAC did not return a result."
+msgstr "El PAC no devolvió un resultado."
+
+#, python-format
+msgctxt "model:ir.message,text:msg_pac_error"
+msgid "PAC error processing \"%(invoice)s\": %(error)s"
+msgstr "Error del PAC al procesar \"%(invoice)s\": %(error)s"
+
+#, python-format
+msgctxt "model:ir.message,text:msg_pac_no_answer"
+msgid "The PAC does not answer: %(error)s"
+msgstr "El PAC no responde: %(error)s"
+
+msgctxt "model:ir.message,text:msg_pac_not_registered"
+msgid ""
+"The SAT has not registered this CFDI yet. It takes a few minutes after the "
+"stamping; try again later."
+msgstr ""
+"El SAT todavía no registra este CFDI. Tarda unos minutos después del "
+"timbrado; intente más tarde."
+
+msgctxt "model:ir.message,text:msg_pac_not_sealed"
+msgid "The voucher is not sealed."
+msgstr "El comprobante no está sellado."
+
+msgctxt "model:ir.message,text:msg_pac_other_stamp"
+msgid "The stamp received does not match the voucher."
+msgstr "El timbre recibido no corresponde al comprobante."
+
+msgctxt "model:ir.message,text:msg_pac_replacement"
+msgid "Reason 01 requires the UUID that replaces the CFDI."
+msgstr "El motivo 01 requiere el UUID que sustituye al CFDI."
+
+msgctxt "model:ir.message,text:msg_pac_stamped"
+msgid "The voucher is already stamped."
+msgstr "El comprobante ya está timbrado."
+
+msgctxt "model:ir.message,text:msg_pac_version"
+msgid "Only CFDI 4.0 is accepted."
+msgstr "Solo se acepta CFDI 4.0."
+
+#, python-format
+msgctxt "model:ir.message,text:msg_pago_balance"
+msgid ""
+"On \"%(pago)s\" the amount paid of invoice \"%(invoice)s\" (%(amount)s) is "
+"greater than its balance (%(balance)s)."
+msgstr ""
+"En \"%(pago)s\" el importe pagado de la factura \"%(invoice)s\" (%(amount)s)"
+" es mayor que su saldo (%(balance)s)."
+
+msgctxt "model:ir.message,text:msg_pago_copy"
+msgid ""
+"Payment complements can not be copied: they are created from the payments of"
+" the invoice."
+msgstr ""
+"Los complementos de pago no se duplican: se crean desde los cobros de la "
+"factura."
+
+#, python-format
+msgctxt "model:ir.message,text:msg_pago_delete"
+msgid "\"%(pago)s\" has already been sent to the SAT and can not be deleted."
+msgstr "\"%(pago)s\" ya se envió al SAT y no se puede eliminar."
+
+#, python-format
+msgctxt "model:ir.message,text:msg_pago_empty"
+msgid "\"%(pago)s\" does not have paid invoices."
+msgstr "\"%(pago)s\" no tiene facturas pagadas."
+
+#, python-format
+msgctxt "model:ir.message,text:msg_pago_forma"
+msgid "Set the payment form of \"%(pago)s\"."
+msgstr "Indique la forma de pago de \"%(pago)s\"."
+
+#, python-format
+msgctxt "model:ir.message,text:msg_pago_future"
+msgid "The date of \"%(pago)s\" is in the future."
+msgstr "La fecha de \"%(pago)s\" es futura."
+
+#, python-format
+msgctxt "model:ir.message,text:msg_pago_invoice"
+msgid ""
+"\"%(pago)s\" can not be stamped: invoice \"%(invoice)s\" does not have a "
+"valid CFDI."
+msgstr ""
+"No se puede timbrar \"%(pago)s\": la factura \"%(invoice)s\" no tiene un "
+"CFDI vigente."
+
+#, python-format
+msgctxt "model:ir.message,text:msg_pago_not_applied"
+msgid ""
+"The payment of \"%(pago)s\" is no longer applied to invoice \"%(invoice)s\"."
+" Delete this draft."
+msgstr ""
+"El cobro de \"%(pago)s\" ya no está aplicado a la factura \"%(invoice)s\". "
+"Elimine este borrador."
+
+#, python-format
+msgctxt "model:ir.message,text:msg_pago_remove_line"
+msgid ""
+"The payment of invoice \"%(invoice)s\" has already been reported to the SAT "
+"on \"%(pago)s\". Cancel that complement first."
+msgstr ""
+"El cobro de la factura \"%(invoice)s\" ya se declaró al SAT en \"%(pago)s\"."
+" Cancele antes ese complemento."
+
+#, python-format
+msgctxt "model:ir.message,text:msg_receptor_cp"
+msgid ""
+"Invoice \"%(invoice)s\" requires an invoice address with a postal code for "
+"\"%(party)s\" (DomicilioFiscalReceptor)."
+msgstr ""
+"La factura \"%(invoice)s\" requiere una dirección de facturación con código "
+"postal para \"%(party)s\" (DomicilioFiscalReceptor)."
+
+#, python-format
+msgctxt "model:ir.message,text:msg_receptor_cp_sat"
+msgid ""
+"The postal code \"%(postal_code)s\" of \"%(party)s\" does not exist in the "
+"c_CodigoPostal catalog of the SAT."
+msgstr ""
+"El código postal \"%(postal_code)s\" de \"%(party)s\" no existe en el "
+"catálogo c_CodigoPostal del SAT."
+
+#, python-format
+msgctxt "model:ir.message,text:msg_receptor_regimen"
+msgid "Party \"%(party)s\" does not have a SAT Tax Regime."
+msgstr "El tercero \"%(party)s\" no tiene Régimen Fiscal SAT."
+
+#, python-format
+msgctxt "model:ir.message,text:msg_receptor_rfc"
+msgid ""
+"Party \"%(party)s\" does not have an RFC. Fill it in, or set on the party "
+"that it is the general public or foreign."
+msgstr ""
+"El tercero \"%(party)s\" no tiene RFC. Captúrelo o indique en su ficha que "
+"es público en general o extranjero."
+
+#, python-format
+msgctxt "model:ir.message,text:msg_regimen_persona"
+msgid ""
+"The regime \"%(regimen)s\" of \"%(party)s\" does not apply to this type of "
+"person: %(persona)s."
+msgstr ""
+"El régimen \"%(regimen)s\" de \"%(party)s\" no aplica a una persona "
+"%(persona)s."
+
+#, python-format
+msgctxt "model:ir.message,text:msg_report_not_stamped"
+msgid "\"%(invoice)s\" does not have a stamped CFDI to print."
+msgstr "\"%(invoice)s\" no tiene un CFDI timbrado que imprimir."
+
+msgctxt "model:ir.message,text:msg_sat_catalog_code_unique"
+msgid "The code must be unique by catalog."
+msgstr "La clave debe ser única por catálogo."
+
+#, python-format
+msgctxt "model:ir.message,text:msg_sat_catalog_result"
+msgid ""
+"%(catalog)s: %(created)s new, %(written)s updated, %(deactivated)s "
+"deactivated"
+msgstr ""
+"%(catalog)s: %(created)s nuevas, %(written)s actualizadas, %(deactivated)s "
+"dadas de baja"
+
+#, python-format
+msgctxt "model:ir.message,text:msg_sat_catalog_source"
+msgid "Catalog: %(source)s"
+msgstr "Catálogo: %(source)s"
+
+#, python-format
+msgctxt "model:ir.message,text:msg_sat_code_invalid"
+msgid ""
+"On invoice \"%(invoice)s\" the field %(field)s uses the code \"%(code)s\", "
+"which is not valid in the SAT catalog."
+msgstr ""
+"En la factura \"%(invoice)s\" el campo %(field)s usa la clave \"%(code)s\", "
+"que no está vigente en el catálogo del SAT."
+
+msgctxt "model:ir.message,text:msg_sat_code_unique"
+msgid "The code must be unique."
+msgstr "La clave debe ser única."
+
+#, python-format
+msgctxt "model:ir.message,text:msg_tax_impuesto"
+msgid "Tax \"%(tax)s\" does not have a SAT Tax code."
+msgstr "El impuesto \"%(tax)s\" no tiene clave de Impuesto SAT."
+
+#, python-format
+msgctxt "model:ir.message,text:msg_tax_local"
+msgid ""
+"The local tax \"%(tax)s\" of invoice \"%(invoice)s\" must be a percentage "
+"and is not allowed on invoices for the general public."
+msgstr ""
+"El impuesto local \"%(tax)s\" de la factura \"%(invoice)s\" debe ser un "
+"porcentaje y no se admite en facturas a público en general."
+
+#, python-format
+msgctxt "model:ir.message,text:msg_total_mismatch"
+msgid ""
+"The total of the CFDI (%(cfdi)s) differs from the total of invoice "
+"\"%(invoice)s\" (%(total)s). Set the tax rounding to \"Per Line\" in the "
+"accounting configuration."
+msgstr ""
+"El total del CFDI (%(cfdi)s) no coincide con el de la factura "
+"\"%(invoice)s\" (%(total)s). Configure el redondeo de impuestos \"Por "
+"línea\" en la configuración contable."
+
+#, python-format
+msgctxt "model:ir.message,text:msg_uso_regimen"
+msgid ""
+"On invoice \"%(invoice)s\" the CFDI use \"%(uso)s\" is not allowed for the "
+"regime \"%(regimen)s\" of the recipient."
+msgstr ""
+"En la factura \"%(invoice)s\" el uso CFDI \"%(uso)s\" no está permitido para"
+" el régimen \"%(regimen)s\" del receptor."
+
+msgctxt "model:ir.model.button,string:invoice_mx_check_cancel_button"
+msgid "Check Cancellation"
+msgstr "Consultar cancelación"
+
+msgctxt "model:ir.model.button,string:invoice_mx_create_pagos_button"
+msgid "Prepare Payment Complements"
+msgstr "Preparar complementos de pago"
+
+msgctxt "model:ir.model.button,string:invoice_mx_stamp_button"
+msgid "Stamp CFDI"
+msgstr "Timbrar CFDI"
+
+msgctxt "model:ir.model.button,string:pago_mx_cancel_button"
+msgid "Cancel CFDI"
+msgstr "Cancelar CFDI"
+
+msgctxt "model:ir.model.button,string:pago_mx_check_cancel_button"
+msgid "Check Cancellation"
+msgstr "Consultar cancelación"
+
+msgctxt "model:ir.model.button,string:pago_mx_stamp_button"
+msgid "Stamp"
+msgstr "Timbrar"
+
+msgctxt "model:ir.rule.group,name:rule_group_pago_companies"
+msgid "User in companies"
+msgstr "User in companies"
+
+msgctxt "model:ir.ui.menu,name:menu_pago"
+msgid "Payment Complements"
+msgstr "Complementos de pago"
+
+msgctxt "model:ir.ui.menu,name:menu_sat"
+msgid "SAT Catalogs"
+msgstr "Catálogos SAT"
+
+msgctxt "model:ir.ui.menu,name:menu_sat_catalog_update"
+msgid "Update SAT Catalogs"
+msgstr "Actualizar catálogos SAT"
+
+msgctxt "model:ir.ui.menu,name:menu_sat_code"
+msgid "SAT Codes (General Catalogs)"
+msgstr "Claves SAT (catálogos generales)"
+
+msgctxt "model:ir.ui.menu,name:menu_sat_codigo_postal"
+msgid "Postal Codes"
+msgstr "Códigos Postales"
+
+msgctxt "model:ir.ui.menu,name:menu_sat_configuration"
+msgid "SAT Catalogs Configuration"
+msgstr "Configuración catálogos SAT"
+
+msgctxt "model:ir.ui.menu,name:menu_sat_prodserv"
+msgid "Product/Service Codes"
+msgstr "Claves de Producto/Servicio"
+
+msgctxt "model:ir.ui.menu,name:menu_sat_unidad"
+msgid "Unit Codes"
+msgstr "Claves de Unidad"
+
+msgctxt "model:mx.cfdi.pago,string:"
+msgid "Payment Complement"
+msgstr "Complemento de pago"
+
+msgctxt "model:mx.cfdi.pago.documento,string:"
+msgid "Paid Invoice of a Payment Complement"
+msgstr "Factura pagada en un complemento de pago"
+
+msgctxt "model:mx.sat.catalog,string:"
+msgid "SAT Catalogs Update"
+msgstr "Actualización de catálogos SAT"
+
+msgctxt "model:mx.sat.catalog.update.result,string:"
+msgid "Update SAT Catalogs"
+msgstr "Actualizar catálogos SAT"
+
+msgctxt "model:mx.sat.catalog.update.start,string:"
+msgid "Update SAT Catalogs"
+msgstr "Actualizar catálogos SAT"
+
+msgctxt "model:mx.sat.code,string:"
+msgid "SAT Catalog Code"
+msgstr "Clave de catálogo SAT"
+
+msgctxt "model:mx.sat.codigo_postal,string:"
+msgid "SAT Postal Code"
+msgstr "Código postal SAT"
+
+msgctxt "model:mx.sat.configuration,string:"
+msgid "SAT Catalogs Configuration"
+msgstr "Configuración catálogos SAT"
+
+msgctxt "model:mx.sat.prodserv,string:"
+msgid "SAT Product or Service Code"
+msgstr "Clave de producto o servicio SAT"
+
+msgctxt "model:mx.sat.unidad,string:"
+msgid "SAT Unit Code"
+msgstr "Clave Unidad SAT"
+
+msgctxt "selection:account.invoice,mx_cancel_motivo:"
+msgid "01 - Voucher issued with errors, with relation"
+msgstr "01 - Comprobante emitido con errores con relación"
+
+msgctxt "selection:account.invoice,mx_cancel_motivo:"
+msgid "02 - Voucher issued with errors, without relation"
+msgstr "02 - Comprobante emitido con errores sin relación"
+
+msgctxt "selection:account.invoice,mx_cancel_motivo:"
+msgid "03 - The operation did not take place"
+msgstr "03 - No se llevó a cabo la operación"
+
+msgctxt "selection:account.invoice,mx_cancel_motivo:"
+msgid "04 - Nominative operation related to a global invoice"
+msgstr "04 - Operación nominativa relacionada en factura global"
+
+msgctxt "selection:account.invoice,mx_cfdi_state:"
+msgid "Cancellation Pending"
+msgstr "Cancelación pendiente"
+
+msgctxt "selection:account.invoice,mx_cfdi_state:"
+msgid "Cancelled"
+msgstr "Cancelado"
+
+msgctxt "selection:account.invoice,mx_cfdi_state:"
+msgid "Rejected by the PAC"
+msgstr "Rechazado por el PAC"
+
+msgctxt "selection:account.invoice,mx_cfdi_state:"
+msgid "Stamped"
+msgstr "Timbrado"
+
+msgctxt "selection:account.invoice,mx_cfdi_state:"
+msgid "To Stamp"
+msgstr "Por timbrar"
+
+msgctxt "selection:account.tax,mx_tipo_factor:"
+msgid "Exempt"
+msgstr "Exento"
+
+msgctxt "selection:account.tax,mx_tipo_factor:"
+msgid "Quota"
+msgstr "Cuota"
+
+msgctxt "selection:account.tax,mx_tipo_factor:"
+msgid "Rate"
+msgstr "Tasa"
+
+msgctxt "selection:account.tax.template,mx_impuesto:"
+msgid "Excise (IEPS)"
+msgstr "IEPS"
+
+msgctxt "selection:account.tax.template,mx_impuesto:"
+msgid "Income Tax (ISR)"
+msgstr "ISR"
+
+msgctxt "selection:account.tax.template,mx_impuesto:"
+msgid "Local"
+msgstr "Local"
+
+msgctxt "selection:account.tax.template,mx_impuesto:"
+msgid "VAT (IVA)"
+msgstr "IVA"
+
+msgctxt "selection:account.tax.template,mx_tipo_factor:"
+msgid "Exempt"
+msgstr "Exento"
+
+msgctxt "selection:account.tax.template,mx_tipo_factor:"
+msgid "Quota"
+msgstr "Cuota"
+
+msgctxt "selection:account.tax.template,mx_tipo_factor:"
+msgid "Rate"
+msgstr "Tasa"
+
+msgctxt "selection:company.company,mx_pac:"
+msgid "Demo (without fiscal validity)"
+msgstr "Demo (sin validez fiscal)"
+
+msgctxt "selection:company.company,mx_pac:"
+msgid "Finkok"
+msgstr "Finkok"
+
+msgctxt "selection:ir.cron,method:"
+msgid "Stamping and Cancellation of CFDI"
+msgstr "Timbrado y cancelación de CFDI"
+
+msgctxt "selection:ir.cron,method:"
+msgid "Update SAT Catalogs"
+msgstr "Actualizar catálogos SAT"
+
+msgctxt "selection:mx.cfdi.pago,mx_cancel_motivo:"
+msgid "02 - Voucher issued with errors, without relation"
+msgstr "02 - Comprobante emitido con errores sin relación"
+
+msgctxt "selection:mx.cfdi.pago,mx_cancel_motivo:"
+msgid "03 - The operation did not take place"
+msgstr "03 - No se llevó a cabo la operación"
+
+msgctxt "selection:mx.cfdi.pago,mx_cfdi_state:"
+msgid "Cancellation Pending"
+msgstr "Cancelación pendiente"
+
+msgctxt "selection:mx.cfdi.pago,mx_cfdi_state:"
+msgid "Cancelled"
+msgstr "Cancelado"
+
+msgctxt "selection:mx.cfdi.pago,mx_cfdi_state:"
+msgid "Draft"
+msgstr "Borrador"
+
+msgctxt "selection:mx.cfdi.pago,mx_cfdi_state:"
+msgid "Rejected by the PAC"
+msgstr "Rechazado por el PAC"
+
+msgctxt "selection:mx.cfdi.pago,mx_cfdi_state:"
+msgid "Stamped"
+msgstr "Timbrado"
+
+msgctxt "selection:mx.cfdi.pago,mx_cfdi_state:"
+msgid "To Stamp"
+msgstr "Por timbrar"
+
+msgctxt "selection:mx.sat.catalog.update.start,source:"
+msgid "Copy included in the module"
+msgstr "Copia incluida en el módulo"
+
+msgctxt "selection:mx.sat.catalog.update.start,source:"
+msgid "Download the latest version of the SAT"
+msgstr "Descargar la última versión del SAT"
+
+msgctxt "selection:mx.sat.catalog.update.start,source:"
+msgid "File catCFDI_V_4 (.xls)"
+msgstr "Archivo catCFDI_V_4 (.xls)"
+
+msgctxt "selection:mx.sat.code,catalog:"
+msgid "CFDI Use"
+msgstr "Uso CFDI"
+
+msgctxt "selection:mx.sat.code,catalog:"
+msgid "Country"
+msgstr "País"
+
+msgctxt "selection:mx.sat.code,catalog:"
+msgid "Currency"
+msgstr "Moneda"
+
+msgctxt "selection:mx.sat.code,catalog:"
+msgid "Export"
+msgstr "Exportación"
+
+msgctxt "selection:mx.sat.code,catalog:"
+msgid "Months"
+msgstr "Meses"
+
+msgctxt "selection:mx.sat.code,catalog:"
+msgid "Payment Form"
+msgstr "Forma de Pago"
+
+msgctxt "selection:mx.sat.code,catalog:"
+msgid "Payment Method"
+msgstr "Método de Pago"
+
+msgctxt "selection:mx.sat.code,catalog:"
+msgid "Periodicity"
+msgstr "Periodicidad"
+
+msgctxt "selection:mx.sat.code,catalog:"
+msgid "Relation Type"
+msgstr "Tipo de Relación"
+
+msgctxt "selection:mx.sat.code,catalog:"
+msgid "State"
+msgstr "Estado"
+
+msgctxt "selection:mx.sat.code,catalog:"
+msgid "Tax"
+msgstr "Impuesto"
+
+msgctxt "selection:mx.sat.code,catalog:"
+msgid "Tax Object"
+msgstr "Objeto de Impuesto"
+
+msgctxt "selection:mx.sat.code,catalog:"
+msgid "Tax Regime"
+msgstr "Régimen Fiscal"
+
+msgctxt "selection:mx.sat.code,catalog:"
+msgid "Voucher Type"
+msgstr "Tipo de Comprobante"
+
+msgctxt "selection:party.party,mx_tipo_receptor:"
+msgid "Foreign without RFC"
+msgstr "Extranjero sin RFC"
+
+msgctxt "selection:party.party,mx_tipo_receptor:"
+msgid "General Public"
+msgstr "Público en general"
+
+msgctxt "selection:party.party,mx_tipo_receptor:"
+msgid "National with RFC"
+msgstr "Nacional con RFC"
+
+msgctxt "wizard_button:mx.sat.catalog.update,result,end:"
+msgid "Close"
+msgstr "Cerrar"
+
+msgctxt "wizard_button:mx.sat.catalog.update,start,end:"
+msgid "Cancel"
+msgstr "Cancelar"
+
+msgctxt "wizard_button:mx.sat.catalog.update,start,update:"
+msgid "Update"
+msgstr "Actualizar"

@@ -1,7 +1,7 @@
 <?xml version="1.0"?>
 <tryton>
     <data>
-        <menuitem name="Catálogos SAT" parent="account.menu_account_configuration"
+        <menuitem name="SAT Catalogs" parent="account.menu_account_configuration"
             sequence="90" id="menu_sat"/>
 
         <!-- Claves genéricas -->
@@ -16,7 +16,7 @@
             <field name="name">sat_code_list</field>
         </record>
         <record model="ir.action.act_window" id="act_sat_code">
-            <field name="name">Claves SAT (catálogos generales)</field>
+            <field name="name">SAT Codes (General Catalogs)</field>
             <field name="res_model">mx.sat.code</field>
         </record>
         <record model="ir.action.act_window.view" id="act_sat_code_view1">
@@ -43,7 +43,7 @@
             <field name="name">sat_prodserv_list</field>
         </record>
         <record model="ir.action.act_window" id="act_sat_prodserv">
-            <field name="name">Claves de Producto/Servicio</field>
+            <field name="name">Product/Service Codes</field>
             <field name="res_model">mx.sat.prodserv</field>
         </record>
         <record model="ir.action.act_window.view" id="act_sat_prodserv_view1">
@@ -70,7 +70,7 @@
             <field name="name">sat_unidad_list</field>
         </record>
         <record model="ir.action.act_window" id="act_sat_unidad">
-            <field name="name">Claves de Unidad</field>
+            <field name="name">Unit Codes</field>
             <field name="res_model">mx.sat.unidad</field>
         </record>
         <record model="ir.action.act_window.view" id="act_sat_unidad_view1">
@@ -97,7 +97,7 @@
             <field name="name">sat_codigo_postal_list</field>
         </record>
         <record model="ir.action.act_window" id="act_sat_codigo_postal">
-            <field name="name">Códigos Postales</field>
+            <field name="name">Postal Codes</field>
             <field name="res_model">mx.sat.codigo_postal</field>
         </record>
         <record model="ir.action.act_window.view" id="act_sat_codigo_postal_view1">
@@ -119,7 +119,7 @@
             <field name="name">sat_configuration_form</field>
         </record>
         <record model="ir.action.act_window" id="act_sat_configuration">
-            <field name="name">Configuración catálogos SAT</field>
+            <field name="name">SAT Catalogs Configuration</field>
             <field name="res_model">mx.sat.configuration</field>
         </record>
         <record model="ir.action.act_window.view" id="act_sat_configuration_view1">
@@ -141,7 +141,7 @@
             <field name="name">sat_catalog_update_result_form</field>
         </record>
         <record model="ir.action.wizard" id="wizard_sat_catalog_update">
-            <field name="name">Actualizar catálogos SAT</field>
+            <field name="name">Update SAT Catalogs</field>
             <field name="wiz_name">mx.sat.catalog.update</field>
         </record>
         <record model="ir.action-res.group" id="wizard_sat_catalog_update_group_account_admin">

@@ -12,7 +12,7 @@
             <field name="name">export_result_form</field>
         </record>
         <record model="ir.action.wizard" id="wizard_export">
-            <field name="name">Contabilidad electrónica (SAT)</field>
+            <field name="name">Electronic Accounting (SAT)</field>
             <field name="wiz_name">account.mx.electronic</field>
         </record>
         <record model="ir.action-res.group" id="wizard_export_group_account">

@@ -1,15 +1,15 @@
 # This file is part of account_invoice_mx_cfdi.  The COPYRIGHT file at the
 # top level of this repository contains the full copyright notices and
 # license terms.
-"""Cifrado de los secretos de la empresa (llave del CSD y contraseñas).
+"""Encryption of the secrets of the company (CSD key and passwords).
 
-La llave de cifrado vive en trytond.conf, fuera de la base de datos:
+The encryption key lives in trytond.conf, outside of the database:
 
     [account_invoice_mx_cfdi]
     fernet_key = ...
 
-Se pueden dar varias separadas por comas: la primera cifra y las demás solo
-descifran, para poder rotarlas.
+Several can be set separated by commas: the first one encrypts and the others
+only decrypt, in order to rotate them.
 """
 from cryptography.fernet import Fernet, InvalidToken, MultiFernet
 

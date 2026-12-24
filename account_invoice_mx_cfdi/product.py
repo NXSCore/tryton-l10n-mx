@@ -8,15 +8,15 @@ from trytond.pool import PoolMeta
 class Template(metaclass=PoolMeta):
     __name__ = 'product.template'
     mx_clave_prod_serv = fields.Many2One(
-        'mx.sat.prodserv', "Clave Producto/Servicio SAT",
+        'mx.sat.prodserv', "SAT Product/Service Code",
         ondelete='RESTRICT',
-        help="Clave del catálogo c_ClaveProdServ. Busque por clave, "
-        "descripción o palabras similares.")
+        help="Code of the c_ClaveProdServ catalog. "
+        "Search by code, description or similar words.")
 
 
 class Uom(metaclass=PoolMeta):
     __name__ = 'product.uom'
     mx_clave_unidad = fields.Many2One(
-        'mx.sat.unidad', "Clave Unidad SAT", ondelete='RESTRICT',
-        help="Clave del catálogo c_ClaveUnidad (p. ej. H87 pieza, "
-        "E48 servicio, KGM kilogramo).")
+        'mx.sat.unidad', "SAT Unit Code", ondelete='RESTRICT',
+        help="Code of the c_ClaveUnidad catalog (e.g. H87 piece, E48 service, "
+        "KGM kilogram).")
