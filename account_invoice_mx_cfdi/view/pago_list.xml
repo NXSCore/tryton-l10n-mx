@@ -1,0 +1,12 @@
+<?xml version="1.0"?>
+<tree>
+    <field name="company" expand="1" optional="1"/>
+    <field name="date"/>
+    <field name="party" expand="2"/>
+    <field name="documentos" optional="1"/>
+    <field name="forma_pago" expand="1"/>
+    <field name="amount"/>
+    <field name="mx_cfdi_state"/>
+    <field name="mx_cfdi_uuid" expand="1" optional="1"/>
+    <button name="mx_stamp" multiple="1"/>
+</tree>

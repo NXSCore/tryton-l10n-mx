@@ -42,7 +42,7 @@ td, th { vertical-align: top; text-align: left; padding: 0; }
 <p>${sat('c_RegimenFiscal', emisor.get('RegimenFiscal'))}</p>
 <p py:if="domicilio">${domicilio}</p>
 <p>Lugar de expedición: ${cfdi.get('LugarExpedicion')}</p></td>
-<td><h1>${{'I': 'Factura', 'E': 'Nota de crédito'}.get(cfdi.get('TipoDeComprobante'), 'CFDI')} ${cfdi.get('Serie') or ''}${cfdi.get('Folio') or ''}</h1>
+<td><h1>${{'I': 'Factura', 'E': 'Nota de crédito', 'P': 'Complemento de pago'}.get(cfdi.get('TipoDeComprobante'), 'CFDI')} ${cfdi.get('Serie') or ''}${cfdi.get('Folio') or ''}</h1>
 <p class="small">Folio fiscal</p><p>${tfd.get('UUID')}</p>
 <p>Emisión: ${cfdi.get('Fecha').replace('T', ' ')}</p>
 <p>Timbrado: ${tfd.get('FechaTimbrado').replace('T', ' ')}</p>
@@ -56,7 +56,7 @@ td, th { vertical-align: top; text-align: left; padding: 0; }
 <p py:if="receptor.get('NumRegIdTrib')">Registro tributario: ${receptor.get('NumRegIdTrib')} (${receptor.get('ResidenciaFiscal')})</p>
 <p>${sat('c_RegimenFiscal', receptor.get('RegimenFiscalReceptor'))}</p>
 <p>Uso: ${sat('c_UsoCFDI', receptor.get('UsoCFDI'))}</p></td>
-<td><h2>Pago</h2>
+<td py:if="not pagos"><h2>Pago</h2>
 <p>Método: ${sat('c_MetodoPago', cfdi.get('MetodoPago'))}</p>
 <p>Forma: ${sat('c_FormaPago', cfdi.get('FormaPago'))}</p>
 <p>Moneda: ${sat('c_Moneda', cfdi.get('Moneda'))}</p>
@@ -68,7 +68,24 @@ td, th { vertical-align: top; text-align: left; padding: 0; }
 <div class="box" py:if="relacionados is not None"><h2>CFDI relacionados</h2>
 <p>${sat('c_TipoRelacion', relacionados.get('TipoRelacion'))}</p>
 <p py:for="r in relacionados">${r.get('UUID')}</p></div>
-<table class="lines"><thead><tr><th>Clave</th><th>Descripción</th><th class="n">Cantidad</th><th>Unidad</th><th class="n">Precio unitario</th><th class="n">Importe</th></tr></thead>
+<div class="box" py:for="p in pagos"><table class="two"><tr>
+<td><h2>Pago recibido</h2>
+<p>Fecha: ${p.get('FechaPago')[:10]}</p>
+<p>Forma: ${sat('c_FormaPago', p.get('FormaDePagoP'))}</p>
+<p py:if="p.get('NumOperacion')">Número de operación: ${p.get('NumOperacion')}</p></td>
+<td><h2>Importe</h2>
+<p><b>${numero(p.get('Monto'))} ${p.get('MonedaP')}</b></p>
+<p>Moneda: ${sat('c_Moneda', p.get('MonedaP'))}</p>
+<p py:if="p.get('MonedaP') != 'MXN'">Tipo de cambio: ${numero(p.get('TipoCambioP'), 4)}</p></td>
+</tr></table>
+<table class="lines"><thead><tr><th>Factura pagada</th><th class="n">Parcialidad</th><th class="n">Saldo anterior</th><th class="n">Pagado</th><th class="n">Saldo pendiente</th></tr></thead>
+<tbody><tr py:for="d in p.iterfind('{*}DoctoRelacionado')">
+<td>${d.get('Folio') or ''} · ${d.get('IdDocumento')}<br/><span class="small">Objeto de impuesto: ${d.get('ObjetoImpDR')}<py:for each="t in d.iterfind('{*}ImpuestosDR/*/*')"> · ${'Ret. ' if t.tag.endswith('RetencionDR') else ''}${tax_name(t, 'DR')}: ${numero(redondeo(t.get('ImporteDR') or 0))}</py:for></span></td>
+<td class="n">${d.get('NumParcialidad')}</td>
+<td class="n">${numero(d.get('ImpSaldoAnt'))}</td>
+<td class="n">${numero(d.get('ImpPagado'))}</td>
+<td class="n">${numero(d.get('ImpSaldoInsoluto'))}</td></tr></tbody></table></div>
+<table class="lines" py:if="not pagos"><thead><tr><th>Clave</th><th>Descripción</th><th class="n">Cantidad</th><th>Unidad</th><th class="n">Precio unitario</th><th class="n">Importe</th></tr></thead>
 <tbody><tr py:for="c in conceptos">
 <td>${c.get('ClaveProdServ')}<br/><span class="small">${c.get('NoIdentificacion') or ''}</span></td>
 <td>${c.get('Descripcion')}<br/><span class="small">Objeto de impuesto: ${c.get('ObjetoImp')}<py:for each="t in c.iterfind('{*}Impuestos/*/*')"> · ${'Ret. ' if t.tag.endswith('Retencion') else ''}${tax_name(t)}: ${numero(t.get('Importe'))}</py:for></span></td>
@@ -76,7 +93,7 @@ td, th { vertical-align: top; text-align: left; padding: 0; }
 <td>${c.get('ClaveUnidad')}<br/><span class="small">${c.get('Unidad') or ''}</span></td>
 <td class="n">${numero(c.get('ValorUnitario'))}</td>
 <td class="n">${numero(c.get('Importe'))}</td></tr></tbody></table>
-<table class="totals">
+<table class="totals" py:if="not pagos">
 <tr><td>Subtotal</td><td class="n">${numero(cfdi.get('SubTotal'))}</td></tr>
 <tr py:for="t in traslados"><td>${tax_name(t)}</td><td class="n">${numero(t.get('Importe'))}</td></tr>
 <tr py:for="t in retenciones"><td>Retención ${tax_name(t)}</td><td class="n">-${numero(t.get('Importe'))}</td></tr>

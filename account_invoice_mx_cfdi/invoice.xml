@@ -21,6 +21,16 @@
             <field name="name">mx_check_cancel</field>
             <field name="string">Consultar cancelación</field>
         </record>
+        <record model="ir.model.button" id="invoice_mx_create_pagos_button">
+            <field name="model">account.invoice</field>
+            <field name="name">mx_create_pagos</field>
+            <field name="string">Preparar complementos de pago</field>
+        </record>
+        <record model="ir.ui.view" id="payment_method_view_form">
+            <field name="model">account.invoice.payment.method</field>
+            <field name="inherit" ref="account_invoice.payment_method_view_form"/>
+            <field name="name">payment_method_form</field>
+        </record>
 
         <record model="ir.action.report" id="report_invoice_mx_cfdi">
             <field name="name">CFDI</field>

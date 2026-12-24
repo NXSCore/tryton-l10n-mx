@@ -30,6 +30,8 @@
             <field name="mx_cancel_uuid_sustitucion"/>
             <button name="mx_stamp" colspan="2"/>
             <button name="mx_check_cancel" colspan="2"/>
+            <field name="mx_pagos" colspan="4"/>
+            <button name="mx_create_pagos" colspan="4"/>
         </page>
     </xpath>
 </data>

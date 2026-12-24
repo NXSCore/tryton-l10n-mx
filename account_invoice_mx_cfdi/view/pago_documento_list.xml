@@ -1,0 +1,11 @@
+<?xml version="1.0"?>
+<tree>
+    <field name="pago" expand="1" optional="0"/>
+    <field name="invoice" expand="1" optional="0"/>
+    <field name="fecha" optional="0"/>
+    <field name="parcialidad"/>
+    <field name="saldo_anterior"/>
+    <field name="amount"/>
+    <field name="saldo_insoluto"/>
+    <field name="estado" optional="0"/>
+</tree>

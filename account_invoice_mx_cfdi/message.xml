@@ -23,7 +23,7 @@
             <field name="text">Error del PAC al procesar "%(invoice)s": %(error)s</field>
         </record>
         <record model="ir.message" id="msg_cancel_motivo">
-            <field name="text">Indique el motivo de cancelación SAT de la factura "%(invoice)s" antes de cancelarla.</field>
+            <field name="text">Indique el motivo de cancelación SAT de "%(invoice)s" antes de cancelar.</field>
         </record>
         <record model="ir.message" id="msg_sat_code_invalid">
             <field name="text">En la factura "%(invoice)s" el campo %(field)s usa la clave "%(code)s", que no está vigente en el catálogo del SAT.</field>
@@ -80,7 +80,34 @@
             <field name="text">El SAT indica que este CFDI no se puede cancelar. Suele tener otro CFDI vigente relacionado, que debe cancelarse antes.</field>
         </record>
         <record model="ir.message" id="msg_report_not_stamped">
-            <field name="text">La factura "%(invoice)s" no tiene un CFDI timbrado que imprimir.</field>
+            <field name="text">"%(invoice)s" no tiene un CFDI timbrado que imprimir.</field>
+        </record>
+        <record model="ir.message" id="msg_pago_remove_line">
+            <field name="text">El cobro de la factura "%(invoice)s" ya se declaró al SAT en "%(pago)s". Cancele antes ese complemento.</field>
+        </record>
+        <record model="ir.message" id="msg_pago_delete">
+            <field name="text">"%(pago)s" ya se envió al SAT y no se puede eliminar.</field>
+        </record>
+        <record model="ir.message" id="msg_pago_copy">
+            <field name="text">Los complementos de pago no se duplican: se crean desde los cobros de la factura.</field>
+        </record>
+        <record model="ir.message" id="msg_pago_empty">
+            <field name="text">"%(pago)s" no tiene facturas pagadas.</field>
+        </record>
+        <record model="ir.message" id="msg_pago_forma">
+            <field name="text">Indique la forma de pago de "%(pago)s".</field>
+        </record>
+        <record model="ir.message" id="msg_pago_future">
+            <field name="text">La fecha de "%(pago)s" es futura.</field>
+        </record>
+        <record model="ir.message" id="msg_pago_not_applied">
+            <field name="text">El cobro de "%(pago)s" ya no está aplicado a la factura "%(invoice)s". Elimine este borrador.</field>
+        </record>
+        <record model="ir.message" id="msg_pago_invoice">
+            <field name="text">No se puede timbrar "%(pago)s": la factura "%(invoice)s" no tiene un CFDI vigente.</field>
+        </record>
+        <record model="ir.message" id="msg_pago_balance">
+            <field name="text">En "%(pago)s" el importe pagado de la factura "%(invoice)s" (%(amount)s) es mayor que su saldo (%(balance)s).</field>
         </record>
     </data>
 </tryton>

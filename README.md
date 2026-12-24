@@ -2,8 +2,8 @@
 
 **Versión de Tryton: 8.2** · Estado: **en desarrollo** (probado solo con el ambiente de pruebas de Finkok)
 
-Módulo `account_invoice_mx_cfdi`: genera, sella, timbra, cancela e imprime el CFDI 4.0 de las
-facturas de cliente desde Tryton. Timbra con **Finkok** o con un PAC simulado para demostraciones.
+Módulo `account_invoice_mx_cfdi`: genera, sella, timbra, cancela e imprime desde Tryton el CFDI 4.0
+de las facturas de cliente y sus complementos de pago 2.0 (REP). Timbra con **Finkok** o con un PAC simulado para demostraciones.
 
 ## Requisitos
 
@@ -78,7 +78,10 @@ No es compatible con otras series de Tryton sin adaptarlo.
 6. **Formato de números:** el idioma «Spanish» de Tryton usa el formato de España, `1.234,56`. Para
    ver `$1,234.56`, cambia los separadores y la posición del símbolo en Administración →
    Localización → Idiomas, y el símbolo del peso en Monedas. Los usuarios deben volver a entrar.
-7. Para cancelar CFDI, activa «Cancelar facturas de cliente» en la empresa.
+   El cliente web no usa esos separadores: copia además `env/custom.js` en su carpeta raíz.
+7. **Métodos de pago:** asigna a cada uno su «Forma de Pago SAT» (Contabilidad → Configuración →
+   Facturación). Se propone en los complementos de pago.
+8. Para cancelar CFDI, activa «Cancelar facturas de cliente» en la empresa.
 
 ## Uso
 
@@ -89,6 +92,24 @@ No es compatible con otras series de Tryton sin adaptarlo.
 - Para cancelar, elige el motivo del SAT y cancela la factura. Si falta la aceptación del receptor,
   queda en «Cancelación pendiente» hasta que el SAT confirme.
 - El PDF con código QR sale del menú de impresión, reporte «CFDI».
+
+### Complementos de pago (facturas PPD)
+
+1. Registra el cobro de la factura como siempre, con el asistente de pago. Por cada cobro se prepara
+   un borrador en Contabilidad → Facturación → Complementos de pago.
+2. Revisa la fecha y la forma de pago, agrega si quieres el número de operación y usa «Timbrar». La
+   parcialidad, los saldos y los impuestos se calculan solos, y descuentan las notas de crédito.
+3. Para corregir uno ya timbrado, cancélalo y usa «Preparar complementos de pago» en la pestaña
+   «CFDI» de la factura. El nuevo conserva el número de parcialidad.
+
+Ten en cuenta:
+
+- El pago se declara en la moneda de la factura. Falta el caso de cobrar en pesos una factura en
+  dólares, o al revés.
+- Un depósito que paga varias facturas genera un solo complemento si se contabiliza en un solo
+  asiento. El asistente de pago hace un asiento, y por tanto un complemento, por factura.
+- Si reviertes el asiento de un cobro ya declarado, cancela también su complemento: Tryton no lo
+  hace por ti.
 
 ## Ambiente de demostración
 
@@ -115,7 +136,7 @@ DB_NAME=:memory: python -m unittest \
 
 De este módulo:
 
-- Complemento de pago (REP 2.0) para facturas PPD
+- Complementos de pago en una moneda distinta a la de la factura
 - Factura global que agrupe varias ventas (hoy cada factura a público en general lleva su propio CFDI)
 - Descuentos y comercio exterior
 - Empaquetado para instalar con `pip` y traducciones

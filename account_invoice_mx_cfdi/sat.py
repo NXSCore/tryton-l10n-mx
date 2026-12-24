@@ -187,8 +187,8 @@ class SATMixin(DeactivableMixin):
 
 
 class SATCode(SATMixin, ModelSQL, ModelView):
-    "Clave de catálogo SAT"
     __name__ = 'mx.sat.code'
+    __string__ = "Clave de catálogo SAT"
     catalog = fields.Selection(
         CATALOGS, "Catálogo", required=True, readonly=True, sort=False)
     fisica = fields.Boolean("Persona física", readonly=True)
@@ -232,8 +232,8 @@ class SATCode(SATMixin, ModelSQL, ModelView):
 
 
 class SATProdServ(SATMixin, ModelSQL, ModelView):
-    "Clave de producto o servicio SAT (c_ClaveProdServ)"
     __name__ = 'mx.sat.prodserv'
+    __string__ = "Clave de producto o servicio SAT (c_ClaveProdServ)"
     iva = fields.Char("Incluir IVA trasladado", readonly=True)
     ieps = fields.Char("Incluir IEPS trasladado", readonly=True)
     complemento = fields.Char("Complemento que debe incluir", readonly=True)
@@ -253,8 +253,8 @@ class SATProdServ(SATMixin, ModelSQL, ModelView):
 
 
 class SATUnidad(SATMixin, ModelSQL, ModelView):
-    "Clave de unidad SAT (c_ClaveUnidad)"
     __name__ = 'mx.sat.unidad'
+    __string__ = "Clave de unidad SAT (c_ClaveUnidad)"
     description = fields.Text("Detalle", readonly=True)
     symbol = fields.Char("Símbolo", readonly=True)
 
@@ -268,8 +268,8 @@ class SATUnidad(SATMixin, ModelSQL, ModelView):
 
 
 class SATCodigoPostal(SATMixin, ModelSQL, ModelView):
-    "Código postal SAT (c_CodigoPostal)"
     __name__ = 'mx.sat.codigo_postal'
+    __string__ = "Código postal SAT (c_CodigoPostal)"
     estado = fields.Char("Estado", readonly=True)
     municipio = fields.Char("Municipio", readonly=True)
     localidad = fields.Char("Localidad", readonly=True)
@@ -298,8 +298,8 @@ class SATCodigoPostal(SATMixin, ModelSQL, ModelView):
 
 
 class SATConfiguration(ModelSingleton, ModelSQL, ModelView):
-    "Configuración de catálogos SAT"
     __name__ = 'mx.sat.configuration'
+    __string__ = "Configuración de catálogos SAT"
     catalog_source = fields.Char("Catálogo cargado", readonly=True)
     catalog_date = fields.Date("Fecha del catálogo", readonly=True)
     catalog_updated = fields.DateTime("Última actualización", readonly=True)
@@ -322,8 +322,8 @@ MODELS = [
 
 
 class SATCatalog(ModelView):
-    "Actualización de catálogos SAT"
     __name__ = 'mx.sat.catalog'
+    __string__ = "Actualización de catálogos SAT"
 
     @classmethod
     def load(cls, data):
@@ -388,8 +388,8 @@ class Cron(metaclass=PoolMeta):
 
 
 class UpdateCatalogStart(ModelView):
-    "Actualizar catálogos SAT"
     __name__ = 'mx.sat.catalog.update.start'
+    __string__ = "Actualizar catálogos SAT"
     source = fields.Selection([
             ('sat', "Descargar la última versión del SAT"),
             ('file', "Archivo catCFDI_V_4 (.xls)"),
@@ -410,8 +410,8 @@ class UpdateCatalogStart(ModelView):
 
 
 class UpdateCatalogResult(ModelView):
-    "Actualizar catálogos SAT"
     __name__ = 'mx.sat.catalog.update.result'
+    __string__ = "Actualizar catálogos SAT"
     summary = fields.Text("Resultado", readonly=True)
 
 

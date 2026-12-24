@@ -165,6 +165,27 @@ def invoice(party, lines, post=True, **values):
 f1 = invoice(cliente, [(consultoria, 10)])
 f2 = invoice(cliente, [(laptop, 2)],
     mx_metodo_pago=sat('c_MetodoPago', 'PPD'))
+print("  cobro parcial de la factura PPD y su complemento de pago")
+Journal = Model.get('account.journal')
+PaymentMethod = Model.get('account.invoice.payment.method')
+cash_journal, = Journal.find([('type', '=', 'cash')])
+transferencia = PaymentMethod(
+    name='Transferencia', journal=cash_journal,
+    credit_account=accounts['cash'], debit_account=accounts['cash'],
+    mx_forma_pago=sat('c_FormaPago', '03'))
+transferencia.save()
+Pago = Model.get('mx.cfdi.pago')
+for amount, stamp in [('20000', True), ('5000', False)]:
+    pay = Wizard('account.invoice.pay', [f2])
+    pay.form.amount = Decimal(amount)
+    pay.form.payment_method = transferencia
+    pay.execute('choice')
+    pay.form.type = 'partial'
+    pay.execute('pay')
+    f2.reload()
+    if stamp:
+        pago, = Pago.find([])
+        pago.click('mx_stamp')
 f3 = invoice(publico, [(laptop, 1)],
     mx_forma_pago=sat('c_FormaPago', '04'))
 invoice(cliente, [(consultoria, 4), (laptop, 1)], post=False)

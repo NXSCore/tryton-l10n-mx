@@ -1,0 +1,21 @@
+<?xml version="1.0"?>
+<form>
+    <label name="pago"/>
+    <field name="pago"/>
+    <label name="estado"/>
+    <field name="estado"/>
+    <label name="invoice"/>
+    <field name="invoice"/>
+    <label name="fecha"/>
+    <field name="fecha"/>
+    <label name="parcialidad"/>
+    <field name="parcialidad"/>
+    <label name="saldo_anterior"/>
+    <field name="saldo_anterior"/>
+    <label name="amount"/>
+    <field name="amount"/>
+    <label name="saldo_insoluto"/>
+    <field name="saldo_insoluto"/>
+    <label name="payment_line"/>
+    <field name="payment_line" colspan="3"/>
+</form>

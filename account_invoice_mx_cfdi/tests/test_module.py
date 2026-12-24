@@ -75,6 +75,45 @@ class CFDITestCase(unittest.TestCase):
             '001|100.00|100.00|'
             '1000.00|002|Tasa|0.160000|160.00|160.00||')
 
+    def test_pago(self):
+        iva = cfdi.Tax('002', 'Tasa', Decimal('0.16'), Decimal('1000'),
+            Decimal('160'))
+        isr = cfdi.Tax('001', 'Tasa', Decimal('0.10'), Decimal('1000'),
+            Decimal('100'), retencion=True)
+        invoice = sample_comprobante()
+        invoice.conceptos = [cfdi.Concepto(
+                '80101507', Decimal(1), 'E48', 'Consultoría',
+                Decimal('1000'), impuestos=[iva, isr])]
+        invoice_xml = cfdi.to_bytes(cfdi.build(invoice))  # Total 1060.00
+        uuid = '5803EB8D-81CD-4557-8719-26632D2FA434'
+        comprobante = sample_comprobante()
+        comprobante.tipo_comprobante = 'P'
+        comprobante.moneda = 'XXX'
+        comprobante.forma_pago = comprobante.metodo_pago = None
+        comprobante.uso_cfdi = 'CP01'
+        comprobante.conceptos = [cfdi.concepto_pago()]
+        comprobante.pagos = [cfdi.Pago(
+                '2026-11-30T09:00:00', '03', 'USD', Decimal('18.5'),
+                documentos=[cfdi.PagoDocumento(
+                        uuid, 'USD', 2, Decimal('1060'), Decimal('530'),
+                        impuestos=cfdi.prorate_taxes(
+                            invoice_xml, Decimal('530')))])]
+        root = cfdi.build(comprobante, self.csd)
+        self.assertEqual(root.get('Total'), '0')
+        self.assertEqual(root.get('SubTotal'), '0')
+        self.assertEqual(cfdi.cadena_original(root),
+            '||4.0|INV-1|2026-11-30T10:00:00|30001000000500003416|'
+            '0|XXX|0|P|01|42501|'
+            'EKU9003173C9|ESCUELA KEMPER URGATE|601|'
+            'URE180429TM6|UNIVERSIDAD ROBOTICA ESPAÑOLA|86991|601|CP01|'
+            '84111506|1|ACT|Pago|0|0|01|'
+            '2.0|925.00|9250.00|1480.00|9805.00|'
+            '2026-11-30T09:00:00|03|USD|18.500000|530.00|'
+            + uuid + '|USD|1|2|1060.00|530.00|530.00|02|'
+            '500.000000|001|Tasa|0.100000|50.000000|'
+            '500.000000|002|Tasa|0.160000|80.000000|'
+            '001|50.000000|500.000000|002|Tasa|0.160000|80.000000||')
+
     def test_sign_and_verify(self):
         root = cfdi.build(sample_comprobante(), self.csd)
         cadena = cfdi.sign(root, self.csd)

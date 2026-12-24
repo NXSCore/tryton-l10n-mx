@@ -25,6 +25,7 @@ if [ ! -f "$ENV_DIR/sao/node_modules/tryton-sao/dist/tryton-sao.js" ]; then
 fi
 # sao busca sus dependencias en <raíz web>/node_modules
 ln -sfn .. "$ENV_DIR/sao/node_modules/tryton-sao/node_modules"
+cp "$ENV_DIR/custom.js" "$ENV_DIR/sao/node_modules/tryton-sao/custom.js"
 
 echo "==> Configuración"
 mkdir -p "$ENV_DIR/db" "$ENV_DIR/output"

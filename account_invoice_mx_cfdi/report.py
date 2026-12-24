@@ -100,20 +100,20 @@ def numero(value, decimals=2):
     return '{:,.{}f}'.format(value, exponent)
 
 
-class InvoiceCFDI(Report):
-    __name__ = 'account.invoice.mx_cfdi'
+class CFDIReport(Report):
+    "Impreso de un registro con CFDI (ComprobanteMixin)"
 
     @classmethod
     def get_context(cls, records, header, data):
         pool = Pool()
         SATCode = pool.get('mx.sat.code')
         context = super().get_context(records, header, data)
-        invoice = context['record']
-        if not invoice.mx_cfdi_xml:
+        record = context['record']
+        if not record.mx_cfdi_xml:
             raise CFDIError(gettext(
                     'account_invoice_mx_cfdi.msg_report_not_stamped',
-                    invoice=invoice.rec_name))
-        root = cfdi.parse(bytes(invoice.mx_cfdi_xml))
+                    invoice=record.rec_name))
+        root = cfdi.parse(bytes(record.mx_cfdi_xml))
         tfd = root.find('.//{%s}TimbreFiscalDigital' % cfdi.TFD_NS)
 
         def sat(catalog, code):
@@ -124,17 +124,23 @@ class InvoiceCFDI(Report):
                     ], limit=1) if code else None
             return record[0].rec_name if record else (code or '')
 
-        def tax_name(node):
-            name = {'001': 'ISR', '002': 'IVA', '003': 'IEPS'}.get(
-                node.get('Impuesto'), node.get('Impuesto'))
-            if node.get('TipoFactor') == 'Exento':
+        def tax_name(node, suffix=''):
+            impuesto = node.get('Impuesto' + suffix)
+            factor = node.get('TipoFactor' + suffix)
+            name = cfdi.IMPUESTOS.get(impuesto, impuesto)
+            if factor == 'Exento':
                 return name + ' exento'
-            if node.get('TipoFactor') == 'Tasa':
-                rate = Decimal(node.get('TasaOCuota')) * 100
+            if factor == 'Tasa':
+                rate = Decimal(node.get('TasaOCuota' + suffix)) * 100
                 return '%s %s %%' % (name, numero(rate, 0))
             return name
 
-        address = invoice.company.party.address_get()
+        pagos = root.findall('.//{%s}Pago' % cfdi.PAGO_NS)
+        if pagos:
+            total = pagos[0].get('Monto'), pagos[0].get('MonedaP')
+        else:
+            total = root.get('Total'), root.get('Moneda')
+        address = record.company.party.address_get()
         qr = segno.make(
             url_verificacion(root, tfd.get('UUID')), error='m', micro=False)
         context.update({
@@ -152,19 +158,28 @@ class InvoiceCFDI(Report):
                 'domicilio': (
                     ', '.join(address.full_address.splitlines())
                     if address else ''),
-                'importe_en_letra': importe_en_letra(
-                    root.get('Total'), root.get('Moneda')),
+                'pagos': pagos,
+                'importe_en_letra': importe_en_letra(*total),
                 'cadena_tfd': cfdi.tfd_cadena_original(tfd),
                 'qr': Markup(qr.svg_inline(omitsize=True, border=0)),
                 'numero': numero,
+                'redondeo': cfdi.money,
                 'sat': sat,
                 'tax_name': tax_name,
-                'cancelado': invoice.mx_cfdi_state == 'cancelled',
+                'cancelado': record.mx_cfdi_state == 'cancelled',
                 'motivo': dict(MOTIVO_CANCELACION).get(
-                    invoice.mx_cancel_motivo) or '',
+                    record.mx_cancel_motivo) or '',
                 # Los certificados de prueba del SAT empiezan con 3000
                 'prueba': bool(
                     tfd.get('Leyenda')
                     or tfd.get('NoCertificadoSAT', '').startswith('3000')),
                 })
         return context
+
+
+class InvoiceCFDI(CFDIReport):
+    __name__ = 'account.invoice.mx_cfdi'
+
+
+class PagoCFDI(CFDIReport):
+    __name__ = 'mx.cfdi.pago'

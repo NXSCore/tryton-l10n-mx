@@ -18,15 +18,21 @@ from cryptography.hazmat.primitives.asymmetric import padding
 from lxml import etree
 
 CFDI_NS = 'http://www.sat.gob.mx/cfd/4'
+PAGO_NS = 'http://www.sat.gob.mx/Pagos20'
 XSI_NS = 'http://www.w3.org/2001/XMLSchema-instance'
 TFD_NS = 'http://www.sat.gob.mx/TimbreFiscalDigital'
 CFDI_SCHEMA_LOCATION = (
     'http://www.sat.gob.mx/cfd/4 '
     'http://www.sat.gob.mx/sitio_internet/cfd/4/cfdv40.xsd')
+PAGO_SCHEMA_LOCATION = (
+    'http://www.sat.gob.mx/Pagos20 '
+    'http://www.sat.gob.mx/sitio_internet/cfd/Pagos/Pagos20.xsd')
 TFD_SCHEMA_LOCATION = (
     'http://www.sat.gob.mx/TimbreFiscalDigital '
     'http://www.sat.gob.mx/sitio_internet/cfd/TimbreFiscalDigital/'
     'TimbreFiscalDigitalv11.xsd')
+
+IMPUESTOS = {'001': 'ISR', '002': 'IVA', '003': 'IEPS'}
 
 TWO = Decimal('0.01')
 SIX = Decimal('0.000001')
@@ -82,6 +88,36 @@ class Concepto:
 
 
 @dataclass
+class PagoDocumento:
+    "Factura que se paga, total o parcialmente"
+    uuid: str
+    moneda: str              # la misma del pago
+    parcialidad: int
+    saldo_anterior: Decimal
+    pagado: Decimal
+    folio: str = None
+    impuestos: list = field(default_factory=list)
+
+    @property
+    def saldo_insoluto(self):
+        return self.saldo_anterior - self.pagado
+
+
+@dataclass
+class Pago:
+    fecha: str               # AAAA-MM-DDThh:mm:ss
+    forma_pago: str
+    moneda: str = 'MXN'
+    tipo_cambio: Decimal = None  # pesos por unidad de `moneda`
+    num_operacion: str = None
+    documentos: list = field(default_factory=list)
+
+    @property
+    def monto(self):
+        return sum((d.pagado for d in self.documentos), Decimal(0))
+
+
+@dataclass
 class Comprobante:
     emisor_rfc: str
     emisor_nombre: str
@@ -95,7 +131,7 @@ class Comprobante:
     fecha: str               # AAAA-MM-DDThh:mm:ss (hora local del emisor)
     moneda: str = 'MXN'
     tipo_cambio: Decimal = None
-    tipo_comprobante: str = 'I'  # I ingreso, E egreso
+    tipo_comprobante: str = 'I'  # I ingreso, E egreso, P pago
     forma_pago: str = None
     metodo_pago: str = None
     serie: str = None
@@ -113,6 +149,8 @@ class Comprobante:
     # Receptor extranjero
     residencia_fiscal: str = None
     num_reg_id_trib: str = None
+    # Complemento para recepción de pagos 2.0
+    pagos: list = field(default_factory=list)
 
 
 # ---------------------------------------------------------------------------
@@ -241,12 +279,157 @@ def totals(comprobante):
         }
 
 
+def concepto_pago():
+    "Único concepto que admite un comprobante de tipo P"
+    return Concepto(
+        '84111506', Decimal(1), 'ACT', 'Pago', Decimal(0), objeto_imp='01')
+
+
+def prorate_taxes(xml, pagado):
+    """Impuestos de la factura timbrada que corresponden a un pago.
+
+    Se agrupan por impuesto, factor y tasa, en proporción a lo pagado.
+    """
+    root = parse(xml)
+    bases = OrderedDict()
+    for node in root.iterfind(
+            '{*}Conceptos/{*}Concepto/{*}Impuestos/{*}*/{*}*'):
+        key = (
+            etree.QName(node).localname == 'Retencion',
+            node.get('Impuesto'), node.get('TipoFactor'),
+            Decimal(node.get('TasaOCuota') or 0))
+        bases[key] = bases.get(key, Decimal(0)) + Decimal(node.get('Base'))
+    share = Decimal(pagado) / Decimal(root.get('Total'))
+    taxes = []
+    for (retencion, impuesto, factor, tasa), base in bases.items():
+        base = money(base * share, SIX)
+        if base:
+            taxes.append(Tax(
+                    impuesto, factor, tasa, base, money(base * tasa, SIX),
+                    retencion=retencion))
+    return taxes
+
+
+def _pago_totals(pago):
+    "Impuestos del pago: retenciones por impuesto, traslados por tasa"
+    retenciones, traslados = OrderedDict(), OrderedDict()
+    for documento in pago.documentos:
+        for x in documento.impuestos:
+            if x.retencion:
+                retenciones[x.impuesto] = (
+                    retenciones.get(x.impuesto, Decimal(0)) + x.importe)
+            else:
+                key = (x.impuesto, x.tipo_factor, x.tasa)
+                base, importe = traslados.get(key, (Decimal(0), Decimal(0)))
+                traslados[key] = (base + x.base, importe + x.importe)
+    return retenciones, traslados
+
+
+def _build_pagos(parent, pagos):
+    "Nodo pago20:Pagos"
+    def p(tag):
+        return '{%s}%s' % (PAGO_NS, tag)
+
+    node = etree.SubElement(parent, p('Pagos'))
+    _set(node, 'Version', '2.0')
+    totales = etree.SubElement(node, p('Totales'))
+    sums = {}
+
+    def add(name, value, rate):
+        sums[name] = sums.get(name, Decimal(0)) + value * rate
+
+    for pago in pagos:
+        rate = Decimal(1)
+        if pago.moneda != 'MXN':
+            rate = money(pago.tipo_cambio, SIX)
+        retenciones, traslados = _pago_totals(pago)
+        n_pago = etree.SubElement(node, p('Pago'))
+        _set(n_pago, 'FechaPago', pago.fecha)
+        _set(n_pago, 'FormaDePagoP', pago.forma_pago)
+        _set(n_pago, 'MonedaP', pago.moneda)
+        _set(n_pago, 'TipoCambioP',
+            '1' if pago.moneda == 'MXN' else fmt(rate, SIX))
+        _set(n_pago, 'Monto', fmt(pago.monto))
+        _set(n_pago, 'NumOperacion', clean(pago.num_operacion, 100))
+        add('MontoTotalPagos', pago.monto, rate)
+
+        for d in pago.documentos:
+            n_doc = etree.SubElement(n_pago, p('DoctoRelacionado'))
+            _set(n_doc, 'IdDocumento', d.uuid)
+            _set(n_doc, 'Folio', clean(d.folio, 40))
+            _set(n_doc, 'MonedaDR', d.moneda)
+            _set(n_doc, 'EquivalenciaDR', '1')
+            _set(n_doc, 'NumParcialidad', d.parcialidad)
+            _set(n_doc, 'ImpSaldoAnt', fmt(d.saldo_anterior))
+            _set(n_doc, 'ImpPagado', fmt(d.pagado))
+            _set(n_doc, 'ImpSaldoInsoluto', fmt(d.saldo_insoluto))
+            _set(n_doc, 'ObjetoImpDR', '02' if d.impuestos else '01')
+            if not d.impuestos:
+                continue
+            n_imp = etree.SubElement(n_doc, p('ImpuestosDR'))
+            for retencion, group, tag in [
+                    (True, 'RetencionesDR', 'RetencionDR'),
+                    (False, 'TrasladosDR', 'TrasladoDR')]:
+                taxes = [x for x in d.impuestos if x.retencion == retencion]
+                if not taxes:
+                    continue
+                n_group = etree.SubElement(n_imp, p(group))
+                for x in taxes:
+                    n = etree.SubElement(n_group, p(tag))
+                    _set(n, 'BaseDR', fmt(x.base, SIX))
+                    _set(n, 'ImpuestoDR', x.impuesto)
+                    _set(n, 'TipoFactorDR', x.tipo_factor)
+                    if x.tipo_factor != 'Exento':
+                        _set(n, 'TasaOCuotaDR', fmt(x.tasa, SIX))
+                        _set(n, 'ImporteDR', fmt(x.importe, SIX))
+
+        if retenciones or traslados:
+            n_imp = etree.SubElement(n_pago, p('ImpuestosP'))
+        if retenciones:
+            n_group = etree.SubElement(n_imp, p('RetencionesP'))
+            for impuesto, importe in retenciones.items():
+                n = etree.SubElement(n_group, p('RetencionP'))
+                _set(n, 'ImpuestoP', impuesto)
+                _set(n, 'ImporteP', fmt(importe, SIX))
+                add('TotalRetenciones' + IMPUESTOS[impuesto], importe, rate)
+        if traslados:
+            n_group = etree.SubElement(n_imp, p('TrasladosP'))
+            for (impuesto, factor, tasa), (base, importe) in (
+                    traslados.items()):
+                n = etree.SubElement(n_group, p('TrasladoP'))
+                _set(n, 'BaseP', fmt(base, SIX))
+                _set(n, 'ImpuestoP', impuesto)
+                _set(n, 'TipoFactorP', factor)
+                if factor != 'Exento':
+                    _set(n, 'TasaOCuotaP', fmt(tasa, SIX))
+                    _set(n, 'ImporteP', fmt(importe, SIX))
+                if impuesto != '002':
+                    continue
+                if factor == 'Exento':
+                    add('TotalTrasladosBaseIVAExento', base, rate)
+                elif factor == 'Tasa' and tasa * 100 in {0, 8, 16}:
+                    name = 'IVA%d' % (tasa * 100)
+                    add('TotalTrasladosBase' + name, base, rate)
+                    add('TotalTrasladosImpuesto' + name, importe, rate)
+    for name in _PAGO_ATTRS['Totales']:
+        if name in sums:
+            _set(totales, name, fmt(sums[name]))
+
+
 def build(comprobante, csd=None):
     "Devuelve el árbol lxml del comprobante (sin sello)"
     t = totals(comprobante)
-    root = etree.Element(_c('Comprobante'), nsmap={
-            'cfdi': CFDI_NS, 'xsi': XSI_NS})
-    root.set('{%s}schemaLocation' % XSI_NS, CFDI_SCHEMA_LOCATION)
+    nsmap = {'cfdi': CFDI_NS, 'xsi': XSI_NS}
+    schema_location = CFDI_SCHEMA_LOCATION
+    if comprobante.pagos:
+        nsmap['pago20'] = PAGO_NS
+        schema_location += ' ' + PAGO_SCHEMA_LOCATION
+    # El SAT exige importes "0" y cantidad "1", sin decimales, en el tipo P
+    exp, exp_unit = (
+        (Decimal(1), Decimal(1)) if comprobante.tipo_comprobante == 'P'
+        else (TWO, SIX))
+    root = etree.Element(_c('Comprobante'), nsmap=nsmap)
+    root.set('{%s}schemaLocation' % XSI_NS, schema_location)
     _set(root, 'Version', '4.0')
     _set(root, 'Serie', clean(comprobante.serie, 25))
     _set(root, 'Folio', clean(comprobante.folio, 40))
@@ -257,11 +440,11 @@ def build(comprobante, csd=None):
         _set(root, 'Certificado', csd.certificado_b64)
     _set(root, 'CondicionesDePago',
         clean(comprobante.condiciones_pago, 1000))
-    _set(root, 'SubTotal', fmt(t['subtotal']))
+    _set(root, 'SubTotal', fmt(t['subtotal'], exp))
     _set(root, 'Moneda', comprobante.moneda)
     if comprobante.moneda not in ('MXN', 'XXX'):
         _set(root, 'TipoCambio', fmt(comprobante.tipo_cambio or 1, SIX))
-    _set(root, 'Total', fmt(t['total']))
+    _set(root, 'Total', fmt(t['total'], exp))
     _set(root, 'TipoDeComprobante', comprobante.tipo_comprobante)
     _set(root, 'Exportacion', comprobante.exportacion)
     _set(root, 'MetodoPago', comprobante.metodo_pago)
@@ -299,12 +482,12 @@ def build(comprobante, csd=None):
         node = etree.SubElement(conceptos, _c('Concepto'))
         _set(node, 'ClaveProdServ', c.clave_prod_serv)
         _set(node, 'NoIdentificacion', clean(c.no_identificacion, 100))
-        _set(node, 'Cantidad', fmt(c.cantidad, SIX))
+        _set(node, 'Cantidad', fmt(c.cantidad, exp_unit))
         _set(node, 'ClaveUnidad', c.clave_unidad)
         _set(node, 'Unidad', clean(c.unidad, 20))
         _set(node, 'Descripcion', clean(c.descripcion, 1000))
-        _set(node, 'ValorUnitario', fmt(c.valor_unitario, SIX))
-        _set(node, 'Importe', fmt(c.importe))
+        _set(node, 'ValorUnitario', fmt(c.valor_unitario, exp_unit))
+        _set(node, 'Importe', fmt(c.importe, exp))
         _set(node, 'ObjetoImp', c.objeto_imp)
         trasl = [x for x in c.impuestos if not x.retencion]
         ret = [x for x in c.impuestos if x.retencion]
@@ -354,6 +537,9 @@ def build(comprobante, csd=None):
                 if factor != 'Exento':
                     _set(n, 'TasaOCuota', tasa)
                     _set(n, 'Importe', fmt(importe))
+    if comprobante.pagos:
+        _build_pagos(
+            etree.SubElement(root, _c('Complemento')), comprobante.pagos)
     return root
 
 
@@ -387,6 +573,32 @@ _ATTRS = {
         'Base', 'Impuesto', 'TipoFactor', 'TasaOCuota', 'Importe'],
     'Comprobante/Retencion': ['Impuesto', 'Importe'],
     }
+# Orden de atributos según Pagos20.xslt; los nodos van en el orden del XML
+_PAGO_ATTRS = {
+    'Pagos': ['Version'],
+    'Totales': [
+        'TotalRetencionesIVA', 'TotalRetencionesISR', 'TotalRetencionesIEPS',
+        'TotalTrasladosBaseIVA16', 'TotalTrasladosImpuestoIVA16',
+        'TotalTrasladosBaseIVA8', 'TotalTrasladosImpuestoIVA8',
+        'TotalTrasladosBaseIVA0', 'TotalTrasladosImpuestoIVA0',
+        'TotalTrasladosBaseIVAExento', 'MontoTotalPagos'],
+    'Pago': [
+        'FechaPago', 'FormaDePagoP', 'MonedaP', 'TipoCambioP', 'Monto',
+        'NumOperacion', 'RfcEmisorCtaOrd', 'NomBancoOrdExt', 'CtaOrdenante',
+        'RfcEmisorCtaBen', 'CtaBeneficiario', 'TipoCadPago', 'CertPago',
+        'CadPago', 'SelloPago'],
+    'DoctoRelacionado': [
+        'IdDocumento', 'Serie', 'Folio', 'MonedaDR', 'EquivalenciaDR',
+        'NumParcialidad', 'ImpSaldoAnt', 'ImpPagado', 'ImpSaldoInsoluto',
+        'ObjetoImpDR'],
+    'RetencionDR': [
+        'BaseDR', 'ImpuestoDR', 'TipoFactorDR', 'TasaOCuotaDR', 'ImporteDR'],
+    'TrasladoDR': [
+        'BaseDR', 'ImpuestoDR', 'TipoFactorDR', 'TasaOCuotaDR', 'ImporteDR'],
+    'RetencionP': ['ImpuestoP', 'ImporteP'],
+    'TrasladoP': [
+        'BaseP', 'ImpuestoP', 'TipoFactorP', 'TasaOCuotaP', 'ImporteP'],
+    }
 
 
 def _norm(value):
@@ -398,6 +610,10 @@ def _walk_cfdi(node, parts, in_concepto=False):
     if etree.QName(node).namespace != CFDI_NS:
         return
     if tag == 'Complemento':
+        for pagos in node.iterfind('{%s}Pagos' % PAGO_NS):
+            for child in pagos.iter('{%s}*' % PAGO_NS):
+                for attr in _PAGO_ATTRS.get(etree.QName(child).localname, []):
+                    _add(parts, child.get(attr))
         return
     if tag in ('Traslado', 'Retencion'):
         key = ('Concepto/' if in_concepto else 'Comprobante/') + tag
@@ -432,8 +648,8 @@ def cadena_original(root, xslt_path=None):
 
     Si `xslt_path` apunta al cadenaoriginal_4_0.xslt oficial del SAT (y sus
     includes descargados localmente) se usa; si no, se usa la
-    implementación en Python, suficiente para el nodo Comprobante sin
-    complementos.
+    implementación en Python, suficiente para el nodo Comprobante y el
+    complemento de pagos.
     """
     if xslt_path:
         transform = etree.XSLT(etree.parse(xslt_path))

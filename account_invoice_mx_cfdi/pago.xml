@@ -1,0 +1,137 @@
+<?xml version="1.0"?>
+<tryton>
+    <data>
+        <record model="ir.ui.view" id="pago_view_form">
+            <field name="model">mx.cfdi.pago</field>
+            <field name="type">form</field>
+            <field name="name">pago_form</field>
+        </record>
+        <record model="ir.ui.view" id="pago_view_list">
+            <field name="model">mx.cfdi.pago</field>
+            <field name="type">tree</field>
+            <field name="name">pago_list</field>
+        </record>
+        <record model="ir.ui.view" id="pago_documento_view_form">
+            <field name="model">mx.cfdi.pago.documento</field>
+            <field name="type">form</field>
+            <field name="name">pago_documento_form</field>
+        </record>
+        <record model="ir.ui.view" id="pago_documento_view_list">
+            <field name="model">mx.cfdi.pago.documento</field>
+            <field name="type">tree</field>
+            <field name="name">pago_documento_list</field>
+        </record>
+
+        <record model="ir.model.button" id="pago_mx_stamp_button">
+            <field name="model">mx.cfdi.pago</field>
+            <field name="name">mx_stamp</field>
+            <field name="string">Timbrar</field>
+        </record>
+        <record model="ir.model.button" id="pago_mx_cancel_button">
+            <field name="model">mx.cfdi.pago</field>
+            <field name="name">mx_cancel</field>
+            <field name="string">Cancelar CFDI</field>
+        </record>
+        <record model="ir.model.button" id="pago_mx_check_cancel_button">
+            <field name="model">mx.cfdi.pago</field>
+            <field name="name">mx_check_cancel</field>
+            <field name="string">Consultar cancelación</field>
+        </record>
+
+        <record model="ir.action.act_window" id="act_pago">
+            <field name="name">Complementos de pago</field>
+            <field name="res_model">mx.cfdi.pago</field>
+        </record>
+        <record model="ir.action.act_window.view" id="act_pago_view1">
+            <field name="sequence" eval="10"/>
+            <field name="view" ref="pago_view_list"/>
+            <field name="act_window" ref="act_pago"/>
+        </record>
+        <record model="ir.action.act_window.view" id="act_pago_view2">
+            <field name="sequence" eval="20"/>
+            <field name="view" ref="pago_view_form"/>
+            <field name="act_window" ref="act_pago"/>
+        </record>
+        <record model="ir.action.act_window.domain" id="act_pago_domain1">
+            <field name="name">Por timbrar</field>
+            <field name="sequence" eval="10"/>
+            <field name="domain" eval="[('mx_cfdi_state', 'in', [None, 'to_stamp', 'error'])]" pyson="1"/>
+            <field name="count" eval="True"/>
+            <field name="act_window" ref="act_pago"/>
+        </record>
+        <record model="ir.action.act_window.domain" id="act_pago_domain2">
+            <field name="name">Timbrados</field>
+            <field name="sequence" eval="20"/>
+            <field name="domain" eval="[('mx_cfdi_state', 'in', ['stamped', 'cancel_pending'])]" pyson="1"/>
+            <field name="act_window" ref="act_pago"/>
+        </record>
+        <record model="ir.action.act_window.domain" id="act_pago_domain3">
+            <field name="name">Todos</field>
+            <field name="sequence" eval="30"/>
+            <field name="domain"></field>
+            <field name="act_window" ref="act_pago"/>
+        </record>
+        <menuitem
+            parent="account_invoice.menu_invoices"
+            action="act_pago"
+            sequence="15"
+            id="menu_pago"/>
+
+        <record model="ir.model.access" id="access_pago">
+            <field name="model">mx.cfdi.pago</field>
+            <field name="perm_read" eval="False"/>
+            <field name="perm_write" eval="False"/>
+            <field name="perm_create" eval="False"/>
+            <field name="perm_delete" eval="False"/>
+        </record>
+        <record model="ir.model.access" id="access_pago_account">
+            <field name="model">mx.cfdi.pago</field>
+            <field name="group" ref="account.group_account"/>
+            <field name="perm_read" eval="True"/>
+            <field name="perm_write" eval="True"/>
+            <field name="perm_create" eval="False"/>
+            <field name="perm_delete" eval="True"/>
+        </record>
+        <record model="ir.model.access" id="access_pago_documento">
+            <field name="model">mx.cfdi.pago.documento</field>
+            <field name="perm_read" eval="False"/>
+            <field name="perm_write" eval="False"/>
+            <field name="perm_create" eval="False"/>
+            <field name="perm_delete" eval="False"/>
+        </record>
+        <record model="ir.model.access" id="access_pago_documento_account">
+            <field name="model">mx.cfdi.pago.documento</field>
+            <field name="group" ref="account.group_account"/>
+            <field name="perm_read" eval="True"/>
+            <field name="perm_write" eval="False"/>
+            <field name="perm_create" eval="False"/>
+            <field name="perm_delete" eval="False"/>
+        </record>
+
+        <record model="ir.rule.group" id="rule_group_pago_companies">
+            <field name="name">User in companies</field>
+            <field name="model">mx.cfdi.pago</field>
+            <field name="global_p" eval="True"/>
+        </record>
+        <record model="ir.rule" id="rule_pago_companies">
+            <field name="domain" eval="[('company', 'in', Eval('companies', []))]" pyson="1"/>
+            <field name="rule_group" ref="rule_group_pago_companies"/>
+        </record>
+
+        <record model="ir.action.report" id="report_pago">
+            <field name="name">CFDI</field>
+            <field name="model">mx.cfdi.pago</field>
+            <field name="report_name">mx.cfdi.pago</field>
+            <field name="report">account_invoice_mx_cfdi/cfdi.html</field>
+            <field name="template_extension">html</field>
+            <field name="extension">pdf</field>
+            <field name="translatable" eval="False"/>
+            <field name="single" eval="True"/>
+        </record>
+        <record model="ir.action.keyword" id="report_pago_keyword">
+            <field name="keyword">form_print</field>
+            <field name="model">mx.cfdi.pago,-1</field>
+            <field name="action" ref="report_pago"/>
+        </record>
+    </data>
+</tryton>
