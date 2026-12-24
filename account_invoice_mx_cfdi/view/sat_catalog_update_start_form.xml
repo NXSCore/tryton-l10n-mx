@@ -1,0 +1,14 @@
+<?xml version="1.0"?>
+<form col="2">
+    <image name="tryton-info" xexpand="0" xfill="0"/>
+    <label string="Importa los catálogos del Anexo 20 (CFDI 4.0) publicados por el SAT: claves de producto/servicio, unidades, códigos postales, regímenes, usos CFDI, formas de pago, monedas, países..." id="info" xalign="0" yalign="0.5"/>
+    <label name="current"/>
+    <field name="current"/>
+    <label name="snapshot"/>
+    <field name="snapshot"/>
+    <label name="source"/>
+    <field name="source"/>
+    <label name="file"/>
+    <field name="file"/>
+    <field name="filename" invisible="1"/>
+</form>

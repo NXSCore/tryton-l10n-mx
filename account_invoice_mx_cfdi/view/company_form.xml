@@ -1,0 +1,37 @@
+<?xml version="1.0"?>
+<data>
+    <xpath expr="/form/notebook" position="inside">
+        <page string="CFDI México" id="mx_cfdi">
+            <label name="mx_cfdi_enabled"/>
+            <field name="mx_cfdi_enabled"/>
+            <label name="mx_regimen_fiscal"/>
+            <field name="mx_regimen_fiscal"/>
+            <label name="mx_lugar_expedicion"/>
+            <field name="mx_lugar_expedicion"/>
+            <separator string="Certificado de Sello Digital" id="csd" colspan="4"/>
+            <label name="mx_csd_certificate"/>
+            <field name="mx_csd_certificate"/>
+            <label name="mx_csd_key"/>
+            <field name="mx_csd_key"/>
+            <label name="mx_csd_password"/>
+            <field name="mx_csd_password" widget="password"/>
+            <label name="mx_csd_no_certificado"/>
+            <field name="mx_csd_no_certificado"/>
+            <label name="mx_csd_rfc"/>
+            <field name="mx_csd_rfc"/>
+            <label name="mx_csd_valid_until"/>
+            <field name="mx_csd_valid_until"/>
+            <label name="mx_cadena_xslt"/>
+            <field name="mx_cadena_xslt"/>
+            <separator string="PAC" id="pac" colspan="4"/>
+            <label name="mx_pac"/>
+            <field name="mx_pac"/>
+            <label name="mx_pac_test"/>
+            <field name="mx_pac_test"/>
+            <label name="mx_pac_username"/>
+            <field name="mx_pac_username"/>
+            <label name="mx_pac_password"/>
+            <field name="mx_pac_password" widget="password"/>
+        </page>
+    </xpath>
+</data>

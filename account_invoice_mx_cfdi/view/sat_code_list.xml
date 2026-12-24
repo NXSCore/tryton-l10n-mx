@@ -1,0 +1,10 @@
+<?xml version="1.0"?>
+<tree>
+    <field name="catalog"/>
+    <field name="code"/>
+    <field name="name" expand="1"/>
+    <field name="fisica" optional="1"/>
+    <field name="moral" optional="1"/>
+    <field name="valid_from" optional="1"/>
+    <field name="valid_to" optional="1"/>
+</tree>

@@ -1,0 +1,7 @@
+<?xml version="1.0"?>
+<tree>
+    <field name="code"/>
+    <field name="name" expand="1"/>
+    <field name="symbol"/>
+    <field name="valid_to" optional="1"/>
+</tree>

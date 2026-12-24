@@ -1,0 +1,11 @@
+<?xml version="1.0"?>
+<form>
+    <label name="catalog_source"/>
+    <field name="catalog_source"/>
+    <label name="catalog_date"/>
+    <field name="catalog_date"/>
+    <label name="catalog_updated"/>
+    <field name="catalog_updated"/>
+    <label name="auto_update"/>
+    <field name="auto_update"/>
+</form>

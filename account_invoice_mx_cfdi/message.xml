@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="utf-8"?>
+<tryton>
+    <data grouped="1">
+        <record model="ir.message" id="msg_emisor_rfc">
+            <field name="text">La empresa "%(company)s" no tiene un identificador RFC (tipo "Mexican Tax Number" / mx_vat).</field>
+        </record>
+        <record model="ir.message" id="msg_receptor_cp">
+            <field name="text">La factura "%(invoice)s" requiere una dirección de facturación con código postal para "%(party)s" (DomicilioFiscalReceptor).</field>
+        </record>
+        <record model="ir.message" id="msg_receptor_regimen">
+            <field name="text">El tercero "%(party)s" no tiene Régimen Fiscal SAT.</field>
+        </record>
+        <record model="ir.message" id="msg_tax_impuesto">
+            <field name="text">El impuesto "%(tax)s" no tiene clave de Impuesto SAT.</field>
+        </record>
+        <record model="ir.message" id="msg_total_mismatch">
+            <field name="text">El total del CFDI (%(cfdi)s) no coincide con el de la factura "%(invoice)s" (%(total)s). Configure el redondeo de impuestos "Por línea" en la configuración contable.</field>
+        </record>
+        <record model="ir.message" id="msg_fecha_72h">
+            <field name="text">La fecha de la factura "%(invoice)s" tiene más de 72 horas; el SAT no permite timbrarla.</field>
+        </record>
+        <record model="ir.message" id="msg_pac_error">
+            <field name="text">Error del PAC al procesar "%(invoice)s": %(error)s</field>
+        </record>
+        <record model="ir.message" id="msg_cancel_motivo">
+            <field name="text">Indique el motivo de cancelación SAT de la factura "%(invoice)s" antes de cancelarla.</field>
+        </record>
+        <record model="ir.message" id="msg_cancel_pending">
+            <field name="text">La cancelación de "%(invoice)s" quedó pendiente de aceptación del receptor.</field>
+        </record>
+        <record model="ir.message" id="msg_sat_code_invalid">
+            <field name="text">En la factura "%(invoice)s" el campo %(field)s usa la clave "%(code)s", que no está vigente en el catálogo del SAT.</field>
+        </record>
+        <record model="ir.message" id="msg_receptor_cp_sat">
+            <field name="text">El código postal "%(postal_code)s" de "%(party)s" no existe en el catálogo c_CodigoPostal del SAT.</field>
+        </record>
+        <record model="ir.message" id="msg_regimen_persona">
+            <field name="text">El régimen "%(regimen)s" de "%(party)s" no aplica a una persona %(persona)s.</field>
+        </record>
+        <record model="ir.message" id="msg_uso_regimen">
+            <field name="text">En la factura "%(invoice)s" el uso CFDI "%(uso)s" no está permitido para el régimen "%(regimen)s" del receptor.</field>
+        </record>
+        <record model="ir.message" id="msg_line_prodserv">
+            <field name="text">La línea "%(line)s" de la factura "%(invoice)s" no tiene un producto con Clave Producto/Servicio SAT.</field>
+        </record>
+        <record model="ir.message" id="msg_line_unidad">
+            <field name="text">La unidad "%(unit)s" usada en la factura "%(invoice)s" no tiene Clave Unidad SAT.</field>
+        </record>
+        <record model="ir.message" id="msg_moneda">
+            <field name="text">La moneda "%(currency)s" no existe en el catálogo c_Moneda del SAT.</field>
+        </record>
+    </data>
+</tryton>

@@ -1,0 +1,181 @@
+<?xml version="1.0"?>
+<tryton>
+    <data>
+        <menuitem name="Catálogos SAT" parent="account.menu_account_configuration"
+            sequence="90" id="menu_sat"/>
+
+        <!-- Claves genéricas -->
+        <record model="ir.ui.view" id="sat_code_view_form">
+            <field name="model">mx.sat.code</field>
+            <field name="type">form</field>
+            <field name="name">sat_code_form</field>
+        </record>
+        <record model="ir.ui.view" id="sat_code_view_list">
+            <field name="model">mx.sat.code</field>
+            <field name="type">tree</field>
+            <field name="name">sat_code_list</field>
+        </record>
+        <record model="ir.action.act_window" id="act_sat_code">
+            <field name="name">Claves SAT (catálogos generales)</field>
+            <field name="res_model">mx.sat.code</field>
+        </record>
+        <record model="ir.action.act_window.view" id="act_sat_code_view1">
+            <field name="sequence" eval="10"/>
+            <field name="view" ref="sat_code_view_list"/>
+            <field name="act_window" ref="act_sat_code"/>
+        </record>
+        <record model="ir.action.act_window.view" id="act_sat_code_view2">
+            <field name="sequence" eval="20"/>
+            <field name="view" ref="sat_code_view_form"/>
+            <field name="act_window" ref="act_sat_code"/>
+        </record>
+        <menuitem parent="menu_sat" action="act_sat_code" sequence="10" id="menu_sat_code"/>
+
+        <!-- c_ClaveProdServ -->
+        <record model="ir.ui.view" id="sat_prodserv_view_form">
+            <field name="model">mx.sat.prodserv</field>
+            <field name="type">form</field>
+            <field name="name">sat_prodserv_form</field>
+        </record>
+        <record model="ir.ui.view" id="sat_prodserv_view_list">
+            <field name="model">mx.sat.prodserv</field>
+            <field name="type">tree</field>
+            <field name="name">sat_prodserv_list</field>
+        </record>
+        <record model="ir.action.act_window" id="act_sat_prodserv">
+            <field name="name">Claves de Producto/Servicio</field>
+            <field name="res_model">mx.sat.prodserv</field>
+        </record>
+        <record model="ir.action.act_window.view" id="act_sat_prodserv_view1">
+            <field name="sequence" eval="10"/>
+            <field name="view" ref="sat_prodserv_view_list"/>
+            <field name="act_window" ref="act_sat_prodserv"/>
+        </record>
+        <record model="ir.action.act_window.view" id="act_sat_prodserv_view2">
+            <field name="sequence" eval="20"/>
+            <field name="view" ref="sat_prodserv_view_form"/>
+            <field name="act_window" ref="act_sat_prodserv"/>
+        </record>
+        <menuitem parent="menu_sat" action="act_sat_prodserv" sequence="20" id="menu_sat_prodserv"/>
+
+        <!-- c_ClaveUnidad -->
+        <record model="ir.ui.view" id="sat_unidad_view_form">
+            <field name="model">mx.sat.unidad</field>
+            <field name="type">form</field>
+            <field name="name">sat_unidad_form</field>
+        </record>
+        <record model="ir.ui.view" id="sat_unidad_view_list">
+            <field name="model">mx.sat.unidad</field>
+            <field name="type">tree</field>
+            <field name="name">sat_unidad_list</field>
+        </record>
+        <record model="ir.action.act_window" id="act_sat_unidad">
+            <field name="name">Claves de Unidad</field>
+            <field name="res_model">mx.sat.unidad</field>
+        </record>
+        <record model="ir.action.act_window.view" id="act_sat_unidad_view1">
+            <field name="sequence" eval="10"/>
+            <field name="view" ref="sat_unidad_view_list"/>
+            <field name="act_window" ref="act_sat_unidad"/>
+        </record>
+        <record model="ir.action.act_window.view" id="act_sat_unidad_view2">
+            <field name="sequence" eval="20"/>
+            <field name="view" ref="sat_unidad_view_form"/>
+            <field name="act_window" ref="act_sat_unidad"/>
+        </record>
+        <menuitem parent="menu_sat" action="act_sat_unidad" sequence="30" id="menu_sat_unidad"/>
+
+        <!-- c_CodigoPostal -->
+        <record model="ir.ui.view" id="sat_codigo_postal_view_form">
+            <field name="model">mx.sat.codigo_postal</field>
+            <field name="type">form</field>
+            <field name="name">sat_codigo_postal_form</field>
+        </record>
+        <record model="ir.ui.view" id="sat_codigo_postal_view_list">
+            <field name="model">mx.sat.codigo_postal</field>
+            <field name="type">tree</field>
+            <field name="name">sat_codigo_postal_list</field>
+        </record>
+        <record model="ir.action.act_window" id="act_sat_codigo_postal">
+            <field name="name">Códigos Postales</field>
+            <field name="res_model">mx.sat.codigo_postal</field>
+        </record>
+        <record model="ir.action.act_window.view" id="act_sat_codigo_postal_view1">
+            <field name="sequence" eval="10"/>
+            <field name="view" ref="sat_codigo_postal_view_list"/>
+            <field name="act_window" ref="act_sat_codigo_postal"/>
+        </record>
+        <record model="ir.action.act_window.view" id="act_sat_codigo_postal_view2">
+            <field name="sequence" eval="20"/>
+            <field name="view" ref="sat_codigo_postal_view_form"/>
+            <field name="act_window" ref="act_sat_codigo_postal"/>
+        </record>
+        <menuitem parent="menu_sat" action="act_sat_codigo_postal" sequence="40" id="menu_sat_codigo_postal"/>
+
+        <!-- Configuración -->
+        <record model="ir.ui.view" id="sat_configuration_view_form">
+            <field name="model">mx.sat.configuration</field>
+            <field name="type">form</field>
+            <field name="name">sat_configuration_form</field>
+        </record>
+        <record model="ir.action.act_window" id="act_sat_configuration">
+            <field name="name">Configuración catálogos SAT</field>
+            <field name="res_model">mx.sat.configuration</field>
+        </record>
+        <record model="ir.action.act_window.view" id="act_sat_configuration_view1">
+            <field name="sequence" eval="10"/>
+            <field name="view" ref="sat_configuration_view_form"/>
+            <field name="act_window" ref="act_sat_configuration"/>
+        </record>
+        <menuitem parent="menu_sat" action="act_sat_configuration" sequence="1" id="menu_sat_configuration" icon="tryton-list"/>
+
+        <!-- Asistente de actualización -->
+        <record model="ir.ui.view" id="sat_catalog_update_start_view_form">
+            <field name="model">mx.sat.catalog.update.start</field>
+            <field name="type">form</field>
+            <field name="name">sat_catalog_update_start_form</field>
+        </record>
+        <record model="ir.ui.view" id="sat_catalog_update_result_view_form">
+            <field name="model">mx.sat.catalog.update.result</field>
+            <field name="type">form</field>
+            <field name="name">sat_catalog_update_result_form</field>
+        </record>
+        <record model="ir.action.wizard" id="wizard_sat_catalog_update">
+            <field name="name">Actualizar catálogos SAT</field>
+            <field name="wiz_name">mx.sat.catalog.update</field>
+        </record>
+        <record model="ir.action-res.group" id="wizard_sat_catalog_update_group_account_admin">
+            <field name="action" ref="wizard_sat_catalog_update"/>
+            <field name="group" ref="account.group_account_admin"/>
+        </record>
+        <menuitem parent="menu_sat" action="wizard_sat_catalog_update" sequence="5" id="menu_sat_catalog_update"/>
+
+        <record model="ir.module.config_wizard.item" id="config_wizard_item_sat_catalog">
+            <field name="action" ref="wizard_sat_catalog_update"/>
+        </record>
+
+        <!-- Acceso: lectura para todos, escritura solo administración contable -->
+        <record model="ir.model.access" id="access_sat_configuration">
+            <field name="model">mx.sat.configuration</field>
+            <field name="perm_read" eval="True"/>
+            <field name="perm_write" eval="False"/>
+            <field name="perm_create" eval="False"/>
+            <field name="perm_delete" eval="False"/>
+        </record>
+        <record model="ir.model.access" id="access_sat_configuration_account_admin">
+            <field name="model">mx.sat.configuration</field>
+            <field name="group" ref="account.group_account_admin"/>
+            <field name="perm_read" eval="True"/>
+            <field name="perm_write" eval="True"/>
+            <field name="perm_create" eval="True"/>
+            <field name="perm_delete" eval="False"/>
+        </record>
+    </data>
+    <data noupdate="1">
+        <record model="ir.cron" id="cron_sat_catalog_update">
+            <field name="method">mx.sat.catalog|update</field>
+            <field name="interval_number" eval="1"/>
+            <field name="interval_type">weeks</field>
+        </record>
+    </data>
+</tryton>

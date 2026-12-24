@@ -1,0 +1,9 @@
+<?xml version="1.0"?>
+<tree>
+    <field name="code"/>
+    <field name="estado"/>
+    <field name="municipio"/>
+    <field name="localidad"/>
+    <field name="huso_horario" expand="1"/>
+    <field name="franja_fronteriza" optional="1"/>
+</tree>

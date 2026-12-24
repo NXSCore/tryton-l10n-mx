@@ -1,0 +1,7 @@
+.venv/
+sao/
+db/
+output/
+csd/
+trytond.conf
+.adminpass

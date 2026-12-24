@@ -1,0 +1,133 @@
+# This file is part of account_invoice_mx_cfdi.  The COPYRIGHT file at the
+# top level of this repository contains the full copyright notices and
+# license terms.
+import base64
+import unittest
+from decimal import Decimal
+
+from cryptography.hazmat.primitives import hashes
+from cryptography.hazmat.primitives.asymmetric import padding
+from lxml import etree
+
+from trytond.modules.account_invoice_mx_cfdi import cfdi
+from trytond.modules.account_invoice_mx_cfdi.pac import get_pac
+from trytond.modules.account_invoice_mx_cfdi.sat_catalog import read_snapshot
+from trytond.modules.company.tests import CompanyTestMixin
+from trytond.tests.test_tryton import ModuleTestCase
+
+from .tools import NO_CERTIFICADO, create_test_csd
+
+
+def sample_comprobante():
+    iva = cfdi.Tax('002', 'Tasa', Decimal('0.16'), Decimal('1000'),
+        Decimal('160'))
+    ret_isr = cfdi.Tax('001', 'Tasa', Decimal('0.10'), Decimal('1000'),
+        Decimal('100'), retencion=True)
+    return cfdi.Comprobante(
+        emisor_rfc='EKU9003173C9', emisor_nombre='ESCUELA KEMPER URGATE',
+        emisor_regimen='601', receptor_rfc='URE180429TM6',
+        receptor_nombre='UNIVERSIDAD ROBOTICA ESPAÑOLA',
+        receptor_domicilio_fiscal='86991', receptor_regimen='601',
+        uso_cfdi='G03', lugar_expedicion='42501',
+        fecha='2026-11-30T10:00:00', forma_pago='03', metodo_pago='PUE',
+        folio='INV-1',
+        conceptos=[
+            cfdi.Concepto('80101507', Decimal(2), 'E48', 'Consultoría  |  TI',
+                Decimal('500'), impuestos=[iva, ret_isr]),
+            cfdi.Concepto('01010101', Decimal(1), 'H87', 'Sin impuestos',
+                Decimal('50'), objeto_imp='01'),
+            ])
+
+
+class CFDITestCase(unittest.TestCase):
+    "Pruebas del generador CFDI (sin base de datos)"
+
+    def setUp(self):
+        self.csd = cfdi.CSD(*create_test_csd())
+
+    def test_csd(self):
+        self.assertEqual(self.csd.no_certificado, NO_CERTIFICADO)
+        self.assertEqual(self.csd.rfc, 'EKU9003173C9')
+
+    def test_totals(self):
+        t = cfdi.totals(sample_comprobante())
+        self.assertEqual(t['subtotal'], Decimal('1050.00'))
+        self.assertEqual(t['total_trasladados'], Decimal('160.00'))
+        self.assertEqual(t['total_retenidos'], Decimal('100.00'))
+        self.assertEqual(t['total'], Decimal('1110.00'))
+
+    def test_cadena_original(self):
+        root = cfdi.build(sample_comprobante(), self.csd)
+        cadena = cfdi.cadena_original(root)
+        self.assertEqual(cadena,
+            '||4.0|INV-1|2026-11-30T10:00:00|03|30001000000500003416|'
+            '1050.00|MXN|1110.00|I|01|PUE|42501|'
+            'EKU9003173C9|ESCUELA KEMPER URGATE|601|'
+            'URE180429TM6|UNIVERSIDAD ROBOTICA ESPAÑOLA|86991|601|G03|'
+            '80101507|2.000000|E48|Consultoría | TI|500.000000|1000.00|02|'
+            '1000.00|002|Tasa|0.160000|160.00|'
+            '1000.00|001|Tasa|0.100000|100.00|'
+            '01010101|1.000000|H87|Sin impuestos|50.000000|50.00|01|'
+            '001|100.00|100.00|'
+            '1000.00|002|Tasa|0.160000|160.00|160.00||')
+
+    def test_sign_and_verify(self):
+        root = cfdi.build(sample_comprobante(), self.csd)
+        cadena = cfdi.sign(root, self.csd)
+        signature = base64.b64decode(root.get('Sello'))
+        # Lanza InvalidSignature si el sello no corresponde
+        self.csd.certificate.public_key().verify(
+            signature, cadena.encode('utf-8'), padding.PKCS1v15(),
+            hashes.SHA256())
+
+    def test_demo_pac(self):
+        root = cfdi.build(sample_comprobante(), self.csd)
+        cfdi.sign(root, self.csd)
+        stamped = get_pac('demo').stamp(cfdi.to_bytes(root))
+        tfd = cfdi.read_tfd(stamped)
+        self.assertEqual(len(tfd['UUID']), 36)
+        self.assertEqual(tfd['SelloCFD'], root.get('Sello'))
+        # El timbre no altera la cadena original del comprobante
+        self.assertEqual(
+            cfdi.cadena_original(etree.fromstring(stamped)),
+            cfdi.cadena_original(root))
+
+
+class SATSnapshotTestCase(unittest.TestCase):
+    "Copia del catálogo SAT incluida en el módulo"
+
+    @classmethod
+    def setUpClass(cls):
+        cls.data = read_snapshot()
+
+    def test_counts(self):
+        self.assertGreater(len(self.data['prodserv']), 50000)
+        self.assertGreater(len(self.data['codigo_postal']), 90000)
+        self.assertGreater(len(self.data['unidad']), 2000)
+
+    def test_codes(self):
+        codes = {(c['catalog'], c['code']): c for c in self.data['codes']}
+        self.assertIn(('c_RegimenFiscal', '601'), codes)
+        self.assertIn(('c_FormaPago', '03'), codes)
+        self.assertIn(('c_Impuesto', '002'), codes)
+        self.assertIn(('c_Moneda', 'MXN'), codes)
+        g03 = codes[('c_UsoCFDI', 'G03')]
+        self.assertIn('601', g03['regimenes'].split(','))
+        self.assertNotIn('605', g03['regimenes'].split(','))
+        self.assertFalse(codes[('c_RegimenFiscal', '601')]['fisica'])
+
+    def test_zero_padding(self):
+        self.assertTrue(all(
+                len(p['code']) == 8 for p in self.data['prodserv']))
+        self.assertTrue(all(
+                len(c['code']) == 5 for c in self.data['codigo_postal']))
+        units = {u['code'] for u in self.data['unidad']}
+        self.assertTrue({'H87', 'E48', 'KGM', 'HUR'} <= units)
+
+
+class AccountInvoiceMxCfdiTestCase(CompanyTestMixin, ModuleTestCase):
+    "Test Account Invoice MX CFDI module"
+    module = 'account_invoice_mx_cfdi'
+
+
+del ModuleTestCase

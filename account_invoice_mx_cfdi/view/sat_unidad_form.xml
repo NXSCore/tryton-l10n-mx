@@ -1,0 +1,18 @@
+<?xml version="1.0"?>
+<form>
+    <label name="code"/>
+    <field name="code"/>
+    <label name="active"/>
+    <field name="active"/>
+    <label name="name"/>
+    <field name="name" colspan="3"/>
+    <label name="symbol"/>
+    <field name="symbol"/>
+    <newline/>
+    <label name="valid_from"/>
+    <field name="valid_from"/>
+    <label name="valid_to"/>
+    <field name="valid_to"/>
+    <separator name="description" colspan="4"/>
+    <field name="description" colspan="4"/>
+</form>

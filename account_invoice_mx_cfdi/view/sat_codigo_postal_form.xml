@@ -1,0 +1,22 @@
+<?xml version="1.0"?>
+<form>
+    <label name="code"/>
+    <field name="code"/>
+    <label name="active"/>
+    <field name="active"/>
+    <label name="estado"/>
+    <field name="estado"/>
+    <label name="municipio"/>
+    <field name="municipio"/>
+    <label name="localidad"/>
+    <field name="localidad"/>
+    <label name="huso_horario"/>
+    <field name="huso_horario"/>
+    <label name="franja_fronteriza"/>
+    <field name="franja_fronteriza"/>
+    <newline/>
+    <label name="valid_from"/>
+    <field name="valid_from"/>
+    <label name="valid_to"/>
+    <field name="valid_to"/>
+</form>

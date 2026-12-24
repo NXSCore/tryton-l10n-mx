@@ -1,0 +1,20 @@
+<?xml version="1.0"?>
+<tryton>
+    <data>
+        <record model="ir.ui.view" id="invoice_view_form">
+            <field name="model">account.invoice</field>
+            <field name="inherit" ref="account_invoice.invoice_view_form"/>
+            <field name="name">invoice_form</field>
+        </record>
+        <record model="ir.ui.view" id="invoice_view_tree">
+            <field name="model">account.invoice</field>
+            <field name="inherit" ref="account_invoice.invoice_view_tree"/>
+            <field name="name">invoice_tree</field>
+        </record>
+        <record model="ir.model.button" id="invoice_mx_stamp_button">
+            <field name="model">account.invoice</field>
+            <field name="name">mx_stamp</field>
+            <field name="string">Timbrar CFDI</field>
+        </record>
+    </data>
+</tryton>

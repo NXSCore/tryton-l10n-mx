@@ -1,0 +1,30 @@
+<?xml version="1.0"?>
+<data>
+    <xpath expr="/form/notebook/page[@id='invoice']/field[@name='currency']" position="after">
+        <label name="mx_uso_cfdi"/>
+        <field name="mx_uso_cfdi"/>
+        <label name="mx_metodo_pago"/>
+        <field name="mx_metodo_pago"/>
+        <label name="mx_forma_pago"/>
+        <field name="mx_forma_pago"/>
+    </xpath>
+    <xpath expr="/form/notebook" position="inside">
+        <page string="CFDI" id="mx_cfdi">
+            <label name="mx_cfdi_state"/>
+            <field name="mx_cfdi_state"/>
+            <label name="mx_cfdi_uuid"/>
+            <field name="mx_cfdi_uuid"/>
+            <label name="mx_cfdi_date"/>
+            <field name="mx_cfdi_date"/>
+            <label name="mx_cfdi_xml"/>
+            <field name="mx_cfdi_xml"/>
+            <field name="mx_cfdi_filename" invisible="1"/>
+            <separator string="Cancelación" id="mx_cancel" colspan="4"/>
+            <label name="mx_cancel_motivo"/>
+            <field name="mx_cancel_motivo"/>
+            <label name="mx_cancel_uuid_sustitucion"/>
+            <field name="mx_cancel_uuid_sustitucion"/>
+            <button name="mx_stamp" colspan="4"/>
+        </page>
+    </xpath>
+</data>
