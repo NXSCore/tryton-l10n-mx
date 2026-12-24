@@ -75,10 +75,9 @@ No es compatible con otras series de Tryton sin adaptarlo.
 4. **Impuestos, productos y unidades:** asigna sus claves del SAT.
 5. **Clientes:** RFC, régimen fiscal, uso de CFDI y código postal. Si no tiene RFC, indica en «Tipo
    de receptor CFDI» si es público en general o extranjero.
-6. **Formato de números:** carga el idioma con `trytond-admin -c trytond.conf -d MI_BASE --all -l es_419` y
-   elige «Spanish (Latin American)» en las preferencias del usuario: usa `1,234.56`. El idioma
-   «Spanish» usa el formato de España, `1.234,56`. Para mostrar `$` antes del importe, ajústalo en
-   Administración → Localización → Idiomas.
+6. **Formato de números:** el idioma «Spanish» de Tryton usa el formato de España, `1.234,56`. Para
+   ver `$1,234.56`, cambia los separadores y la posición del símbolo en Administración →
+   Localización → Idiomas, y el símbolo del peso en Monedas. Los usuarios deben volver a entrar.
 7. Para cancelar CFDI, activa «Cancelar facturas de cliente» en la empresa.
 
 ## Uso

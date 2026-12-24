@@ -186,8 +186,10 @@ for item in ConfigItem.find([('state', '!=', 'done')]):
     item.save()
 Lang = Model.get('ir.lang')
 # Formato de México: 1,234.56 y el signo de pesos antes del importe
-es, = Lang.find([('code', '=', 'es_419')])
+es, = Lang.find([('code', '=', 'es')])
 es.translatable = True
+es.decimal_point = es.mon_decimal_point = '.'
+es.thousands_sep = es.mon_thousands_sep = ','
 es.p_cs_precedes = es.n_cs_precedes = True
 es.p_sep_by_space = es.n_sep_by_space = False
 es.save()
