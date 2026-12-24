@@ -7,12 +7,14 @@ from trytond.pyson import Eval
 
 # Rubros cuya naturaleza es contraria a la de su grupo
 ACREEDORAS = {
-    '108', '116', '171', '172', '183', '189', '503', '702', '704', '899.02'}
+    '108', '116', '171', '172', '183', '189', '503', '702', '704'}
 DEUDORAS = {'304.02', '305.02', '402'}
 
 
 def naturaleza(code):
     "Naturaleza habitual de un código agrupador: D deudora, A acreedora"
+    if code[0] == '8':  # Cuentas de orden: la .02 es la contracuenta
+        return 'A' if code[3:] == '.02' else 'D'
     for key in (code, code[:3]):
         if key in ACREEDORAS:
             return 'A'

@@ -6,5 +6,10 @@
             <field name="inherit" ref="account.tax_view_form"/>
             <field name="name">tax_form</field>
         </record>
+        <record model="ir.ui.view" id="tax_template_view_form">
+            <field name="model">account.tax.template</field>
+            <field name="inherit" ref="account.tax_template_view_form"/>
+            <field name="name">tax_template_form</field>
+        </record>
     </data>
 </tryton>

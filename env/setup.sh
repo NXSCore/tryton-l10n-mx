@@ -15,7 +15,7 @@ uv pip install -q -p "$VENV/bin/python" \
 
 echo "==> Enlazando los módulos"
 MODULES="$("$VENV/bin/python" -c 'import trytond.modules as m, os; print(os.path.dirname(m.__file__))')"
-for module in account_invoice_mx_cfdi account_mx_electronic; do
+for module in account_invoice_mx_cfdi account_mx_electronic account_mx; do
     ln -sfn "$REPO_DIR/$module" "$MODULES/$module"
 done
 

@@ -2,9 +2,42 @@
 # top level of this repository contains the full copyright notices and
 # license terms.
 from trytond.model import fields
-from trytond.pool import PoolMeta
+from trytond.pool import Pool, PoolMeta
 
 from .catalogs import TIPO_FACTOR
+
+
+class TaxTemplate(metaclass=PoolMeta):
+    __name__ = 'account.tax.template'
+    # Los catálogos del SAT no son datos del módulo, así que la plantilla
+    # guarda la clave y no el registro
+    mx_impuesto = fields.Selection([
+            (None, ""),
+            ('001', "ISR"),
+            ('002', "IVA"),
+            ('003', "IEPS"),
+            ], "Impuesto SAT", sort=False)
+    mx_tipo_factor = fields.Selection(TIPO_FACTOR, "Tipo Factor SAT")
+
+    @classmethod
+    def default_mx_tipo_factor(cls):
+        return 'Tasa'
+
+    def _get_tax_value(self, tax=None):
+        Code = Pool().get('mx.sat.code')
+        values = super()._get_tax_value(tax=tax)
+        if not tax or tax.mx_tipo_factor != self.mx_tipo_factor:
+            values['mx_tipo_factor'] = self.mx_tipo_factor
+        if self.mx_impuesto and not (
+                tax and tax.mx_impuesto
+                and tax.mx_impuesto.code == self.mx_impuesto):
+            codes = Code.search([
+                    ('catalog', '=', 'c_Impuesto'),
+                    ('code', '=', self.mx_impuesto),
+                    ], limit=1)
+            if codes:
+                values['mx_impuesto'] = codes[0].id
+        return values
 
 
 class Tax(metaclass=PoolMeta):

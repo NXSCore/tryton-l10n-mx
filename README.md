@@ -6,6 +6,7 @@
 |---|---|
 | `account_invoice_mx_cfdi` | Genera, sella, timbra, cancela e imprime el CFDI 4.0 de las facturas de cliente y sus complementos de pago 2.0 (REP). Timbra con **Finkok** o con un PAC simulado para demostraciones. |
 | `account_mx_electronic` | Contabilidad electrónica del SAT (Anexo 24, versión 1.3): catálogo de cuentas, balanza, pólizas y auxiliar de cuentas. Necesita el anterior. |
+| `account_mx` | Plan de cuentas basado en el código agrupador del SAT, con impuestos de IVA e ISR, reglas de impuestos y estados financieros. Necesita los dos anteriores. |
 
 ## Requisitos
 
@@ -37,7 +38,7 @@ No es compatible con otras series de Tryton sin adaptarlo.
    ```bash
    git clone https://github.com/NXSCore/tryton-l10n-mx.git
    MODULES=$(python -c 'import os, trytond.modules as m; print(os.path.dirname(m.__file__))')
-   for m in account_invoice_mx_cfdi account_mx_electronic; do
+   for m in account_invoice_mx_cfdi account_mx_electronic account_mx; do
      ln -s "$PWD/tryton-l10n-mx/$m" "$MODULES/$m"
    done
    ```
@@ -55,14 +56,14 @@ No es compatible con otras series de Tryton sin adaptarlo.
    fernet_key = LA_LLAVE_GENERADA
    ```
 
-4. Activa los módulos con sus dependencias (haz antes un respaldo de la base). Si solo quieres
-   facturar, pon `account_invoice_mx_cfdi` en lugar de `account_mx_electronic`:
+4. Activa los módulos con sus dependencias (haz antes un respaldo de la base). Si no
+   quieres todo, cambia `account_mx` por el módulo que necesites:
 
    ```bash
    # solo si la base es nueva y está vacía:
    trytond-admin -c trytond.conf -d MI_BASE --all
 
-   trytond-admin -c trytond.conf -d MI_BASE -m -u account_mx_electronic --activate-dependencies
+   trytond-admin -c trytond.conf -d MI_BASE -m -u account_mx --activate-dependencies
    ```
 
    `MI_BASE` debe existir. También puedes activarlo desde el cliente, en Administración → Módulos.
@@ -87,6 +88,30 @@ No es compatible con otras series de Tryton sin adaptarlo.
 7. **Métodos de pago:** asigna a cada uno su «Forma de Pago SAT» (Contabilidad → Configuración →
    Facturación). Se propone en los complementos de pago.
 8. Para cancelar CFDI, activa «Cancelar facturas de cliente» en la empresa.
+
+### Plan de cuentas
+
+Haz esto **después** de actualizar los catálogos del SAT, para que los impuestos queden con su clave:
+
+1. Abre Contabilidad → Configuración → Plantillas → Crear plan de cuentas desde plantilla y elige
+   «Plan de cuentas de México (código agrupador del SAT)». El asistente propone clientes 105.01,
+   proveedores 201.01, compras 502.01 e ingresos 401.01.
+2. Si creaste el plan antes que los catálogos, usa «Actualizar plan de cuentas desde plantilla».
+
+Es para una empresa que todavía no tiene plan de cuentas: no sustituye ni convierte uno existente.
+
+- Tiene todas las cuentas del Anexo 24, salvo el código 000 del sector financiero. Se registra en las
+  subcuentas (102.01); las de mayor (102) solo suman. Agrega tus propias cuentas, por ejemplo una por
+  banco, debajo de la de mayor y con el código agrupador que les toque.
+- **IVA:** ventas y compras al 16 %, 8 % (región fronteriza), 0 % y exento. **Retenciones:** ISR 10 % y
+  1.25 % (RESICO), IVA 2/3 y 4 % (autotransporte). No incluye IEPS ni IVA de importación.
+- Honorarios, arrendamiento, fletes y otros gastos ya proponen sus impuestos y retenciones.
+- Reglas de impuestos para región fronteriza y exportación; se asignan en cada tercero.
+- El IVA de las facturas se registra como no cobrado (209.01) o pendiente de pago (119.01). El traspaso
+  a 208.01 y 118.01 al cobrar o pagar **todavía es manual**.
+- Los códigos de impuestos suman lo facturado en el periodo, no lo cobrado o pagado. Sirven para
+  conciliar, no como cálculo directo de la declaración de IVA.
+- Pide a tu contador que revise las cuentas y tasas antes de usarlo en producción.
 
 ## Uso
 
@@ -118,7 +143,7 @@ Ten en cuenta:
 
 ### Contabilidad electrónica
 
-1. En cada cuenta con movimientos captura su código y su «Código agrupador SAT». Los 1,080 códigos del
+1. Si no usas el plan de cuentas `account_mx`, captura en cada cuenta con movimientos su código y su «Código agrupador SAT». Los 1,080 códigos del
    Anexo 24 de 2026 vienen incluidos. Las cuentas sin código agrupador no se envían; si una tiene
    movimientos, el asistente te avisa cuál es.
 2. En las facturas de proveedor captura el «Folio fiscal del proveedor»; se informa en las pólizas.
@@ -154,7 +179,9 @@ DB_NAME=:memory: python -m unittest \
   trytond.modules.account_invoice_mx_cfdi.tests.test_module \
   trytond.modules.account_invoice_mx_cfdi.tests.test_scenario \
   trytond.modules.account_mx_electronic.tests.test_module \
-  trytond.modules.account_mx_electronic.tests.test_scenario
+  trytond.modules.account_mx_electronic.tests.test_scenario \
+  trytond.modules.account_mx.tests.test_module \
+  trytond.modules.account_mx.tests.test_scenario
 ```
 
 ## Pendientes
@@ -164,13 +191,14 @@ De estos módulos:
 - Complementos de pago en una moneda distinta a la de la factura
 - Factura global que agrupe varias ventas (hoy cada factura a público en general lleva su propio CFDI)
 - Descuentos y comercio exterior
+- Traspaso automático del IVA al cobrar o pagar
+- IEPS e IVA de importación en el plan de cuentas
 - Datos bancarios en las pólizas y auxiliar de folios
 - Empaquetado para instalar con `pip` y traducciones
 
-Módulos siguientes:
+Módulo siguiente:
 
-1. Plan de cuentas para México, con sus códigos agrupadores
-2. Reportes contables básicos y personalizables: estado de resultados, balanza de comprobación, etc.
+- Reportes contables básicos y personalizables: estado de resultados, balanza de comprobación, etc.
 
 ## Licencia
 

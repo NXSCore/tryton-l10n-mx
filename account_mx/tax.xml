@@ -1,0 +1,1291 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- This file is part of account_mx.  The COPYRIGHT file at the top level of
+this repository contains the full copyright notices and license terms. -->
+<tryton>
+    <data>
+        <record model="account.tax.group" id="grupo_iva_ventas">
+            <field name="name">IVA trasladado</field>
+            <field name="code">MX-IVA-VENTAS</field>
+            <field name="kind">sale</field>
+        </record>
+        <record model="account.tax.group" id="grupo_ret_ventas">
+            <field name="name">Retenciones de clientes</field>
+            <field name="code">MX-RET-VENTAS</field>
+            <field name="kind">sale</field>
+        </record>
+        <record model="account.tax.group" id="grupo_iva_compras">
+            <field name="name">IVA acreditable</field>
+            <field name="code">MX-IVA-COMPRAS</field>
+            <field name="kind">purchase</field>
+        </record>
+        <record model="account.tax.group" id="grupo_ret_compras">
+            <field name="name">Retenciones a proveedores</field>
+            <field name="code">MX-RET-COMPRAS</field>
+            <field name="kind">purchase</field>
+        </record>
+        <record model="account.tax.template" id="impuesto_iva16_ventas">
+            <field name="name">IVA 16% ventas</field>
+            <field name="description">IVA 16%</field>
+            <field name="sequence" eval="10"/>
+            <field name="group" ref="grupo_iva_ventas"/>
+            <field name="type">percentage</field>
+            <field name="rate" eval="Decimal('0.16')"/>
+            <field name="account" ref="plan_sat"/>
+            <field name="invoice_account" ref="cuenta_209_01"/>
+            <field name="credit_note_account" ref="cuenta_209_01"/>
+            <field name="mx_impuesto">002</field>
+            <field name="mx_tipo_factor">Tasa</field>
+        </record>
+        <record model="account.tax.template" id="impuesto_iva8_ventas">
+            <field name="name">IVA 8% ventas (región fronteriza)</field>
+            <field name="description">IVA 8%</field>
+            <field name="sequence" eval="20"/>
+            <field name="group" ref="grupo_iva_ventas"/>
+            <field name="type">percentage</field>
+            <field name="rate" eval="Decimal('0.08')"/>
+            <field name="account" ref="plan_sat"/>
+            <field name="invoice_account" ref="cuenta_209_01"/>
+            <field name="credit_note_account" ref="cuenta_209_01"/>
+            <field name="mx_impuesto">002</field>
+            <field name="mx_tipo_factor">Tasa</field>
+        </record>
+        <record model="account.tax.template" id="impuesto_iva0_ventas">
+            <field name="name">IVA 0% ventas</field>
+            <field name="description">IVA 0%</field>
+            <field name="sequence" eval="30"/>
+            <field name="group" ref="grupo_iva_ventas"/>
+            <field name="type">percentage</field>
+            <field name="rate" eval="Decimal('0')"/>
+            <field name="account" ref="plan_sat"/>
+            <field name="invoice_account" ref="cuenta_209_01"/>
+            <field name="credit_note_account" ref="cuenta_209_01"/>
+            <field name="mx_impuesto">002</field>
+            <field name="mx_tipo_factor">Tasa</field>
+        </record>
+        <record model="account.tax.template" id="impuesto_exento_ventas">
+            <field name="name">IVA exento ventas</field>
+            <field name="description">IVA exento</field>
+            <field name="sequence" eval="40"/>
+            <field name="group" ref="grupo_iva_ventas"/>
+            <field name="type">percentage</field>
+            <field name="rate" eval="Decimal('0')"/>
+            <field name="account" ref="plan_sat"/>
+            <field name="invoice_account" ref="cuenta_209_01"/>
+            <field name="credit_note_account" ref="cuenta_209_01"/>
+            <field name="mx_impuesto">002</field>
+            <field name="mx_tipo_factor">Exento</field>
+        </record>
+        <record model="account.tax.template" id="impuesto_ret_isr10_ventas">
+            <field name="name">Retención ISR 10% de clientes</field>
+            <field name="description">Retención ISR 10%</field>
+            <field name="sequence" eval="50"/>
+            <field name="group" ref="grupo_ret_ventas"/>
+            <field name="type">percentage</field>
+            <field name="rate" eval="Decimal('-0.10')"/>
+            <field name="account" ref="plan_sat"/>
+            <field name="invoice_account" ref="cuenta_113_02"/>
+            <field name="credit_note_account" ref="cuenta_113_02"/>
+            <field name="mx_impuesto">001</field>
+            <field name="mx_tipo_factor">Tasa</field>
+        </record>
+        <record model="account.tax.template" id="impuesto_ret_isr125_ventas">
+            <field name="name">Retención ISR 1.25% de clientes (RESICO)</field>
+            <field name="description">Retención ISR 1.25%</field>
+            <field name="sequence" eval="60"/>
+            <field name="group" ref="grupo_ret_ventas"/>
+            <field name="type">percentage</field>
+            <field name="rate" eval="Decimal('-0.0125')"/>
+            <field name="account" ref="plan_sat"/>
+            <field name="invoice_account" ref="cuenta_113_02"/>
+            <field name="credit_note_account" ref="cuenta_113_02"/>
+            <field name="mx_impuesto">001</field>
+            <field name="mx_tipo_factor">Tasa</field>
+        </record>
+        <record model="account.tax.template" id="impuesto_ret_iva_ventas">
+            <field name="name">Retención IVA 2/3 de clientes</field>
+            <field name="description">Retención IVA 10.6667%</field>
+            <field name="sequence" eval="70"/>
+            <field name="group" ref="grupo_ret_ventas"/>
+            <field name="type">percentage</field>
+            <field name="rate" eval="Decimal('-0.106667')"/>
+            <field name="account" ref="plan_sat"/>
+            <field name="invoice_account" ref="cuenta_113_01"/>
+            <field name="credit_note_account" ref="cuenta_113_01"/>
+            <field name="mx_impuesto">002</field>
+            <field name="mx_tipo_factor">Tasa</field>
+        </record>
+        <record model="account.tax.template" id="impuesto_ret_iva4_ventas">
+            <field name="name">Retención IVA 4% de clientes (autotransporte)</field>
+            <field name="description">Retención IVA 4%</field>
+            <field name="sequence" eval="80"/>
+            <field name="group" ref="grupo_ret_ventas"/>
+            <field name="type">percentage</field>
+            <field name="rate" eval="Decimal('-0.04')"/>
+            <field name="account" ref="plan_sat"/>
+            <field name="invoice_account" ref="cuenta_113_01"/>
+            <field name="credit_note_account" ref="cuenta_113_01"/>
+            <field name="mx_impuesto">002</field>
+            <field name="mx_tipo_factor">Tasa</field>
+        </record>
+        <record model="account.tax.template" id="impuesto_iva16_compras">
+            <field name="name">IVA 16% compras</field>
+            <field name="description">IVA 16%</field>
+            <field name="sequence" eval="90"/>
+            <field name="group" ref="grupo_iva_compras"/>
+            <field name="type">percentage</field>
+            <field name="rate" eval="Decimal('0.16')"/>
+            <field name="account" ref="plan_sat"/>
+            <field name="invoice_account" ref="cuenta_119_01"/>
+            <field name="credit_note_account" ref="cuenta_119_01"/>
+            <field name="mx_impuesto">002</field>
+            <field name="mx_tipo_factor">Tasa</field>
+        </record>
+        <record model="account.tax.template" id="impuesto_iva8_compras">
+            <field name="name">IVA 8% compras (región fronteriza)</field>
+            <field name="description">IVA 8%</field>
+            <field name="sequence" eval="100"/>
+            <field name="group" ref="grupo_iva_compras"/>
+            <field name="type">percentage</field>
+            <field name="rate" eval="Decimal('0.08')"/>
+            <field name="account" ref="plan_sat"/>
+            <field name="invoice_account" ref="cuenta_119_01"/>
+            <field name="credit_note_account" ref="cuenta_119_01"/>
+            <field name="mx_impuesto">002</field>
+            <field name="mx_tipo_factor">Tasa</field>
+        </record>
+        <record model="account.tax.template" id="impuesto_iva0_compras">
+            <field name="name">IVA 0% compras</field>
+            <field name="description">IVA 0%</field>
+            <field name="sequence" eval="110"/>
+            <field name="group" ref="grupo_iva_compras"/>
+            <field name="type">percentage</field>
+            <field name="rate" eval="Decimal('0')"/>
+            <field name="account" ref="plan_sat"/>
+            <field name="invoice_account" ref="cuenta_119_01"/>
+            <field name="credit_note_account" ref="cuenta_119_01"/>
+            <field name="mx_impuesto">002</field>
+            <field name="mx_tipo_factor">Tasa</field>
+        </record>
+        <record model="account.tax.template" id="impuesto_exento_compras">
+            <field name="name">IVA exento compras</field>
+            <field name="description">IVA exento</field>
+            <field name="sequence" eval="120"/>
+            <field name="group" ref="grupo_iva_compras"/>
+            <field name="type">percentage</field>
+            <field name="rate" eval="Decimal('0')"/>
+            <field name="account" ref="plan_sat"/>
+            <field name="invoice_account" ref="cuenta_119_01"/>
+            <field name="credit_note_account" ref="cuenta_119_01"/>
+            <field name="mx_impuesto">002</field>
+            <field name="mx_tipo_factor">Exento</field>
+        </record>
+        <record model="account.tax.template" id="impuesto_ret_isr10_honorarios">
+            <field name="name">Retención ISR 10% honorarios</field>
+            <field name="description">Retención ISR 10%</field>
+            <field name="sequence" eval="130"/>
+            <field name="group" ref="grupo_ret_compras"/>
+            <field name="type">percentage</field>
+            <field name="rate" eval="Decimal('-0.10')"/>
+            <field name="account" ref="plan_sat"/>
+            <field name="invoice_account" ref="cuenta_216_04"/>
+            <field name="credit_note_account" ref="cuenta_216_04"/>
+            <field name="mx_impuesto">001</field>
+            <field name="mx_tipo_factor">Tasa</field>
+        </record>
+        <record model="account.tax.template" id="impuesto_ret_isr10_arrendamiento">
+            <field name="name">Retención ISR 10% arrendamiento</field>
+            <field name="description">Retención ISR 10%</field>
+            <field name="sequence" eval="140"/>
+            <field name="group" ref="grupo_ret_compras"/>
+            <field name="type">percentage</field>
+            <field name="rate" eval="Decimal('-0.10')"/>
+            <field name="account" ref="plan_sat"/>
+            <field name="invoice_account" ref="cuenta_216_03"/>
+            <field name="credit_note_account" ref="cuenta_216_03"/>
+            <field name="mx_impuesto">001</field>
+            <field name="mx_tipo_factor">Tasa</field>
+        </record>
+        <record model="account.tax.template" id="impuesto_ret_isr125_compras">
+            <field name="name">Retención ISR 1.25% a proveedores (RESICO)</field>
+            <field name="description">Retención ISR 1.25%</field>
+            <field name="sequence" eval="150"/>
+            <field name="group" ref="grupo_ret_compras"/>
+            <field name="type">percentage</field>
+            <field name="rate" eval="Decimal('-0.0125')"/>
+            <field name="account" ref="plan_sat"/>
+            <field name="invoice_account" ref="cuenta_216_12"/>
+            <field name="credit_note_account" ref="cuenta_216_12"/>
+            <field name="mx_impuesto">001</field>
+            <field name="mx_tipo_factor">Tasa</field>
+        </record>
+        <record model="account.tax.template" id="impuesto_ret_iva_compras">
+            <field name="name">Retención IVA 2/3 a proveedores</field>
+            <field name="description">Retención IVA 10.6667%</field>
+            <field name="sequence" eval="160"/>
+            <field name="group" ref="grupo_ret_compras"/>
+            <field name="type">percentage</field>
+            <field name="rate" eval="Decimal('-0.106667')"/>
+            <field name="account" ref="plan_sat"/>
+            <field name="invoice_account" ref="cuenta_216_10"/>
+            <field name="credit_note_account" ref="cuenta_216_10"/>
+            <field name="mx_impuesto">002</field>
+            <field name="mx_tipo_factor">Tasa</field>
+        </record>
+        <record model="account.tax.template" id="impuesto_ret_iva4_compras">
+            <field name="name">Retención IVA 4% a proveedores (autotransporte)</field>
+            <field name="description">Retención IVA 4%</field>
+            <field name="sequence" eval="170"/>
+            <field name="group" ref="grupo_ret_compras"/>
+            <field name="type">percentage</field>
+            <field name="rate" eval="Decimal('-0.04')"/>
+            <field name="account" ref="plan_sat"/>
+            <field name="invoice_account" ref="cuenta_216_10"/>
+            <field name="credit_note_account" ref="cuenta_216_10"/>
+            <field name="mx_impuesto">002</field>
+            <field name="mx_tipo_factor">Tasa</field>
+        </record>
+    </data>
+    <data>
+        <record model="account.tax.code.template" id="codigo_iva_ventas">
+            <field name="name">IVA trasladado en facturas</field>
+            <field name="account" ref="plan_sat"/>
+        </record>
+        <record model="account.tax.code.template" id="codigo_base_iva16_ventas">
+            <field name="name">Base IVA 16% ventas</field>
+            <field name="parent" ref="codigo_iva_ventas"/>
+            <field name="account" ref="plan_sat"/>
+        </record>
+        <record model="account.tax.code.template" id="codigo_tax_iva16_ventas">
+            <field name="name">Importe IVA 16% ventas</field>
+            <field name="parent" ref="codigo_iva_ventas"/>
+            <field name="account" ref="plan_sat"/>
+        </record>
+        <record model="account.tax.code.template" id="codigo_base_iva8_ventas">
+            <field name="name">Base IVA 8% ventas (región fronteriza)</field>
+            <field name="parent" ref="codigo_iva_ventas"/>
+            <field name="account" ref="plan_sat"/>
+        </record>
+        <record model="account.tax.code.template" id="codigo_tax_iva8_ventas">
+            <field name="name">Importe IVA 8% ventas (región fronteriza)</field>
+            <field name="parent" ref="codigo_iva_ventas"/>
+            <field name="account" ref="plan_sat"/>
+        </record>
+        <record model="account.tax.code.template" id="codigo_base_iva0_ventas">
+            <field name="name">Base IVA 0% ventas</field>
+            <field name="parent" ref="codigo_iva_ventas"/>
+            <field name="account" ref="plan_sat"/>
+        </record>
+        <record model="account.tax.code.template" id="codigo_base_exento_ventas">
+            <field name="name">Base IVA exento ventas</field>
+            <field name="parent" ref="codigo_iva_ventas"/>
+            <field name="account" ref="plan_sat"/>
+        </record>
+        <record model="account.tax.code.template" id="codigo_ret_ventas">
+            <field name="name">Retenciones de clientes</field>
+            <field name="account" ref="plan_sat"/>
+        </record>
+        <record model="account.tax.code.template" id="codigo_base_ret_isr10_ventas">
+            <field name="name">Base Retención ISR 10% de clientes</field>
+            <field name="parent" ref="codigo_ret_ventas"/>
+            <field name="account" ref="plan_sat"/>
+        </record>
+        <record model="account.tax.code.template" id="codigo_tax_ret_isr10_ventas">
+            <field name="name">Importe Retención ISR 10% de clientes</field>
+            <field name="parent" ref="codigo_ret_ventas"/>
+            <field name="account" ref="plan_sat"/>
+        </record>
+        <record model="account.tax.code.template" id="codigo_base_ret_isr125_ventas">
+            <field name="name">Base Retención ISR 1.25% de clientes (RESICO)</field>
+            <field name="parent" ref="codigo_ret_ventas"/>
+            <field name="account" ref="plan_sat"/>
+        </record>
+        <record model="account.tax.code.template" id="codigo_tax_ret_isr125_ventas">
+            <field name="name">Importe Retención ISR 1.25% de clientes (RESICO)</field>
+            <field name="parent" ref="codigo_ret_ventas"/>
+            <field name="account" ref="plan_sat"/>
+        </record>
+        <record model="account.tax.code.template" id="codigo_base_ret_iva_ventas">
+            <field name="name">Base Retención IVA 2/3 de clientes</field>
+            <field name="parent" ref="codigo_ret_ventas"/>
+            <field name="account" ref="plan_sat"/>
+        </record>
+        <record model="account.tax.code.template" id="codigo_tax_ret_iva_ventas">
+            <field name="name">Importe Retención IVA 2/3 de clientes</field>
+            <field name="parent" ref="codigo_ret_ventas"/>
+            <field name="account" ref="plan_sat"/>
+        </record>
+        <record model="account.tax.code.template" id="codigo_base_ret_iva4_ventas">
+            <field name="name">Base Retención IVA 4% de clientes (autotransporte)</field>
+            <field name="parent" ref="codigo_ret_ventas"/>
+            <field name="account" ref="plan_sat"/>
+        </record>
+        <record model="account.tax.code.template" id="codigo_tax_ret_iva4_ventas">
+            <field name="name">Importe Retención IVA 4% de clientes (autotransporte)</field>
+            <field name="parent" ref="codigo_ret_ventas"/>
+            <field name="account" ref="plan_sat"/>
+        </record>
+        <record model="account.tax.code.template" id="codigo_iva_compras">
+            <field name="name">IVA acreditable en facturas</field>
+            <field name="account" ref="plan_sat"/>
+        </record>
+        <record model="account.tax.code.template" id="codigo_base_iva16_compras">
+            <field name="name">Base IVA 16% compras</field>
+            <field name="parent" ref="codigo_iva_compras"/>
+            <field name="account" ref="plan_sat"/>
+        </record>
+        <record model="account.tax.code.template" id="codigo_tax_iva16_compras">
+            <field name="name">Importe IVA 16% compras</field>
+            <field name="parent" ref="codigo_iva_compras"/>
+            <field name="account" ref="plan_sat"/>
+        </record>
+        <record model="account.tax.code.template" id="codigo_base_iva8_compras">
+            <field name="name">Base IVA 8% compras (región fronteriza)</field>
+            <field name="parent" ref="codigo_iva_compras"/>
+            <field name="account" ref="plan_sat"/>
+        </record>
+        <record model="account.tax.code.template" id="codigo_tax_iva8_compras">
+            <field name="name">Importe IVA 8% compras (región fronteriza)</field>
+            <field name="parent" ref="codigo_iva_compras"/>
+            <field name="account" ref="plan_sat"/>
+        </record>
+        <record model="account.tax.code.template" id="codigo_base_iva0_compras">
+            <field name="name">Base IVA 0% compras</field>
+            <field name="parent" ref="codigo_iva_compras"/>
+            <field name="account" ref="plan_sat"/>
+        </record>
+        <record model="account.tax.code.template" id="codigo_base_exento_compras">
+            <field name="name">Base IVA exento compras</field>
+            <field name="parent" ref="codigo_iva_compras"/>
+            <field name="account" ref="plan_sat"/>
+        </record>
+        <record model="account.tax.code.template" id="codigo_ret_compras">
+            <field name="name">Retenciones a proveedores</field>
+            <field name="account" ref="plan_sat"/>
+        </record>
+        <record model="account.tax.code.template" id="codigo_base_ret_isr10_honorarios">
+            <field name="name">Base Retención ISR 10% honorarios</field>
+            <field name="parent" ref="codigo_ret_compras"/>
+            <field name="account" ref="plan_sat"/>
+        </record>
+        <record model="account.tax.code.template" id="codigo_tax_ret_isr10_honorarios">
+            <field name="name">Importe Retención ISR 10% honorarios</field>
+            <field name="parent" ref="codigo_ret_compras"/>
+            <field name="account" ref="plan_sat"/>
+        </record>
+        <record model="account.tax.code.template" id="codigo_base_ret_isr10_arrendamiento">
+            <field name="name">Base Retención ISR 10% arrendamiento</field>
+            <field name="parent" ref="codigo_ret_compras"/>
+            <field name="account" ref="plan_sat"/>
+        </record>
+        <record model="account.tax.code.template" id="codigo_tax_ret_isr10_arrendamiento">
+            <field name="name">Importe Retención ISR 10% arrendamiento</field>
+            <field name="parent" ref="codigo_ret_compras"/>
+            <field name="account" ref="plan_sat"/>
+        </record>
+        <record model="account.tax.code.template" id="codigo_base_ret_isr125_compras">
+            <field name="name">Base Retención ISR 1.25% a proveedores (RESICO)</field>
+            <field name="parent" ref="codigo_ret_compras"/>
+            <field name="account" ref="plan_sat"/>
+        </record>
+        <record model="account.tax.code.template" id="codigo_tax_ret_isr125_compras">
+            <field name="name">Importe Retención ISR 1.25% a proveedores (RESICO)</field>
+            <field name="parent" ref="codigo_ret_compras"/>
+            <field name="account" ref="plan_sat"/>
+        </record>
+        <record model="account.tax.code.template" id="codigo_base_ret_iva_compras">
+            <field name="name">Base Retención IVA 2/3 a proveedores</field>
+            <field name="parent" ref="codigo_ret_compras"/>
+            <field name="account" ref="plan_sat"/>
+        </record>
+        <record model="account.tax.code.template" id="codigo_tax_ret_iva_compras">
+            <field name="name">Importe Retención IVA 2/3 a proveedores</field>
+            <field name="parent" ref="codigo_ret_compras"/>
+            <field name="account" ref="plan_sat"/>
+        </record>
+        <record model="account.tax.code.template" id="codigo_base_ret_iva4_compras">
+            <field name="name">Base Retención IVA 4% a proveedores (autotransporte)</field>
+            <field name="parent" ref="codigo_ret_compras"/>
+            <field name="account" ref="plan_sat"/>
+        </record>
+        <record model="account.tax.code.template" id="codigo_tax_ret_iva4_compras">
+            <field name="name">Importe Retención IVA 4% a proveedores (autotransporte)</field>
+            <field name="parent" ref="codigo_ret_compras"/>
+            <field name="account" ref="plan_sat"/>
+        </record>
+    </data>
+    <data grouped="1">
+        <record model="account.tax.code.line.template" id="linea_base_iva16_ventas_invoice">
+            <field name="code" ref="codigo_base_iva16_ventas"/>
+            <field name="operator">+</field>
+            <field name="tax" ref="impuesto_iva16_ventas"/>
+            <field name="amount">base</field>
+            <field name="type">invoice</field>
+        </record>
+        <record model="account.tax.code.line.template" id="linea_base_iva16_ventas_credit">
+            <field name="code" ref="codigo_base_iva16_ventas"/>
+            <field name="operator">-</field>
+            <field name="tax" ref="impuesto_iva16_ventas"/>
+            <field name="amount">base</field>
+            <field name="type">credit</field>
+        </record>
+        <record model="account.tax.code.line.template" id="linea_tax_iva16_ventas_invoice">
+            <field name="code" ref="codigo_tax_iva16_ventas"/>
+            <field name="operator">+</field>
+            <field name="tax" ref="impuesto_iva16_ventas"/>
+            <field name="amount">tax</field>
+            <field name="type">invoice</field>
+        </record>
+        <record model="account.tax.code.line.template" id="linea_tax_iva16_ventas_credit">
+            <field name="code" ref="codigo_tax_iva16_ventas"/>
+            <field name="operator">-</field>
+            <field name="tax" ref="impuesto_iva16_ventas"/>
+            <field name="amount">tax</field>
+            <field name="type">credit</field>
+        </record>
+        <record model="account.tax.code.line.template" id="linea_base_iva8_ventas_invoice">
+            <field name="code" ref="codigo_base_iva8_ventas"/>
+            <field name="operator">+</field>
+            <field name="tax" ref="impuesto_iva8_ventas"/>
+            <field name="amount">base</field>
+            <field name="type">invoice</field>
+        </record>
+        <record model="account.tax.code.line.template" id="linea_base_iva8_ventas_credit">
+            <field name="code" ref="codigo_base_iva8_ventas"/>
+            <field name="operator">-</field>
+            <field name="tax" ref="impuesto_iva8_ventas"/>
+            <field name="amount">base</field>
+            <field name="type">credit</field>
+        </record>
+        <record model="account.tax.code.line.template" id="linea_tax_iva8_ventas_invoice">
+            <field name="code" ref="codigo_tax_iva8_ventas"/>
+            <field name="operator">+</field>
+            <field name="tax" ref="impuesto_iva8_ventas"/>
+            <field name="amount">tax</field>
+            <field name="type">invoice</field>
+        </record>
+        <record model="account.tax.code.line.template" id="linea_tax_iva8_ventas_credit">
+            <field name="code" ref="codigo_tax_iva8_ventas"/>
+            <field name="operator">-</field>
+            <field name="tax" ref="impuesto_iva8_ventas"/>
+            <field name="amount">tax</field>
+            <field name="type">credit</field>
+        </record>
+        <record model="account.tax.code.line.template" id="linea_base_iva0_ventas_invoice">
+            <field name="code" ref="codigo_base_iva0_ventas"/>
+            <field name="operator">+</field>
+            <field name="tax" ref="impuesto_iva0_ventas"/>
+            <field name="amount">base</field>
+            <field name="type">invoice</field>
+        </record>
+        <record model="account.tax.code.line.template" id="linea_base_iva0_ventas_credit">
+            <field name="code" ref="codigo_base_iva0_ventas"/>
+            <field name="operator">-</field>
+            <field name="tax" ref="impuesto_iva0_ventas"/>
+            <field name="amount">base</field>
+            <field name="type">credit</field>
+        </record>
+        <record model="account.tax.code.line.template" id="linea_base_exento_ventas_invoice">
+            <field name="code" ref="codigo_base_exento_ventas"/>
+            <field name="operator">+</field>
+            <field name="tax" ref="impuesto_exento_ventas"/>
+            <field name="amount">base</field>
+            <field name="type">invoice</field>
+        </record>
+        <record model="account.tax.code.line.template" id="linea_base_exento_ventas_credit">
+            <field name="code" ref="codigo_base_exento_ventas"/>
+            <field name="operator">-</field>
+            <field name="tax" ref="impuesto_exento_ventas"/>
+            <field name="amount">base</field>
+            <field name="type">credit</field>
+        </record>
+        <record model="account.tax.code.line.template" id="linea_base_ret_isr10_ventas_invoice">
+            <field name="code" ref="codigo_base_ret_isr10_ventas"/>
+            <field name="operator">+</field>
+            <field name="tax" ref="impuesto_ret_isr10_ventas"/>
+            <field name="amount">base</field>
+            <field name="type">invoice</field>
+        </record>
+        <record model="account.tax.code.line.template" id="linea_base_ret_isr10_ventas_credit">
+            <field name="code" ref="codigo_base_ret_isr10_ventas"/>
+            <field name="operator">-</field>
+            <field name="tax" ref="impuesto_ret_isr10_ventas"/>
+            <field name="amount">base</field>
+            <field name="type">credit</field>
+        </record>
+        <record model="account.tax.code.line.template" id="linea_tax_ret_isr10_ventas_invoice">
+            <field name="code" ref="codigo_tax_ret_isr10_ventas"/>
+            <field name="operator">-</field>
+            <field name="tax" ref="impuesto_ret_isr10_ventas"/>
+            <field name="amount">tax</field>
+            <field name="type">invoice</field>
+        </record>
+        <record model="account.tax.code.line.template" id="linea_tax_ret_isr10_ventas_credit">
+            <field name="code" ref="codigo_tax_ret_isr10_ventas"/>
+            <field name="operator">+</field>
+            <field name="tax" ref="impuesto_ret_isr10_ventas"/>
+            <field name="amount">tax</field>
+            <field name="type">credit</field>
+        </record>
+        <record model="account.tax.code.line.template" id="linea_base_ret_isr125_ventas_invoice">
+            <field name="code" ref="codigo_base_ret_isr125_ventas"/>
+            <field name="operator">+</field>
+            <field name="tax" ref="impuesto_ret_isr125_ventas"/>
+            <field name="amount">base</field>
+            <field name="type">invoice</field>
+        </record>
+        <record model="account.tax.code.line.template" id="linea_base_ret_isr125_ventas_credit">
+            <field name="code" ref="codigo_base_ret_isr125_ventas"/>
+            <field name="operator">-</field>
+            <field name="tax" ref="impuesto_ret_isr125_ventas"/>
+            <field name="amount">base</field>
+            <field name="type">credit</field>
+        </record>
+        <record model="account.tax.code.line.template" id="linea_tax_ret_isr125_ventas_invoice">
+            <field name="code" ref="codigo_tax_ret_isr125_ventas"/>
+            <field name="operator">-</field>
+            <field name="tax" ref="impuesto_ret_isr125_ventas"/>
+            <field name="amount">tax</field>
+            <field name="type">invoice</field>
+        </record>
+        <record model="account.tax.code.line.template" id="linea_tax_ret_isr125_ventas_credit">
+            <field name="code" ref="codigo_tax_ret_isr125_ventas"/>
+            <field name="operator">+</field>
+            <field name="tax" ref="impuesto_ret_isr125_ventas"/>
+            <field name="amount">tax</field>
+            <field name="type">credit</field>
+        </record>
+        <record model="account.tax.code.line.template" id="linea_base_ret_iva_ventas_invoice">
+            <field name="code" ref="codigo_base_ret_iva_ventas"/>
+            <field name="operator">+</field>
+            <field name="tax" ref="impuesto_ret_iva_ventas"/>
+            <field name="amount">base</field>
+            <field name="type">invoice</field>
+        </record>
+        <record model="account.tax.code.line.template" id="linea_base_ret_iva_ventas_credit">
+            <field name="code" ref="codigo_base_ret_iva_ventas"/>
+            <field name="operator">-</field>
+            <field name="tax" ref="impuesto_ret_iva_ventas"/>
+            <field name="amount">base</field>
+            <field name="type">credit</field>
+        </record>
+        <record model="account.tax.code.line.template" id="linea_tax_ret_iva_ventas_invoice">
+            <field name="code" ref="codigo_tax_ret_iva_ventas"/>
+            <field name="operator">-</field>
+            <field name="tax" ref="impuesto_ret_iva_ventas"/>
+            <field name="amount">tax</field>
+            <field name="type">invoice</field>
+        </record>
+        <record model="account.tax.code.line.template" id="linea_tax_ret_iva_ventas_credit">
+            <field name="code" ref="codigo_tax_ret_iva_ventas"/>
+            <field name="operator">+</field>
+            <field name="tax" ref="impuesto_ret_iva_ventas"/>
+            <field name="amount">tax</field>
+            <field name="type">credit</field>
+        </record>
+        <record model="account.tax.code.line.template" id="linea_base_ret_iva4_ventas_invoice">
+            <field name="code" ref="codigo_base_ret_iva4_ventas"/>
+            <field name="operator">+</field>
+            <field name="tax" ref="impuesto_ret_iva4_ventas"/>
+            <field name="amount">base</field>
+            <field name="type">invoice</field>
+        </record>
+        <record model="account.tax.code.line.template" id="linea_base_ret_iva4_ventas_credit">
+            <field name="code" ref="codigo_base_ret_iva4_ventas"/>
+            <field name="operator">-</field>
+            <field name="tax" ref="impuesto_ret_iva4_ventas"/>
+            <field name="amount">base</field>
+            <field name="type">credit</field>
+        </record>
+        <record model="account.tax.code.line.template" id="linea_tax_ret_iva4_ventas_invoice">
+            <field name="code" ref="codigo_tax_ret_iva4_ventas"/>
+            <field name="operator">-</field>
+            <field name="tax" ref="impuesto_ret_iva4_ventas"/>
+            <field name="amount">tax</field>
+            <field name="type">invoice</field>
+        </record>
+        <record model="account.tax.code.line.template" id="linea_tax_ret_iva4_ventas_credit">
+            <field name="code" ref="codigo_tax_ret_iva4_ventas"/>
+            <field name="operator">+</field>
+            <field name="tax" ref="impuesto_ret_iva4_ventas"/>
+            <field name="amount">tax</field>
+            <field name="type">credit</field>
+        </record>
+        <record model="account.tax.code.line.template" id="linea_base_iva16_compras_invoice">
+            <field name="code" ref="codigo_base_iva16_compras"/>
+            <field name="operator">+</field>
+            <field name="tax" ref="impuesto_iva16_compras"/>
+            <field name="amount">base</field>
+            <field name="type">invoice</field>
+        </record>
+        <record model="account.tax.code.line.template" id="linea_base_iva16_compras_credit">
+            <field name="code" ref="codigo_base_iva16_compras"/>
+            <field name="operator">-</field>
+            <field name="tax" ref="impuesto_iva16_compras"/>
+            <field name="amount">base</field>
+            <field name="type">credit</field>
+        </record>
+        <record model="account.tax.code.line.template" id="linea_tax_iva16_compras_invoice">
+            <field name="code" ref="codigo_tax_iva16_compras"/>
+            <field name="operator">+</field>
+            <field name="tax" ref="impuesto_iva16_compras"/>
+            <field name="amount">tax</field>
+            <field name="type">invoice</field>
+        </record>
+        <record model="account.tax.code.line.template" id="linea_tax_iva16_compras_credit">
+            <field name="code" ref="codigo_tax_iva16_compras"/>
+            <field name="operator">-</field>
+            <field name="tax" ref="impuesto_iva16_compras"/>
+            <field name="amount">tax</field>
+            <field name="type">credit</field>
+        </record>
+        <record model="account.tax.code.line.template" id="linea_base_iva8_compras_invoice">
+            <field name="code" ref="codigo_base_iva8_compras"/>
+            <field name="operator">+</field>
+            <field name="tax" ref="impuesto_iva8_compras"/>
+            <field name="amount">base</field>
+            <field name="type">invoice</field>
+        </record>
+        <record model="account.tax.code.line.template" id="linea_base_iva8_compras_credit">
+            <field name="code" ref="codigo_base_iva8_compras"/>
+            <field name="operator">-</field>
+            <field name="tax" ref="impuesto_iva8_compras"/>
+            <field name="amount">base</field>
+            <field name="type">credit</field>
+        </record>
+        <record model="account.tax.code.line.template" id="linea_tax_iva8_compras_invoice">
+            <field name="code" ref="codigo_tax_iva8_compras"/>
+            <field name="operator">+</field>
+            <field name="tax" ref="impuesto_iva8_compras"/>
+            <field name="amount">tax</field>
+            <field name="type">invoice</field>
+        </record>
+        <record model="account.tax.code.line.template" id="linea_tax_iva8_compras_credit">
+            <field name="code" ref="codigo_tax_iva8_compras"/>
+            <field name="operator">-</field>
+            <field name="tax" ref="impuesto_iva8_compras"/>
+            <field name="amount">tax</field>
+            <field name="type">credit</field>
+        </record>
+        <record model="account.tax.code.line.template" id="linea_base_iva0_compras_invoice">
+            <field name="code" ref="codigo_base_iva0_compras"/>
+            <field name="operator">+</field>
+            <field name="tax" ref="impuesto_iva0_compras"/>
+            <field name="amount">base</field>
+            <field name="type">invoice</field>
+        </record>
+        <record model="account.tax.code.line.template" id="linea_base_iva0_compras_credit">
+            <field name="code" ref="codigo_base_iva0_compras"/>
+            <field name="operator">-</field>
+            <field name="tax" ref="impuesto_iva0_compras"/>
+            <field name="amount">base</field>
+            <field name="type">credit</field>
+        </record>
+        <record model="account.tax.code.line.template" id="linea_base_exento_compras_invoice">
+            <field name="code" ref="codigo_base_exento_compras"/>
+            <field name="operator">+</field>
+            <field name="tax" ref="impuesto_exento_compras"/>
+            <field name="amount">base</field>
+            <field name="type">invoice</field>
+        </record>
+        <record model="account.tax.code.line.template" id="linea_base_exento_compras_credit">
+            <field name="code" ref="codigo_base_exento_compras"/>
+            <field name="operator">-</field>
+            <field name="tax" ref="impuesto_exento_compras"/>
+            <field name="amount">base</field>
+            <field name="type">credit</field>
+        </record>
+        <record model="account.tax.code.line.template" id="linea_base_ret_isr10_honorarios_invoice">
+            <field name="code" ref="codigo_base_ret_isr10_honorarios"/>
+            <field name="operator">+</field>
+            <field name="tax" ref="impuesto_ret_isr10_honorarios"/>
+            <field name="amount">base</field>
+            <field name="type">invoice</field>
+        </record>
+        <record model="account.tax.code.line.template" id="linea_base_ret_isr10_honorarios_credit">
+            <field name="code" ref="codigo_base_ret_isr10_honorarios"/>
+            <field name="operator">-</field>
+            <field name="tax" ref="impuesto_ret_isr10_honorarios"/>
+            <field name="amount">base</field>
+            <field name="type">credit</field>
+        </record>
+        <record model="account.tax.code.line.template" id="linea_tax_ret_isr10_honorarios_invoice">
+            <field name="code" ref="codigo_tax_ret_isr10_honorarios"/>
+            <field name="operator">-</field>
+            <field name="tax" ref="impuesto_ret_isr10_honorarios"/>
+            <field name="amount">tax</field>
+            <field name="type">invoice</field>
+        </record>
+        <record model="account.tax.code.line.template" id="linea_tax_ret_isr10_honorarios_credit">
+            <field name="code" ref="codigo_tax_ret_isr10_honorarios"/>
+            <field name="operator">+</field>
+            <field name="tax" ref="impuesto_ret_isr10_honorarios"/>
+            <field name="amount">tax</field>
+            <field name="type">credit</field>
+        </record>
+        <record model="account.tax.code.line.template" id="linea_base_ret_isr10_arrendamiento_invoice">
+            <field name="code" ref="codigo_base_ret_isr10_arrendamiento"/>
+            <field name="operator">+</field>
+            <field name="tax" ref="impuesto_ret_isr10_arrendamiento"/>
+            <field name="amount">base</field>
+            <field name="type">invoice</field>
+        </record>
+        <record model="account.tax.code.line.template" id="linea_base_ret_isr10_arrendamiento_credit">
+            <field name="code" ref="codigo_base_ret_isr10_arrendamiento"/>
+            <field name="operator">-</field>
+            <field name="tax" ref="impuesto_ret_isr10_arrendamiento"/>
+            <field name="amount">base</field>
+            <field name="type">credit</field>
+        </record>
+        <record model="account.tax.code.line.template" id="linea_tax_ret_isr10_arrendamiento_invoice">
+            <field name="code" ref="codigo_tax_ret_isr10_arrendamiento"/>
+            <field name="operator">-</field>
+            <field name="tax" ref="impuesto_ret_isr10_arrendamiento"/>
+            <field name="amount">tax</field>
+            <field name="type">invoice</field>
+        </record>
+        <record model="account.tax.code.line.template" id="linea_tax_ret_isr10_arrendamiento_credit">
+            <field name="code" ref="codigo_tax_ret_isr10_arrendamiento"/>
+            <field name="operator">+</field>
+            <field name="tax" ref="impuesto_ret_isr10_arrendamiento"/>
+            <field name="amount">tax</field>
+            <field name="type">credit</field>
+        </record>
+        <record model="account.tax.code.line.template" id="linea_base_ret_isr125_compras_invoice">
+            <field name="code" ref="codigo_base_ret_isr125_compras"/>
+            <field name="operator">+</field>
+            <field name="tax" ref="impuesto_ret_isr125_compras"/>
+            <field name="amount">base</field>
+            <field name="type">invoice</field>
+        </record>
+        <record model="account.tax.code.line.template" id="linea_base_ret_isr125_compras_credit">
+            <field name="code" ref="codigo_base_ret_isr125_compras"/>
+            <field name="operator">-</field>
+            <field name="tax" ref="impuesto_ret_isr125_compras"/>
+            <field name="amount">base</field>
+            <field name="type">credit</field>
+        </record>
+        <record model="account.tax.code.line.template" id="linea_tax_ret_isr125_compras_invoice">
+            <field name="code" ref="codigo_tax_ret_isr125_compras"/>
+            <field name="operator">-</field>
+            <field name="tax" ref="impuesto_ret_isr125_compras"/>
+            <field name="amount">tax</field>
+            <field name="type">invoice</field>
+        </record>
+        <record model="account.tax.code.line.template" id="linea_tax_ret_isr125_compras_credit">
+            <field name="code" ref="codigo_tax_ret_isr125_compras"/>
+            <field name="operator">+</field>
+            <field name="tax" ref="impuesto_ret_isr125_compras"/>
+            <field name="amount">tax</field>
+            <field name="type">credit</field>
+        </record>
+        <record model="account.tax.code.line.template" id="linea_base_ret_iva_compras_invoice">
+            <field name="code" ref="codigo_base_ret_iva_compras"/>
+            <field name="operator">+</field>
+            <field name="tax" ref="impuesto_ret_iva_compras"/>
+            <field name="amount">base</field>
+            <field name="type">invoice</field>
+        </record>
+        <record model="account.tax.code.line.template" id="linea_base_ret_iva_compras_credit">
+            <field name="code" ref="codigo_base_ret_iva_compras"/>
+            <field name="operator">-</field>
+            <field name="tax" ref="impuesto_ret_iva_compras"/>
+            <field name="amount">base</field>
+            <field name="type">credit</field>
+        </record>
+        <record model="account.tax.code.line.template" id="linea_tax_ret_iva_compras_invoice">
+            <field name="code" ref="codigo_tax_ret_iva_compras"/>
+            <field name="operator">-</field>
+            <field name="tax" ref="impuesto_ret_iva_compras"/>
+            <field name="amount">tax</field>
+            <field name="type">invoice</field>
+        </record>
+        <record model="account.tax.code.line.template" id="linea_tax_ret_iva_compras_credit">
+            <field name="code" ref="codigo_tax_ret_iva_compras"/>
+            <field name="operator">+</field>
+            <field name="tax" ref="impuesto_ret_iva_compras"/>
+            <field name="amount">tax</field>
+            <field name="type">credit</field>
+        </record>
+        <record model="account.tax.code.line.template" id="linea_base_ret_iva4_compras_invoice">
+            <field name="code" ref="codigo_base_ret_iva4_compras"/>
+            <field name="operator">+</field>
+            <field name="tax" ref="impuesto_ret_iva4_compras"/>
+            <field name="amount">base</field>
+            <field name="type">invoice</field>
+        </record>
+        <record model="account.tax.code.line.template" id="linea_base_ret_iva4_compras_credit">
+            <field name="code" ref="codigo_base_ret_iva4_compras"/>
+            <field name="operator">-</field>
+            <field name="tax" ref="impuesto_ret_iva4_compras"/>
+            <field name="amount">base</field>
+            <field name="type">credit</field>
+        </record>
+        <record model="account.tax.code.line.template" id="linea_tax_ret_iva4_compras_invoice">
+            <field name="code" ref="codigo_tax_ret_iva4_compras"/>
+            <field name="operator">-</field>
+            <field name="tax" ref="impuesto_ret_iva4_compras"/>
+            <field name="amount">tax</field>
+            <field name="type">invoice</field>
+        </record>
+        <record model="account.tax.code.line.template" id="linea_tax_ret_iva4_compras_credit">
+            <field name="code" ref="codigo_tax_ret_iva4_compras"/>
+            <field name="operator">+</field>
+            <field name="tax" ref="impuesto_ret_iva4_compras"/>
+            <field name="amount">tax</field>
+            <field name="type">credit</field>
+        </record>
+    </data>
+    <data>
+        <record model="account.tax.rule.template" id="regla_frontera_ventas">
+            <field name="name">Ventas en región fronteriza (IVA 8%)</field>
+            <field name="kind">sale</field>
+            <field name="account" ref="plan_sat"/>
+        </record>
+        <record model="account.tax.rule.line.template" id="regla_frontera_ventas_linea">
+            <field name="rule" ref="regla_frontera_ventas"/>
+            <field name="group" ref="grupo_iva_ventas"/>
+            <field name="origin_tax" ref="impuesto_iva16_ventas"/>
+            <field name="tax" ref="impuesto_iva8_ventas"/>
+        </record>
+        <record model="account.tax.rule.template" id="regla_exportacion">
+            <field name="name">Exportación (IVA 0%)</field>
+            <field name="kind">sale</field>
+            <field name="account" ref="plan_sat"/>
+        </record>
+        <record model="account.tax.rule.line.template" id="regla_exportacion_linea">
+            <field name="rule" ref="regla_exportacion"/>
+            <field name="group" ref="grupo_iva_ventas"/>
+            <field name="origin_tax" ref="impuesto_iva16_ventas"/>
+            <field name="tax" ref="impuesto_iva0_ventas"/>
+        </record>
+        <record model="account.tax.rule.template" id="regla_frontera_compras">
+            <field name="name">Compras en región fronteriza (IVA 8%)</field>
+            <field name="kind">purchase</field>
+            <field name="account" ref="plan_sat"/>
+        </record>
+        <record model="account.tax.rule.line.template" id="regla_frontera_compras_linea">
+            <field name="rule" ref="regla_frontera_compras"/>
+            <field name="group" ref="grupo_iva_compras"/>
+            <field name="origin_tax" ref="impuesto_iva16_compras"/>
+            <field name="tax" ref="impuesto_iva8_compras"/>
+        </record>
+    </data>
+    <data grouped="1">
+        <record model="account.account.template-account.tax.template" id="cuenta_401_01_iva16_ventas">
+            <field name="account" ref="cuenta_401_01"/>
+            <field name="tax" ref="impuesto_iva16_ventas"/>
+        </record>
+        <record model="account.account.template-account.tax.template" id="cuenta_401_02_iva16_ventas">
+            <field name="account" ref="cuenta_401_02"/>
+            <field name="tax" ref="impuesto_iva16_ventas"/>
+        </record>
+        <record model="account.account.template-account.tax.template" id="cuenta_401_03_iva16_ventas">
+            <field name="account" ref="cuenta_401_03"/>
+            <field name="tax" ref="impuesto_iva16_ventas"/>
+        </record>
+        <record model="account.account.template-account.tax.template" id="cuenta_401_04_iva0_ventas">
+            <field name="account" ref="cuenta_401_04"/>
+            <field name="tax" ref="impuesto_iva0_ventas"/>
+        </record>
+        <record model="account.account.template-account.tax.template" id="cuenta_401_05_iva0_ventas">
+            <field name="account" ref="cuenta_401_05"/>
+            <field name="tax" ref="impuesto_iva0_ventas"/>
+        </record>
+        <record model="account.account.template-account.tax.template" id="cuenta_401_06_iva0_ventas">
+            <field name="account" ref="cuenta_401_06"/>
+            <field name="tax" ref="impuesto_iva0_ventas"/>
+        </record>
+        <record model="account.account.template-account.tax.template" id="cuenta_401_07_exento_ventas">
+            <field name="account" ref="cuenta_401_07"/>
+            <field name="tax" ref="impuesto_exento_ventas"/>
+        </record>
+        <record model="account.account.template-account.tax.template" id="cuenta_401_08_exento_ventas">
+            <field name="account" ref="cuenta_401_08"/>
+            <field name="tax" ref="impuesto_exento_ventas"/>
+        </record>
+        <record model="account.account.template-account.tax.template" id="cuenta_401_09_exento_ventas">
+            <field name="account" ref="cuenta_401_09"/>
+            <field name="tax" ref="impuesto_exento_ventas"/>
+        </record>
+        <record model="account.account.template-account.tax.template" id="cuenta_401_10_iva16_ventas">
+            <field name="account" ref="cuenta_401_10"/>
+            <field name="tax" ref="impuesto_iva16_ventas"/>
+        </record>
+        <record model="account.account.template-account.tax.template" id="cuenta_401_11_iva16_ventas">
+            <field name="account" ref="cuenta_401_11"/>
+            <field name="tax" ref="impuesto_iva16_ventas"/>
+        </record>
+        <record model="account.account.template-account.tax.template" id="cuenta_401_12_iva0_ventas">
+            <field name="account" ref="cuenta_401_12"/>
+            <field name="tax" ref="impuesto_iva0_ventas"/>
+        </record>
+        <record model="account.account.template-account.tax.template" id="cuenta_401_13_iva0_ventas">
+            <field name="account" ref="cuenta_401_13"/>
+            <field name="tax" ref="impuesto_iva0_ventas"/>
+        </record>
+        <record model="account.account.template-account.tax.template" id="cuenta_401_14_exento_ventas">
+            <field name="account" ref="cuenta_401_14"/>
+            <field name="tax" ref="impuesto_exento_ventas"/>
+        </record>
+        <record model="account.account.template-account.tax.template" id="cuenta_401_15_exento_ventas">
+            <field name="account" ref="cuenta_401_15"/>
+            <field name="tax" ref="impuesto_exento_ventas"/>
+        </record>
+        <record model="account.account.template-account.tax.template" id="cuenta_401_25_iva0_ventas">
+            <field name="account" ref="cuenta_401_25"/>
+            <field name="tax" ref="impuesto_iva0_ventas"/>
+        </record>
+        <record model="account.account.template-account.tax.template" id="cuenta_401_39_iva8_ventas">
+            <field name="account" ref="cuenta_401_39"/>
+            <field name="tax" ref="impuesto_iva8_ventas"/>
+        </record>
+        <record model="account.account.template-account.tax.template" id="cuenta_401_40_iva8_ventas">
+            <field name="account" ref="cuenta_401_40"/>
+            <field name="tax" ref="impuesto_iva8_ventas"/>
+        </record>
+        <record model="account.account.template-account.tax.template" id="cuenta_401_41_iva8_ventas">
+            <field name="account" ref="cuenta_401_41"/>
+            <field name="tax" ref="impuesto_iva8_ventas"/>
+        </record>
+        <record model="account.account.template-account.tax.template" id="cuenta_402_01_iva16_ventas">
+            <field name="account" ref="cuenta_402_01"/>
+            <field name="tax" ref="impuesto_iva16_ventas"/>
+        </record>
+        <record model="account.account.template-account.tax.template" id="cuenta_402_02_iva0_ventas">
+            <field name="account" ref="cuenta_402_02"/>
+            <field name="tax" ref="impuesto_iva0_ventas"/>
+        </record>
+        <record model="account.account.template-account.tax.template" id="cuenta_402_03_exento_ventas">
+            <field name="account" ref="cuenta_402_03"/>
+            <field name="tax" ref="impuesto_exento_ventas"/>
+        </record>
+        <record model="account.account.template-account.tax.template" id="cuenta_402_05_iva8_ventas">
+            <field name="account" ref="cuenta_402_05"/>
+            <field name="tax" ref="impuesto_iva8_ventas"/>
+        </record>
+        <record model="account.account.template-account.tax.template" id="cuenta_502_01_iva16_compras">
+            <field name="account" ref="cuenta_502_01"/>
+            <field name="tax" ref="impuesto_iva16_compras"/>
+        </record>
+        <record model="account.account.template-account.tax.template" id="cuenta_601_34_iva16_compras">
+            <field name="account" ref="cuenta_601_34"/>
+            <field name="tax" ref="impuesto_iva16_compras"/>
+        </record>
+        <record model="account.account.template-account.tax.template" id="cuenta_601_34_ret_isr10_honorarios">
+            <field name="account" ref="cuenta_601_34"/>
+            <field name="tax" ref="impuesto_ret_isr10_honorarios"/>
+        </record>
+        <record model="account.account.template-account.tax.template" id="cuenta_601_34_ret_iva_compras">
+            <field name="account" ref="cuenta_601_34"/>
+            <field name="tax" ref="impuesto_ret_iva_compras"/>
+        </record>
+        <record model="account.account.template-account.tax.template" id="cuenta_601_38_iva16_compras">
+            <field name="account" ref="cuenta_601_38"/>
+            <field name="tax" ref="impuesto_iva16_compras"/>
+        </record>
+        <record model="account.account.template-account.tax.template" id="cuenta_601_45_iva16_compras">
+            <field name="account" ref="cuenta_601_45"/>
+            <field name="tax" ref="impuesto_iva16_compras"/>
+        </record>
+        <record model="account.account.template-account.tax.template" id="cuenta_601_45_ret_isr10_arrendamiento">
+            <field name="account" ref="cuenta_601_45"/>
+            <field name="tax" ref="impuesto_ret_isr10_arrendamiento"/>
+        </record>
+        <record model="account.account.template-account.tax.template" id="cuenta_601_45_ret_iva_compras">
+            <field name="account" ref="cuenta_601_45"/>
+            <field name="tax" ref="impuesto_ret_iva_compras"/>
+        </record>
+        <record model="account.account.template-account.tax.template" id="cuenta_601_46_iva16_compras">
+            <field name="account" ref="cuenta_601_46"/>
+            <field name="tax" ref="impuesto_iva16_compras"/>
+        </record>
+        <record model="account.account.template-account.tax.template" id="cuenta_601_48_iva16_compras">
+            <field name="account" ref="cuenta_601_48"/>
+            <field name="tax" ref="impuesto_iva16_compras"/>
+        </record>
+        <record model="account.account.template-account.tax.template" id="cuenta_601_50_iva16_compras">
+            <field name="account" ref="cuenta_601_50"/>
+            <field name="tax" ref="impuesto_iva16_compras"/>
+        </record>
+        <record model="account.account.template-account.tax.template" id="cuenta_601_52_iva16_compras">
+            <field name="account" ref="cuenta_601_52"/>
+            <field name="tax" ref="impuesto_iva16_compras"/>
+        </record>
+        <record model="account.account.template-account.tax.template" id="cuenta_601_53_iva16_compras">
+            <field name="account" ref="cuenta_601_53"/>
+            <field name="tax" ref="impuesto_iva16_compras"/>
+        </record>
+        <record model="account.account.template-account.tax.template" id="cuenta_601_54_iva16_compras">
+            <field name="account" ref="cuenta_601_54"/>
+            <field name="tax" ref="impuesto_iva16_compras"/>
+        </record>
+        <record model="account.account.template-account.tax.template" id="cuenta_601_55_iva16_compras">
+            <field name="account" ref="cuenta_601_55"/>
+            <field name="tax" ref="impuesto_iva16_compras"/>
+        </record>
+        <record model="account.account.template-account.tax.template" id="cuenta_601_56_iva16_compras">
+            <field name="account" ref="cuenta_601_56"/>
+            <field name="tax" ref="impuesto_iva16_compras"/>
+        </record>
+        <record model="account.account.template-account.tax.template" id="cuenta_601_57_iva16_compras">
+            <field name="account" ref="cuenta_601_57"/>
+            <field name="tax" ref="impuesto_iva16_compras"/>
+        </record>
+        <record model="account.account.template-account.tax.template" id="cuenta_601_61_iva16_compras">
+            <field name="account" ref="cuenta_601_61"/>
+            <field name="tax" ref="impuesto_iva16_compras"/>
+        </record>
+        <record model="account.account.template-account.tax.template" id="cuenta_601_72_iva16_compras">
+            <field name="account" ref="cuenta_601_72"/>
+            <field name="tax" ref="impuesto_iva16_compras"/>
+        </record>
+        <record model="account.account.template-account.tax.template" id="cuenta_601_72_ret_iva4_compras">
+            <field name="account" ref="cuenta_601_72"/>
+            <field name="tax" ref="impuesto_ret_iva4_compras"/>
+        </record>
+        <record model="account.account.template-account.tax.template" id="cuenta_601_77_iva16_compras">
+            <field name="account" ref="cuenta_601_77"/>
+            <field name="tax" ref="impuesto_iva16_compras"/>
+        </record>
+        <record model="account.account.template-account.tax.template" id="cuenta_602_34_iva16_compras">
+            <field name="account" ref="cuenta_602_34"/>
+            <field name="tax" ref="impuesto_iva16_compras"/>
+        </record>
+        <record model="account.account.template-account.tax.template" id="cuenta_602_34_ret_isr10_honorarios">
+            <field name="account" ref="cuenta_602_34"/>
+            <field name="tax" ref="impuesto_ret_isr10_honorarios"/>
+        </record>
+        <record model="account.account.template-account.tax.template" id="cuenta_602_34_ret_iva_compras">
+            <field name="account" ref="cuenta_602_34"/>
+            <field name="tax" ref="impuesto_ret_iva_compras"/>
+        </record>
+        <record model="account.account.template-account.tax.template" id="cuenta_602_38_iva16_compras">
+            <field name="account" ref="cuenta_602_38"/>
+            <field name="tax" ref="impuesto_iva16_compras"/>
+        </record>
+        <record model="account.account.template-account.tax.template" id="cuenta_602_45_iva16_compras">
+            <field name="account" ref="cuenta_602_45"/>
+            <field name="tax" ref="impuesto_iva16_compras"/>
+        </record>
+        <record model="account.account.template-account.tax.template" id="cuenta_602_45_ret_isr10_arrendamiento">
+            <field name="account" ref="cuenta_602_45"/>
+            <field name="tax" ref="impuesto_ret_isr10_arrendamiento"/>
+        </record>
+        <record model="account.account.template-account.tax.template" id="cuenta_602_45_ret_iva_compras">
+            <field name="account" ref="cuenta_602_45"/>
+            <field name="tax" ref="impuesto_ret_iva_compras"/>
+        </record>
+        <record model="account.account.template-account.tax.template" id="cuenta_602_46_iva16_compras">
+            <field name="account" ref="cuenta_602_46"/>
+            <field name="tax" ref="impuesto_iva16_compras"/>
+        </record>
+        <record model="account.account.template-account.tax.template" id="cuenta_602_48_iva16_compras">
+            <field name="account" ref="cuenta_602_48"/>
+            <field name="tax" ref="impuesto_iva16_compras"/>
+        </record>
+        <record model="account.account.template-account.tax.template" id="cuenta_602_50_iva16_compras">
+            <field name="account" ref="cuenta_602_50"/>
+            <field name="tax" ref="impuesto_iva16_compras"/>
+        </record>
+        <record model="account.account.template-account.tax.template" id="cuenta_602_52_iva16_compras">
+            <field name="account" ref="cuenta_602_52"/>
+            <field name="tax" ref="impuesto_iva16_compras"/>
+        </record>
+        <record model="account.account.template-account.tax.template" id="cuenta_602_53_iva16_compras">
+            <field name="account" ref="cuenta_602_53"/>
+            <field name="tax" ref="impuesto_iva16_compras"/>
+        </record>
+        <record model="account.account.template-account.tax.template" id="cuenta_602_54_iva16_compras">
+            <field name="account" ref="cuenta_602_54"/>
+            <field name="tax" ref="impuesto_iva16_compras"/>
+        </record>
+        <record model="account.account.template-account.tax.template" id="cuenta_602_55_iva16_compras">
+            <field name="account" ref="cuenta_602_55"/>
+            <field name="tax" ref="impuesto_iva16_compras"/>
+        </record>
+        <record model="account.account.template-account.tax.template" id="cuenta_602_56_iva16_compras">
+            <field name="account" ref="cuenta_602_56"/>
+            <field name="tax" ref="impuesto_iva16_compras"/>
+        </record>
+        <record model="account.account.template-account.tax.template" id="cuenta_602_57_iva16_compras">
+            <field name="account" ref="cuenta_602_57"/>
+            <field name="tax" ref="impuesto_iva16_compras"/>
+        </record>
+        <record model="account.account.template-account.tax.template" id="cuenta_602_61_iva16_compras">
+            <field name="account" ref="cuenta_602_61"/>
+            <field name="tax" ref="impuesto_iva16_compras"/>
+        </record>
+        <record model="account.account.template-account.tax.template" id="cuenta_602_72_iva16_compras">
+            <field name="account" ref="cuenta_602_72"/>
+            <field name="tax" ref="impuesto_iva16_compras"/>
+        </record>
+        <record model="account.account.template-account.tax.template" id="cuenta_602_72_ret_iva4_compras">
+            <field name="account" ref="cuenta_602_72"/>
+            <field name="tax" ref="impuesto_ret_iva4_compras"/>
+        </record>
+        <record model="account.account.template-account.tax.template" id="cuenta_602_77_iva16_compras">
+            <field name="account" ref="cuenta_602_77"/>
+            <field name="tax" ref="impuesto_iva16_compras"/>
+        </record>
+        <record model="account.account.template-account.tax.template" id="cuenta_603_34_iva16_compras">
+            <field name="account" ref="cuenta_603_34"/>
+            <field name="tax" ref="impuesto_iva16_compras"/>
+        </record>
+        <record model="account.account.template-account.tax.template" id="cuenta_603_34_ret_isr10_honorarios">
+            <field name="account" ref="cuenta_603_34"/>
+            <field name="tax" ref="impuesto_ret_isr10_honorarios"/>
+        </record>
+        <record model="account.account.template-account.tax.template" id="cuenta_603_34_ret_iva_compras">
+            <field name="account" ref="cuenta_603_34"/>
+            <field name="tax" ref="impuesto_ret_iva_compras"/>
+        </record>
+        <record model="account.account.template-account.tax.template" id="cuenta_603_38_iva16_compras">
+            <field name="account" ref="cuenta_603_38"/>
+            <field name="tax" ref="impuesto_iva16_compras"/>
+        </record>
+        <record model="account.account.template-account.tax.template" id="cuenta_603_45_iva16_compras">
+            <field name="account" ref="cuenta_603_45"/>
+            <field name="tax" ref="impuesto_iva16_compras"/>
+        </record>
+        <record model="account.account.template-account.tax.template" id="cuenta_603_45_ret_isr10_arrendamiento">
+            <field name="account" ref="cuenta_603_45"/>
+            <field name="tax" ref="impuesto_ret_isr10_arrendamiento"/>
+        </record>
+        <record model="account.account.template-account.tax.template" id="cuenta_603_45_ret_iva_compras">
+            <field name="account" ref="cuenta_603_45"/>
+            <field name="tax" ref="impuesto_ret_iva_compras"/>
+        </record>
+        <record model="account.account.template-account.tax.template" id="cuenta_603_46_iva16_compras">
+            <field name="account" ref="cuenta_603_46"/>
+            <field name="tax" ref="impuesto_iva16_compras"/>
+        </record>
+        <record model="account.account.template-account.tax.template" id="cuenta_603_48_iva16_compras">
+            <field name="account" ref="cuenta_603_48"/>
+            <field name="tax" ref="impuesto_iva16_compras"/>
+        </record>
+        <record model="account.account.template-account.tax.template" id="cuenta_603_50_iva16_compras">
+            <field name="account" ref="cuenta_603_50"/>
+            <field name="tax" ref="impuesto_iva16_compras"/>
+        </record>
+        <record model="account.account.template-account.tax.template" id="cuenta_603_52_iva16_compras">
+            <field name="account" ref="cuenta_603_52"/>
+            <field name="tax" ref="impuesto_iva16_compras"/>
+        </record>
+        <record model="account.account.template-account.tax.template" id="cuenta_603_53_iva16_compras">
+            <field name="account" ref="cuenta_603_53"/>
+            <field name="tax" ref="impuesto_iva16_compras"/>
+        </record>
+        <record model="account.account.template-account.tax.template" id="cuenta_603_54_iva16_compras">
+            <field name="account" ref="cuenta_603_54"/>
+            <field name="tax" ref="impuesto_iva16_compras"/>
+        </record>
+        <record model="account.account.template-account.tax.template" id="cuenta_603_55_iva16_compras">
+            <field name="account" ref="cuenta_603_55"/>
+            <field name="tax" ref="impuesto_iva16_compras"/>
+        </record>
+        <record model="account.account.template-account.tax.template" id="cuenta_603_56_iva16_compras">
+            <field name="account" ref="cuenta_603_56"/>
+            <field name="tax" ref="impuesto_iva16_compras"/>
+        </record>
+        <record model="account.account.template-account.tax.template" id="cuenta_603_57_iva16_compras">
+            <field name="account" ref="cuenta_603_57"/>
+            <field name="tax" ref="impuesto_iva16_compras"/>
+        </record>
+        <record model="account.account.template-account.tax.template" id="cuenta_603_61_iva16_compras">
+            <field name="account" ref="cuenta_603_61"/>
+            <field name="tax" ref="impuesto_iva16_compras"/>
+        </record>
+        <record model="account.account.template-account.tax.template" id="cuenta_603_72_iva16_compras">
+            <field name="account" ref="cuenta_603_72"/>
+            <field name="tax" ref="impuesto_iva16_compras"/>
+        </record>
+        <record model="account.account.template-account.tax.template" id="cuenta_603_72_ret_iva4_compras">
+            <field name="account" ref="cuenta_603_72"/>
+            <field name="tax" ref="impuesto_ret_iva4_compras"/>
+        </record>
+        <record model="account.account.template-account.tax.template" id="cuenta_603_75_iva16_compras">
+            <field name="account" ref="cuenta_603_75"/>
+            <field name="tax" ref="impuesto_iva16_compras"/>
+        </record>
+        <record model="account.account.template-account.tax.template" id="cuenta_604_34_iva16_compras">
+            <field name="account" ref="cuenta_604_34"/>
+            <field name="tax" ref="impuesto_iva16_compras"/>
+        </record>
+        <record model="account.account.template-account.tax.template" id="cuenta_604_34_ret_isr10_honorarios">
+            <field name="account" ref="cuenta_604_34"/>
+            <field name="tax" ref="impuesto_ret_isr10_honorarios"/>
+        </record>
+        <record model="account.account.template-account.tax.template" id="cuenta_604_34_ret_iva_compras">
+            <field name="account" ref="cuenta_604_34"/>
+            <field name="tax" ref="impuesto_ret_iva_compras"/>
+        </record>
+        <record model="account.account.template-account.tax.template" id="cuenta_604_38_iva16_compras">
+            <field name="account" ref="cuenta_604_38"/>
+            <field name="tax" ref="impuesto_iva16_compras"/>
+        </record>
+        <record model="account.account.template-account.tax.template" id="cuenta_604_45_iva16_compras">
+            <field name="account" ref="cuenta_604_45"/>
+            <field name="tax" ref="impuesto_iva16_compras"/>
+        </record>
+        <record model="account.account.template-account.tax.template" id="cuenta_604_45_ret_isr10_arrendamiento">
+            <field name="account" ref="cuenta_604_45"/>
+            <field name="tax" ref="impuesto_ret_isr10_arrendamiento"/>
+        </record>
+        <record model="account.account.template-account.tax.template" id="cuenta_604_45_ret_iva_compras">
+            <field name="account" ref="cuenta_604_45"/>
+            <field name="tax" ref="impuesto_ret_iva_compras"/>
+        </record>
+        <record model="account.account.template-account.tax.template" id="cuenta_604_46_iva16_compras">
+            <field name="account" ref="cuenta_604_46"/>
+            <field name="tax" ref="impuesto_iva16_compras"/>
+        </record>
+        <record model="account.account.template-account.tax.template" id="cuenta_604_48_iva16_compras">
+            <field name="account" ref="cuenta_604_48"/>
+            <field name="tax" ref="impuesto_iva16_compras"/>
+        </record>
+        <record model="account.account.template-account.tax.template" id="cuenta_604_50_iva16_compras">
+            <field name="account" ref="cuenta_604_50"/>
+            <field name="tax" ref="impuesto_iva16_compras"/>
+        </record>
+        <record model="account.account.template-account.tax.template" id="cuenta_604_52_iva16_compras">
+            <field name="account" ref="cuenta_604_52"/>
+            <field name="tax" ref="impuesto_iva16_compras"/>
+        </record>
+        <record model="account.account.template-account.tax.template" id="cuenta_604_53_iva16_compras">
+            <field name="account" ref="cuenta_604_53"/>
+            <field name="tax" ref="impuesto_iva16_compras"/>
+        </record>
+        <record model="account.account.template-account.tax.template" id="cuenta_604_54_iva16_compras">
+            <field name="account" ref="cuenta_604_54"/>
+            <field name="tax" ref="impuesto_iva16_compras"/>
+        </record>
+        <record model="account.account.template-account.tax.template" id="cuenta_604_55_iva16_compras">
+            <field name="account" ref="cuenta_604_55"/>
+            <field name="tax" ref="impuesto_iva16_compras"/>
+        </record>
+        <record model="account.account.template-account.tax.template" id="cuenta_604_56_iva16_compras">
+            <field name="account" ref="cuenta_604_56"/>
+            <field name="tax" ref="impuesto_iva16_compras"/>
+        </record>
+        <record model="account.account.template-account.tax.template" id="cuenta_604_57_iva16_compras">
+            <field name="account" ref="cuenta_604_57"/>
+            <field name="tax" ref="impuesto_iva16_compras"/>
+        </record>
+        <record model="account.account.template-account.tax.template" id="cuenta_604_61_iva16_compras">
+            <field name="account" ref="cuenta_604_61"/>
+            <field name="tax" ref="impuesto_iva16_compras"/>
+        </record>
+        <record model="account.account.template-account.tax.template" id="cuenta_604_72_iva16_compras">
+            <field name="account" ref="cuenta_604_72"/>
+            <field name="tax" ref="impuesto_iva16_compras"/>
+        </record>
+        <record model="account.account.template-account.tax.template" id="cuenta_604_72_ret_iva4_compras">
+            <field name="account" ref="cuenta_604_72"/>
+            <field name="tax" ref="impuesto_ret_iva4_compras"/>
+        </record>
+        <record model="account.account.template-account.tax.template" id="cuenta_604_75_iva16_compras">
+            <field name="account" ref="cuenta_604_75"/>
+            <field name="tax" ref="impuesto_iva16_compras"/>
+        </record>
+    </data>
+</tryton>

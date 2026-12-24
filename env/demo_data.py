@@ -14,8 +14,7 @@ conf_file, database = sys.argv[1], sys.argv[2]
 ENV_DIR = os.path.dirname(os.path.abspath(conf_file))
 config = pconfig.set_trytond(database, config_file=conf_file)
 
-from trytond.modules.account.tests.tools import (  # noqa: E402
-    create_chart, create_fiscalyear, create_tax, get_accounts)
+from trytond.modules.account.tests.tools import create_fiscalyear  # noqa: E402
 from trytond.modules.account_invoice.tests.tools import (  # noqa: E402
     set_fiscalyear_invoice_sequences)
 from trytond.modules.account_invoice_mx_cfdi.tests.tools import (  # noqa
@@ -25,7 +24,7 @@ from trytond.modules.company.tests.tools import (  # noqa: E402
 
 print("  activando módulos")
 Module = Model.get('ir.module')
-module, = Module.find([('name', '=', 'account_mx_electronic')])
+module, = Module.find([('name', '=', 'account_mx')])
 module.click('activate')
 Wizard('ir.module.activate_upgrade').execute('upgrade')
 
@@ -68,38 +67,31 @@ company.cancel_invoice_out = True
 company.save()
 
 print("  plan contable, ejercicio y secuencias")
-create_chart(company)
+Template = Model.get('account.account.template')
+template, = Template.find([
+        ('parent', '=', None),
+        ('name', 'like', 'Plan de cuentas de México%'),
+        ])
+create_chart = Wizard('account.create_chart')
+create_chart.execute('account')
+create_chart.form.account_template = template
+create_chart.form.company = company
+create_chart.execute('create_account')
+create_chart.execute('create_properties')  # con las cuentas propuestas
+Account = Model.get('account.account')
+
+
+def account(code):
+    found, = Account.find([('code', '=', code)])
+    return found
+
+
 fiscalyear = set_fiscalyear_invoice_sequences(create_fiscalyear())
 fiscalyear.click('create_period')
-accounts = get_accounts()
 AccountConfig = Model.get('account.configuration')
 account_config = AccountConfig(1)
 account_config.tax_rounding = 'line'
 account_config.save()
-
-print("  códigos agrupadores de las cuentas que usa la demo")
-CodigoAgrupador = Model.get('mx.sat.codigo_agrupador')
-for name, code in [('receivable', '105.01'), ('payable', '201.01'),
-        ('revenue', '401.01'), ('cash', '102.01'), ('tax', '208.01')]:
-    account = accounts[name]
-    account.mx_codigo_agrupador, = CodigoAgrupador.find(
-        [('code', '=', code)])
-    account.save()
-
-print("  impuestos")
-
-
-def tax(rate, name, impuesto):
-    t = create_tax(Decimal(rate))
-    t.name = t.description = name
-    t.mx_impuesto = sat('c_Impuesto', impuesto)
-    t.save()
-    return t
-
-
-iva16 = tax('.16', 'IVA 16%', '002')
-ret_isr = tax('-.10', 'Retención ISR 10%', '001')
-ret_iva = tax('-.106667', 'Retención IVA 2/3', '002')
 
 print("  clientes")
 cliente = Party(name='Universidad Robotica Española',
@@ -128,10 +120,10 @@ hour.save()
 
 def category(name, taxes):
     c = ProductCategory(name=name, accounting=True)
-    c.account_revenue = accounts['revenue']
-    c.account_expense = accounts['expense']
+    c.account_revenue = account('401.01')
+    c.account_expense = account('502.01')
     Tax = Model.get('account.tax')
-    c.customer_taxes.extend([Tax(t.id) for t in taxes])
+    c.customer_taxes.extend(Tax.find([('name', 'in', taxes)]))
     c.save()
     return c
 
@@ -148,8 +140,12 @@ def product(name, code, clave, uom, price, cat):
     return p
 
 
-servicios = category('Servicios profesionales', [iva16, ret_isr, ret_iva])
-bienes = category('Equipo de cómputo', [iva16])
+servicios = category('Servicios profesionales', [
+        'IVA 16% ventas',
+        'Retención ISR 10% de clientes',
+        'Retención IVA 2/3 de clientes',
+        ])
+bienes = category('Equipo de cómputo', ['IVA 16% ventas'])
 consultoria = product(
     'Consultoría TI', 'CONS-01', '80101507', hour, '850', servicios)
 laptop = product('Laptop 14"', 'LAP-14', '43211503', unit, '18500', bienes)
@@ -180,7 +176,7 @@ PaymentMethod = Model.get('account.invoice.payment.method')
 cash_journal, = Journal.find([('type', '=', 'cash')])
 transferencia = PaymentMethod(
     name='Transferencia', journal=cash_journal,
-    credit_account=accounts['cash'], debit_account=accounts['cash'],
+    credit_account=account('102.01'), debit_account=account('102.01'),
     mx_forma_pago=sat('c_FormaPago', '03'))
 transferencia.save()
 Pago = Model.get('mx.cfdi.pago')
@@ -198,6 +194,18 @@ for amount, stamp in [('20000', True), ('5000', False)]:
 f3 = invoice(publico, [(laptop, 1)],
     mx_forma_pago=sat('c_FormaPago', '04'))
 invoice(cliente, [(consultoria, 4), (laptop, 1)], post=False)
+
+print("  factura de honorarios de un proveedor")
+proveedor = Party(name='Contadora de ejemplo')
+proveedor.save()
+inv = Invoice(type='in', party=proveedor, invoice_date=dt.date.today())
+inv.mx_uuid_recibido = '5803EB8D-81CD-4557-8719-26632D2FA434'
+line = inv.lines.new()
+line.account = account('603.34')  # propone IVA y retenciones
+line.description = 'Honorarios contables'
+line.quantity = 1
+line.unit_price = Decimal('5000')
+inv.click('post')
 
 out = os.path.join(ENV_DIR, 'output')
 for inv in (f1, f2, f3):

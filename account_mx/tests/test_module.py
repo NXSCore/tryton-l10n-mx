@@ -1,0 +1,113 @@
+# This file is part of account_mx.  The COPYRIGHT file at the
+# top level of this repository contains the full copyright notices and
+# license terms.
+from trytond.modules.account.tests import create_chart
+from trytond.modules.account_mx_electronic.account import naturaleza
+from trytond.modules.company.tests import (
+    CompanyTestMixin, create_company, set_company)
+from trytond.pool import Pool
+from trytond.tests.test_tryton import ModuleTestCase, with_transaction
+
+
+class AccountMxTestCase(CompanyTestMixin, ModuleTestCase):
+    "Test Account MX module"
+    module = 'account_mx'
+
+    @with_transaction()
+    def test_template(self):
+        "El plan tiene todos los códigos agrupadores que usa una empresa"
+        pool = Pool()
+        Code = pool.get('mx.sat.codigo_agrupador')
+        Template = pool.get('account.account.template')
+        ModelData = pool.get('ir.model.data')
+        root = ModelData.get_id('account_mx', 'plan_sat')
+        templates = Template.search([('parent', 'child_of', [root])])
+        by_code = {t.code: t for t in templates if t.code}
+        codes = {c.code: c.name for c in Code.search([])}
+
+        self.assertEqual(len(by_code), len(templates) - 1)
+        self.assertEqual(set(codes) - set(by_code), {'000'})
+        self.assertEqual(set(by_code) - set(codes), set())
+        for code, template in by_code.items():
+            with self.subTest(code=code):
+                self.assertEqual(template.name, codes[code])
+                if template.mx_codigo_agrupador:
+                    self.assertEqual(template.mx_codigo_agrupador.code, code)
+                # Solo se registra en las subcuentas
+                self.assertEqual(bool(template.type), not template.childs)
+                if template.type:
+                    self.assertTrue(template.mx_codigo_agrupador)
+                    self.assertFalse(template.type.childs)
+                    self.assertEqual(template.type.statement, {
+                            '1': 'balance', '2': 'balance', '3': 'balance',
+                            '8': 'off-balance'}.get(code[0], 'income'))
+                    self.assertEqual(
+                        bool(template.type.assets), code[0] == '1')
+
+    @with_transaction()
+    def test_create_chart(self):
+        "Crea y actualiza el plan de una empresa"
+        pool = Pool()
+        Account = pool.get('account.account')
+        Tax = pool.get('account.tax')
+        TaxCode = pool.get('account.tax.code')
+        TaxRule = pool.get('account.tax.rule')
+        Code = pool.get('mx.sat.code')
+        Configuration = pool.get('account.configuration')
+        UpdateChart = pool.get('account.update_chart', type='wizard')
+        company = create_company()
+        with set_company(company):
+            create_chart(company, chart='account_mx.plan_sat')
+
+            config = Configuration(1)
+            self.assertEqual(
+                config.default_account_receivable.code, '105.01')
+            self.assertEqual(config.default_account_payable.code, '201.01')
+            self.assertEqual(
+                config.default_category_account_revenue.code, '401.01')
+            self.assertEqual(
+                config.default_category_account_expense.code, '502.01')
+            self.assertEqual(
+                config.currency_exchange_debit_account.code, '701.01')
+            bank, = Account.search([('code', '=', '102.01')])
+            self.assertEqual(bank.mx_codigo_agrupador.code, '102.01')
+            self.assertEqual(bank.name, 'Bancos nacionales')
+            fees, = Account.search([('code', '=', '603.34')])
+            self.assertEqual(
+                sorted(t.rate for t in fees.taxes),
+                sorted(t.rate for t in Tax.search([
+                            ('name', 'in', [
+                                    'IVA 16% compras',
+                                    'Retención ISR 10% honorarios',
+                                    'Retención IVA 2/3 a proveedores',
+                                    ])])))
+            self.assertEqual(TaxRule.search([], count=True), 3)
+            self.assertTrue(TaxCode.search([]))
+            count = Account.search([], count=True)
+
+            # Sin catálogos del SAT los impuestos quedan sin clave;
+            # al actualizar el plan se completa
+            taxes = Tax.search([])
+            self.assertEqual({t.mx_impuesto for t in taxes}, {None})
+            self.assertEqual(
+                {t.mx_tipo_factor for t in taxes}, {'Tasa', 'Exento'})
+            Code.create([{
+                        'catalog': 'c_Impuesto', 'code': c, 'name': n}
+                    for c, n in [('001', 'ISR'), ('002', 'IVA')]])
+            session_id, _, _ = UpdateChart.create()
+            update = UpdateChart(session_id)
+            update.start.account, = Account.search([('parent', '=', None)])
+            update.transition_update()
+            for tax in Tax.search([]):
+                self.assertEqual(tax.mx_impuesto.code,
+                    '001' if 'ISR' in tax.name else '002')
+            self.assertEqual(Account.search([], count=True), count)
+
+    def test_naturaleza_orden(self):
+        "La contracuenta de las cuentas de orden es acreedora"
+        self.assertEqual(naturaleza('801.01'), 'D')
+        self.assertEqual(naturaleza('801.02'), 'A')
+        self.assertEqual(naturaleza('899.02'), 'A')
+
+
+del ModuleTestCase
