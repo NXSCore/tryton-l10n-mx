@@ -1,0 +1,22 @@
+<?xml version="1.0"?>
+<form>
+    <label name="company"/>
+    <field name="company"/>
+    <label name="date"/>
+    <field name="date"/>
+    <label name="invoice"/>
+    <field name="invoice"/>
+    <label name="payment_date"/>
+    <field name="payment_date"/>
+    <label name="party"/>
+    <field name="party"/>
+    <label name="move"/>
+    <field name="move"/>
+    <label name="tax"/>
+    <field name="tax"/>
+    <newline/>
+    <label name="base"/>
+    <field name="base"/>
+    <label name="amount"/>
+    <field name="amount"/>
+</form>

@@ -1,8 +1,80 @@
 # This file is part of account_mx.  The COPYRIGHT file at the
 # top level of this repository contains the full copyright notices and
 # license terms.
+from trytond.model import fields
 from trytond.pool import Pool, PoolMeta
+from trytond.pyson import Eval
 from trytond.transaction import Transaction
+
+
+class TaxTemplate(metaclass=PoolMeta):
+    __name__ = 'account.tax.template'
+    mx_cash_account = fields.Many2One(
+        'account.account.template', "Cuenta al cobrar o pagar")
+    mx_archived = fields.Boolean(
+        "Crear archivado",
+        help="El impuesto se crea inactivo; cada empresa activa los que usa.")
+
+    def _get_tax_value(self, tax=None):
+        values = super()._get_tax_value(tax=tax)
+        if tax:
+            # Cada empresa decide qué impuestos tiene activos
+            values.pop('active', None)
+        elif self.mx_archived:
+            values['active'] = False
+        return values
+
+    @classmethod
+    def create_tax(
+            cls, account_id, company_id, template2account, template2tax=None):
+        pool = Pool()
+        Tax = pool.get('account.tax')
+        if template2tax is None:
+            template2tax = {}
+        super().create_tax(
+            account_id, company_id, template2account,
+            template2tax=template2tax)
+        Tax._mx_update_cash_account(template2account, template2tax)
+
+
+class Tax(metaclass=PoolMeta):
+    __name__ = 'account.tax'
+    mx_cash_account = fields.Many2One(
+        'account.account', "Cuenta al cobrar o pagar",
+        domain=[
+            ('company', '=', Eval('company', -1)),
+            ('type', '!=', None),
+            ('closed', '!=', True),
+            ],
+        help="Al cobrar o pagar la factura, el impuesto se traspasa a esta "
+        "cuenta. Si está vacía no se traspasa ni se informa.")
+
+    @classmethod
+    def update_tax(cls, company_id, template2account, template2tax=None):
+        if template2tax is None:
+            template2tax = {}
+        super().update_tax(
+            company_id, template2account, template2tax=template2tax)
+        cls._mx_update_cash_account(template2account, template2tax)
+
+    @classmethod
+    def _mx_update_cash_account(cls, template2account, template2tax):
+        pool = Pool()
+        Template = pool.get('account.tax.template')
+        taxes = []
+        for template, tax in zip(
+                Template.browse(template2tax.keys()),
+                cls.browse(template2tax.values())):
+            if tax.template_override:
+                continue
+            account = (
+                template2account.get(template.mx_cash_account.id)
+                if template.mx_cash_account else None)
+            if account != (
+                    tax.mx_cash_account.id if tax.mx_cash_account else None):
+                tax.mx_cash_account = account
+                taxes.append(tax)
+        cls.save(taxes)
 
 
 class CreateChart(metaclass=PoolMeta):

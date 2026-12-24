@@ -1,0 +1,8 @@
+<?xml version="1.0"?>
+<tree>
+    <field name="company" expand="1" optional="1"/>
+    <field name="type"/>
+    <field name="tax" expand="2"/>
+    <field name="base"/>
+    <field name="amount"/>
+</tree>

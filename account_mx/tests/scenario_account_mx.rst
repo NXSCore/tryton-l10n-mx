@@ -87,7 +87,7 @@ Fees invoice gets the VAT and withholding taxes from its account::
     ...     ('119.01', Decimal('160.00'), Decimal(0)),
     ...     ('201.01', Decimal(0), Decimal('953.33')),
     ...     ('216.04', Decimal(0), Decimal('100.00')),
-    ...     ('216.10', Decimal(0), Decimal('106.67')),
+    ...     ('216.10.02', Decimal(0), Decimal('106.67')),
     ...     ('603.34', Decimal('1000.00'), Decimal(0))]
     True
 
@@ -128,7 +128,7 @@ Export the chart and the trial balance to the SAT::
     ...         return etree.fromstring(archive.read(name))
     >>> root = export('catalogo')
     >>> len(root)
-    1067
+    1076
     >>> levels = {n.get('NumCta'): (
     ...         n.get('Nivel'), n.get('SubCtaDe'), n.get('Natur'))
     ...     for n in root}

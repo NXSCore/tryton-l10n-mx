@@ -6,7 +6,7 @@
 |---|---|
 | `account_invoice_mx_cfdi` | Genera, sella, timbra, cancela e imprime el CFDI 4.0 de las facturas de cliente y sus complementos de pago 2.0 (REP). Timbra con **Finkok** o con un PAC simulado para demostraciones. |
 | `account_mx_electronic` | Contabilidad electrónica del SAT (Anexo 24, versión 1.3): catálogo de cuentas, balanza, pólizas y auxiliar de cuentas. Necesita el anterior. |
-| `account_mx` | Plan de cuentas basado en el código agrupador del SAT, con impuestos de IVA e ISR, reglas de impuestos y estados financieros. Necesita los dos anteriores. |
+| `account_mx` | Plan de cuentas basado en el código agrupador del SAT, con catálogo de impuestos (IVA, ISR, IEPS y locales), traspaso del IVA al cobrar o pagar y estados financieros. Necesita los dos anteriores. |
 
 ## Requisitos
 
@@ -104,13 +104,17 @@ Es para una empresa que todavía no tiene plan de cuentas: no sustituye ni convi
   subcuentas (102.01); las de mayor (102) solo suman. Agrega tus propias cuentas, por ejemplo una por
   banco, debajo de la de mayor y con el código agrupador que les toque.
 - **IVA:** ventas y compras al 16 %, 8 % (región fronteriza), 0 % y exento. **Retenciones:** ISR 10 % y
-  1.25 % (RESICO), IVA 2/3 y 4 % (autotransporte). No incluye IEPS ni IVA de importación.
+  1.25 % (RESICO), IVA 2/3 y 4 % (autotransporte). No incluye IVA de importación.
+- **Impuestos archivados:** otros 128 vienen creados pero inactivos, para activar solo los que uses en
+  Contabilidad → Configuración → Impuestos (busca con «Activo: No»): IEPS por tasa y bebidas
+  saborizadas por litro, ISR 20 %, IVA 16 % (desperdicios) y 5.3333 % (frontera), 5 al millar,
+  cedulares de Guanajuato, Nayarit, Durango y Morelos, e impuesto sobre hospedaje por estado.
+  Actualizar el plan respeta los que hayas activado o desactivado.
+- El IEPS forma parte de la base del IVA: ponlos juntos en la línea de la factura.
 - Honorarios, arrendamiento, fletes y otros gastos ya proponen sus impuestos y retenciones.
 - Reglas de impuestos para región fronteriza y exportación; se asignan en cada tercero.
-- El IVA de las facturas se registra como no cobrado (209.01) o pendiente de pago (119.01). El traspaso
-  a 208.01 y 118.01 al cobrar o pagar **todavía es manual**.
 - Los códigos de impuestos suman lo facturado en el periodo, no lo cobrado o pagado. Sirven para
-  conciliar, no como cálculo directo de la declaración de IVA.
+  conciliar; para la declaración usa el reporte de impuestos cobrados y pagados.
 - Pide a tu contador que revise las cuentas y tasas antes de usarlo en producción.
 
 ## Uso
@@ -122,6 +126,32 @@ Es para una empresa que todavía no tiene plan de cuentas: no sustituye ni convi
 - Para cancelar, elige el motivo del SAT y cancela la factura. Si falta la aceptación del receptor,
   queda en «Cancelación pendiente» hasta que el SAT confirme.
 - El PDF con código QR sale del menú de impresión, reporte «CFDI».
+
+### IVA cobrado y pagado
+
+El IVA de una factura se registra como no cobrado (209.01) o pendiente de pago (119.01). Al registrar
+el cobro o el pago se contabiliza solo un asiento que traspasa la parte proporcional a 208.01 o
+118.01. Lo mismo pasa con el IEPS, el IVA retenido y el impuesto sobre hospedaje.
+
+- Contabilidad → Informes → «Impuestos cobrados y pagados» da la base y el impuesto por tasa en el
+  periodo, incluidos 0 % y exento. «Impuestos cobrados y pagados por factura» da el detalle.
+- Si reviertes un cobro y lo quitas de la factura, se registra el asiento contrario.
+- Si el periodo del pago ya está cerrado, el traspaso se registra con la fecha de hoy.
+- La cuenta de destino se define en cada impuesto, en «Cuenta al cobrar o pagar».
+- **Si ya usabas el plan de cuentas**, actualízalo desde la plantilla para que tome esas cuentas. Las
+  facturas ya cobradas se traspasan al usar «Procesar» en cada una; si ya hiciste esos asientos a
+  mano, no la uses, porque se duplicarían.
+
+Ten en cuenta:
+
+- En facturas en moneda extranjera el IVA se traspasa al tipo de cambio de la factura, no al del pago.
+- Todo lo que salda la factura cuenta como cobro, también un ajuste o castigo.
+
+### Impuestos locales
+
+Marca «Impuesto local» en el impuesto para que el CFDI lo lleve en el complemento de impuestos locales, como
+en el hospedaje, los cedulares o el 5 al millar. Debe ser un porcentaje, y no se admite en facturas a
+público en general. Las tasas locales cambian cada año: confírmalas con tu contador.
 
 ### Complementos de pago (facturas PPD)
 
@@ -191,8 +221,8 @@ De estos módulos:
 - Complementos de pago en una moneda distinta a la de la factura
 - Factura global que agrupe varias ventas (hoy cada factura a público en general lleva su propio CFDI)
 - Descuentos y comercio exterior
-- Traspaso automático del IVA al cobrar o pagar
-- IEPS e IVA de importación en el plan de cuentas
+- IVA de importación en el plan de cuentas
+- IVA de facturas en moneda extranjera al tipo de cambio del pago
 - Datos bancarios en las pólizas y auxiliar de folios
 - Empaquetado para instalar con `pip` y traducciones
 

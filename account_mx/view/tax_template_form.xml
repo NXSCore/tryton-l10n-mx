@@ -1,0 +1,10 @@
+<?xml version="1.0"?>
+<data>
+    <xpath expr="//field[@name='credit_note_account']" position="after">
+        <newline/>
+        <label name="mx_cash_account"/>
+        <field name="mx_cash_account"/>
+        <label name="mx_archived"/>
+        <field name="mx_archived"/>
+    </xpath>
+</data>

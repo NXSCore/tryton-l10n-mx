@@ -1,0 +1,16 @@
+<?xml version="1.0"?>
+<!-- This file is part of account_mx.  The COPYRIGHT file at the top level of
+this repository contains the full copyright notices and license terms. -->
+<tryton>
+    <data>
+        <record model="ir.message" id="msg_tax_cash_copy">
+            <field name="text">Los impuestos cobrados o pagados no se pueden copiar.</field>
+        </record>
+        <record model="ir.message" id="msg_tax_cash_received">
+            <field name="text">Impuestos cobrados, factura %(invoice)s - %(party)s</field>
+        </record>
+        <record model="ir.message" id="msg_tax_cash_paid">
+            <field name="text">Impuestos pagados, factura %(invoice)s - %(party)s</field>
+        </record>
+    </data>
+</tryton>

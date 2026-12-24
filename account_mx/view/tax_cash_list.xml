@@ -1,0 +1,11 @@
+<?xml version="1.0"?>
+<tree>
+    <field name="company" expand="1" optional="1"/>
+    <field name="date"/>
+    <field name="invoice" expand="1"/>
+    <field name="party" expand="2"/>
+    <field name="tax" expand="2"/>
+    <field name="base" sum="1"/>
+    <field name="amount" sum="1"/>
+    <field name="move" optional="1"/>
+</tree>

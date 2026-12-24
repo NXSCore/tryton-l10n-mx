@@ -22,10 +22,18 @@ class AccountMxTestCase(CompanyTestMixin, ModuleTestCase):
         ModelData = pool.get('ir.model.data')
         root = ModelData.get_id('account_mx', 'plan_sat')
         templates = Template.search([('parent', 'child_of', [root])])
-        by_code = {t.code: t for t in templates if t.code}
+        # Las de tercer nivel son desgloses propios
+        by_code = {
+            t.code: t for t in templates if t.code and len(t.code) <= 6}
+        detail = [t for t in templates if t.code and len(t.code) > 6]
+        for template in detail:
+            self.assertEqual(
+                template.mx_codigo_agrupador,
+                template.parent.mx_codigo_agrupador)
         codes = {c.code: c.name for c in Code.search([])}
 
-        self.assertEqual(len(by_code), len(templates) - 1)
+        self.assertEqual(
+            len(by_code), len(templates) - len(detail) - 1)
         self.assertEqual(set(codes) - set(by_code), {'000'})
         self.assertEqual(set(by_code) - set(codes), set())
         for code, template in by_code.items():
@@ -34,7 +42,9 @@ class AccountMxTestCase(CompanyTestMixin, ModuleTestCase):
                 if template.mx_codigo_agrupador:
                     self.assertEqual(template.mx_codigo_agrupador.code, code)
                 # Solo se registra en las subcuentas
-                self.assertEqual(bool(template.type), not template.childs)
+                self.assertEqual(
+                    bool(template.type),
+                    all(c in detail for c in template.childs))
                 if template.type:
                     self.assertTrue(template.mx_codigo_agrupador)
                     self.assertFalse(template.type.childs)
@@ -87,20 +97,43 @@ class AccountMxTestCase(CompanyTestMixin, ModuleTestCase):
 
             # Sin catálogos del SAT los impuestos quedan sin clave;
             # al actualizar el plan se completa
-            taxes = Tax.search([])
+            taxes = Tax.search([('active', 'in', [True, False])])
+            self.assertEqual(len(taxes), 145)
+            self.assertEqual(len([t for t in taxes if t.active]), 17)
+            for tax in taxes:
+                self.assertEqual(
+                    tax.mx_cash_account.template,
+                    tax.template.mx_cash_account)
+            ish, = [t for t in taxes if t.name == 'ISH Jalisco 5% ventas']
+            self.assertTrue(ish.mx_local)
+            ish.active = True
+            ish.save()
+            vat, = Tax.search([('name', '=', 'IVA 8% compras '
+                        '(región fronteriza)')])
+            vat.active = False
+            vat.save()
             self.assertEqual({t.mx_impuesto for t in taxes}, {None})
             self.assertEqual(
-                {t.mx_tipo_factor for t in taxes}, {'Tasa', 'Exento'})
+                {t.mx_tipo_factor for t in taxes},
+                {'Tasa', 'Cuota', 'Exento'})
             Code.create([{
                         'catalog': 'c_Impuesto', 'code': c, 'name': n}
-                    for c, n in [('001', 'ISR'), ('002', 'IVA')]])
+                    for c, n in [('001', 'ISR'), ('002', 'IVA'), ('003', 'IEPS')]])
             session_id, _, _ = UpdateChart.create()
             update = UpdateChart(session_id)
             update.start.account, = Account.search([('parent', '=', None)])
             update.transition_update()
-            for tax in Tax.search([]):
-                self.assertEqual(tax.mx_impuesto.code,
-                    '001' if 'ISR' in tax.name else '002')
+            taxes = Tax.search([('active', 'in', [True, False])])
+            self.assertEqual(len(taxes), 145)
+            for tax in taxes:
+                code = tax.template.mx_impuesto
+                if code == 'local':
+                    self.assertTrue(tax.mx_local)
+                else:
+                    self.assertEqual(tax.mx_impuesto.code, code)
+            # Actualizar respeta los impuestos que activó la empresa
+            self.assertTrue(Tax(ish.id).active)
+            self.assertFalse(Tax(vat.id).active)
             self.assertEqual(Account.search([], count=True), count)
 
     def test_naturaleza_orden(self):
