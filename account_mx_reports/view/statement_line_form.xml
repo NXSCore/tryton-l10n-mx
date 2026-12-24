@@ -1,0 +1,35 @@
+<?xml version="1.0"?>
+<!-- This file is part of account_mx_reports.  The COPYRIGHT file at the top level of
+this repository contains the full copyright notices and license terms. -->
+<form>
+    <label name="statement"/>
+    <field name="statement"/>
+    <label name="sequence"/>
+    <field name="sequence"/>
+    <label name="name"/>
+    <field name="name"/>
+    <label name="code"/>
+    <field name="code"/>
+    <label name="type"/>
+    <field name="type"/>
+    <label name="level"/>
+    <field name="level"/>
+    <label name="measure"/>
+    <field name="measure"/>
+    <label name="sign"/>
+    <field name="sign"/>
+    <label name="codes"/>
+    <field name="codes"/>
+    <label name="result"/>
+    <field name="result"/>
+    <label name="counterpart_codes"/>
+    <field name="counterpart_codes"/>
+    <newline/>
+    <label name="formula"/>
+    <field name="formula" colspan="3"/>
+    <label name="show"/>
+    <field name="show"/>
+    <label name="total"/>
+    <field name="total"/>
+    <field name="accounts" colspan="4"/>
+</form>

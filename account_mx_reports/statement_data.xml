@@ -1,0 +1,1265 @@
+<?xml version="1.0"?>
+<!-- This file is part of account_mx_reports.  The COPYRIGHT file at the top level of
+this repository contains the full copyright notices and license terms. -->
+<tryton>
+    <data noupdate="1">
+        <record model="account.mx.statement" id="statement_position">
+            <field name="name">Statement of Financial Position</field>
+            <field name="kind">position</field>
+            <field name="at_date" eval="True"/>
+            <field name="percentage_code">A</field>
+        </record>
+        <record model="account.mx.statement.line" id="statement_position_line_title_1">
+            <field name="statement" ref="statement_position"/>
+            <field name="sequence" eval="10"/>
+            <field name="name">Assets</field>
+            <field name="type">title</field>
+            <field name="level" eval="0"/>
+        </record>
+        <record model="account.mx.statement.line" id="statement_position_line_title_2">
+            <field name="statement" ref="statement_position"/>
+            <field name="sequence" eval="20"/>
+            <field name="name">Current assets</field>
+            <field name="type">title</field>
+            <field name="level" eval="1"/>
+        </record>
+        <record model="account.mx.statement.line" id="statement_position_line_cash">
+            <field name="statement" ref="statement_position"/>
+            <field name="sequence" eval="30"/>
+            <field name="name">Cash and cash equivalents</field>
+            <field name="type">accounts</field>
+            <field name="level" eval="2"/>
+            <field name="code">CASH</field>
+            <field name="codes">101-103</field>
+            <field name="measure">closing</field>
+            <field name="sign">debit</field>
+        </record>
+        <record model="account.mx.statement.line" id="statement_position_line_instr">
+            <field name="statement" ref="statement_position"/>
+            <field name="sequence" eval="40"/>
+            <field name="name">Financial instruments</field>
+            <field name="type">accounts</field>
+            <field name="level" eval="2"/>
+            <field name="code">INSTR</field>
+            <field name="codes">104</field>
+            <field name="measure">closing</field>
+            <field name="sign">debit</field>
+        </record>
+        <record model="account.mx.statement.line" id="statement_position_line_cust">
+            <field name="statement" ref="statement_position"/>
+            <field name="sequence" eval="50"/>
+            <field name="name">Customers, net</field>
+            <field name="type">accounts</field>
+            <field name="level" eval="2"/>
+            <field name="code">CUST</field>
+            <field name="codes">105, 108</field>
+            <field name="measure">closing</field>
+            <field name="sign">debit</field>
+        </record>
+        <record model="account.mx.statement.line" id="statement_position_line_orec">
+            <field name="statement" ref="statement_position"/>
+            <field name="sequence" eval="60"/>
+            <field name="name">Other receivables</field>
+            <field name="type">accounts</field>
+            <field name="level" eval="2"/>
+            <field name="code">OREC</field>
+            <field name="codes">106-107</field>
+            <field name="measure">closing</field>
+            <field name="sign">debit</field>
+        </record>
+        <record model="account.mx.statement.line" id="statement_position_line_trec">
+            <field name="statement" ref="statement_position"/>
+            <field name="sequence" eval="70"/>
+            <field name="name">Recoverable taxes</field>
+            <field name="type">accounts</field>
+            <field name="level" eval="2"/>
+            <field name="code">TREC</field>
+            <field name="codes">110-114, 118-119</field>
+            <field name="measure">closing</field>
+            <field name="sign">debit</field>
+        </record>
+        <record model="account.mx.statement.line" id="statement_position_line_inv">
+            <field name="statement" ref="statement_position"/>
+            <field name="sequence" eval="80"/>
+            <field name="name">Inventories, net</field>
+            <field name="type">accounts</field>
+            <field name="level" eval="2"/>
+            <field name="code">INV</field>
+            <field name="codes">115-117</field>
+            <field name="measure">closing</field>
+            <field name="sign">debit</field>
+        </record>
+        <record model="account.mx.statement.line" id="statement_position_line_prep">
+            <field name="statement" ref="statement_position"/>
+            <field name="sequence" eval="90"/>
+            <field name="name">Prepayments</field>
+            <field name="type">accounts</field>
+            <field name="level" eval="2"/>
+            <field name="code">PREP</field>
+            <field name="codes">109, 120</field>
+            <field name="measure">closing</field>
+            <field name="sign">debit</field>
+        </record>
+        <record model="account.mx.statement.line" id="statement_position_line_oca">
+            <field name="statement" ref="statement_position"/>
+            <field name="sequence" eval="100"/>
+            <field name="name">Other current assets</field>
+            <field name="type">accounts</field>
+            <field name="level" eval="2"/>
+            <field name="code">OCA</field>
+            <field name="codes">121</field>
+            <field name="measure">closing</field>
+            <field name="sign">debit</field>
+        </record>
+        <record model="account.mx.statement.line" id="statement_position_line_ca">
+            <field name="statement" ref="statement_position"/>
+            <field name="sequence" eval="110"/>
+            <field name="name">Total current assets</field>
+            <field name="type">formula</field>
+            <field name="level" eval="1"/>
+            <field name="code">CA</field>
+            <field name="formula">CASH + INSTR + CUST + OREC + TREC + INV + PREP + OCA</field>
+            <field name="total" eval="True"/>
+        </record>
+        <record model="account.mx.statement.line" id="statement_position_line_title_12">
+            <field name="statement" ref="statement_position"/>
+            <field name="sequence" eval="120"/>
+            <field name="name">Non-current assets</field>
+            <field name="type">title</field>
+            <field name="level" eval="1"/>
+        </record>
+        <record model="account.mx.statement.line" id="statement_position_line_ppe">
+            <field name="statement" ref="statement_position"/>
+            <field name="sequence" eval="130"/>
+            <field name="name">Property, plant and equipment, net</field>
+            <field name="type">accounts</field>
+            <field name="level" eval="2"/>
+            <field name="code">PPE</field>
+            <field name="codes">151-172</field>
+            <field name="measure">closing</field>
+            <field name="sign">debit</field>
+        </record>
+        <record model="account.mx.statement.line" id="statement_position_line_intg">
+            <field name="statement" ref="statement_position"/>
+            <field name="sequence" eval="140"/>
+            <field name="name">Intangible assets and deferred charges, net</field>
+            <field name="type">accounts</field>
+            <field name="level" eval="2"/>
+            <field name="code">INTG</field>
+            <field name="codes">173-183</field>
+            <field name="measure">closing</field>
+            <field name="sign">debit</field>
+        </record>
+        <record model="account.mx.statement.line" id="statement_position_line_lrec">
+            <field name="statement" ref="statement_position"/>
+            <field name="sequence" eval="150"/>
+            <field name="name">Long-term receivables and deposits</field>
+            <field name="type">accounts</field>
+            <field name="level" eval="2"/>
+            <field name="code">LREC</field>
+            <field name="codes">184, 186</field>
+            <field name="measure">closing</field>
+            <field name="sign">debit</field>
+        </record>
+        <record model="account.mx.statement.line" id="statement_position_line_dta">
+            <field name="statement" ref="statement_position"/>
+            <field name="sequence" eval="160"/>
+            <field name="name">Deferred taxes and profit sharing</field>
+            <field name="type">accounts</field>
+            <field name="level" eval="2"/>
+            <field name="code">DTA</field>
+            <field name="codes">185, 187</field>
+            <field name="measure">closing</field>
+            <field name="sign">debit</field>
+        </record>
+        <record model="account.mx.statement.line" id="statement_position_line_pinv">
+            <field name="statement" ref="statement_position"/>
+            <field name="sequence" eval="170"/>
+            <field name="name">Permanent investments, net</field>
+            <field name="type">accounts</field>
+            <field name="level" eval="2"/>
+            <field name="code">PINV</field>
+            <field name="codes">188-189</field>
+            <field name="measure">closing</field>
+            <field name="sign">debit</field>
+        </record>
+        <record model="account.mx.statement.line" id="statement_position_line_onca">
+            <field name="statement" ref="statement_position"/>
+            <field name="sequence" eval="180"/>
+            <field name="name">Other non-current assets</field>
+            <field name="type">accounts</field>
+            <field name="level" eval="2"/>
+            <field name="code">ONCA</field>
+            <field name="codes">190-191</field>
+            <field name="measure">closing</field>
+            <field name="sign">debit</field>
+        </record>
+        <record model="account.mx.statement.line" id="statement_position_line_nca">
+            <field name="statement" ref="statement_position"/>
+            <field name="sequence" eval="190"/>
+            <field name="name">Total non-current assets</field>
+            <field name="type">formula</field>
+            <field name="level" eval="1"/>
+            <field name="code">NCA</field>
+            <field name="formula">PPE + INTG + LREC + DTA + PINV + ONCA</field>
+            <field name="total" eval="True"/>
+        </record>
+        <record model="account.mx.statement.line" id="statement_position_line_a">
+            <field name="statement" ref="statement_position"/>
+            <field name="sequence" eval="200"/>
+            <field name="name">Total assets</field>
+            <field name="type">formula</field>
+            <field name="level" eval="0"/>
+            <field name="code">A</field>
+            <field name="formula">CA + NCA</field>
+            <field name="total" eval="True"/>
+        </record>
+        <record model="account.mx.statement.line" id="statement_position_line_title_21">
+            <field name="statement" ref="statement_position"/>
+            <field name="sequence" eval="210"/>
+            <field name="name">Liabilities</field>
+            <field name="type">title</field>
+            <field name="level" eval="0"/>
+        </record>
+        <record model="account.mx.statement.line" id="statement_position_line_title_22">
+            <field name="statement" ref="statement_position"/>
+            <field name="sequence" eval="220"/>
+            <field name="name">Current liabilities</field>
+            <field name="type">title</field>
+            <field name="level" eval="1"/>
+        </record>
+        <record model="account.mx.statement.line" id="statement_position_line_supp">
+            <field name="statement" ref="statement_position"/>
+            <field name="sequence" eval="230"/>
+            <field name="name">Suppliers</field>
+            <field name="type">accounts</field>
+            <field name="level" eval="2"/>
+            <field name="code">SUPP</field>
+            <field name="codes">201</field>
+            <field name="measure">closing</field>
+            <field name="sign">credit</field>
+        </record>
+        <record model="account.mx.statement.line" id="statement_position_line_pay">
+            <field name="statement" ref="statement_position"/>
+            <field name="sequence" eval="240"/>
+            <field name="name">Accounts payable and other creditors</field>
+            <field name="type">accounts</field>
+            <field name="level" eval="2"/>
+            <field name="code">PAY</field>
+            <field name="codes">202, 204-205, 217</field>
+            <field name="measure">closing</field>
+            <field name="sign">credit</field>
+        </record>
+        <record model="account.mx.statement.line" id="statement_position_line_adv">
+            <field name="statement" ref="statement_position"/>
+            <field name="sequence" eval="250"/>
+            <field name="name">Advances from customers</field>
+            <field name="type">accounts</field>
+            <field name="level" eval="2"/>
+            <field name="code">ADV</field>
+            <field name="codes">203, 206</field>
+            <field name="measure">closing</field>
+            <field name="sign">credit</field>
+        </record>
+        <record model="account.mx.statement.line" id="statement_position_line_tpay">
+            <field name="statement" ref="statement_position"/>
+            <field name="sequence" eval="260"/>
+            <field name="name">Taxes and contributions payable</field>
+            <field name="type">accounts</field>
+            <field name="level" eval="2"/>
+            <field name="code">TPAY</field>
+            <field name="codes">207-209, 211-213, 216</field>
+            <field name="measure">closing</field>
+            <field name="sign">credit</field>
+        </record>
+        <record model="account.mx.statement.line" id="statement_position_line_sal">
+            <field name="statement" ref="statement_position"/>
+            <field name="sequence" eval="270"/>
+            <field name="name">Salaries payable</field>
+            <field name="type">accounts</field>
+            <field name="level" eval="2"/>
+            <field name="code">SAL</field>
+            <field name="codes">210</field>
+            <field name="measure">closing</field>
+            <field name="sign">credit</field>
+        </record>
+        <record model="account.mx.statement.line" id="statement_position_line_ptup">
+            <field name="statement" ref="statement_position"/>
+            <field name="sequence" eval="280"/>
+            <field name="name">Employee profit sharing payable</field>
+            <field name="type">accounts</field>
+            <field name="level" eval="2"/>
+            <field name="code">PTUP</field>
+            <field name="codes">215</field>
+            <field name="measure">closing</field>
+            <field name="sign">credit</field>
+        </record>
+        <record model="account.mx.statement.line" id="statement_position_line_divp">
+            <field name="statement" ref="statement_position"/>
+            <field name="sequence" eval="290"/>
+            <field name="name">Dividends payable</field>
+            <field name="type">accounts</field>
+            <field name="level" eval="2"/>
+            <field name="code">DIVP</field>
+            <field name="codes">214</field>
+            <field name="measure">closing</field>
+            <field name="sign">credit</field>
+        </record>
+        <record model="account.mx.statement.line" id="statement_position_line_ocl">
+            <field name="statement" ref="statement_position"/>
+            <field name="sequence" eval="300"/>
+            <field name="name">Other current liabilities</field>
+            <field name="type">accounts</field>
+            <field name="level" eval="2"/>
+            <field name="code">OCL</field>
+            <field name="codes">218</field>
+            <field name="measure">closing</field>
+            <field name="sign">credit</field>
+        </record>
+        <record model="account.mx.statement.line" id="statement_position_line_cl">
+            <field name="statement" ref="statement_position"/>
+            <field name="sequence" eval="310"/>
+            <field name="name">Total current liabilities</field>
+            <field name="type">formula</field>
+            <field name="level" eval="1"/>
+            <field name="code">CL</field>
+            <field name="formula">SUPP + PAY + ADV + TPAY + SAL + PTUP + DIVP + OCL</field>
+            <field name="total" eval="True"/>
+        </record>
+        <record model="account.mx.statement.line" id="statement_position_line_title_32">
+            <field name="statement" ref="statement_position"/>
+            <field name="sequence" eval="320"/>
+            <field name="name">Non-current liabilities</field>
+            <field name="type">title</field>
+            <field name="level" eval="1"/>
+        </record>
+        <record model="account.mx.statement.line" id="statement_position_line_lpay">
+            <field name="statement" ref="statement_position"/>
+            <field name="sequence" eval="330"/>
+            <field name="name">Long-term debt and accounts payable</field>
+            <field name="type">accounts</field>
+            <field name="level" eval="2"/>
+            <field name="code">LPAY</field>
+            <field name="codes">251-252, 254, 258</field>
+            <field name="measure">closing</field>
+            <field name="sign">credit</field>
+        </record>
+        <record model="account.mx.statement.line" id="statement_position_line_empb">
+            <field name="statement" ref="statement_position"/>
+            <field name="sequence" eval="340"/>
+            <field name="name">Employee benefits</field>
+            <field name="type">accounts</field>
+            <field name="level" eval="2"/>
+            <field name="code">EMPB</field>
+            <field name="codes">255</field>
+            <field name="measure">closing</field>
+            <field name="sign">credit</field>
+        </record>
+        <record model="account.mx.statement.line" id="statement_position_line_dinc">
+            <field name="statement" ref="statement_position"/>
+            <field name="sequence" eval="350"/>
+            <field name="name">Deferred income</field>
+            <field name="type">accounts</field>
+            <field name="level" eval="2"/>
+            <field name="code">DINC</field>
+            <field name="codes">253, 260</field>
+            <field name="measure">closing</field>
+            <field name="sign">credit</field>
+        </record>
+        <record model="account.mx.statement.line" id="statement_position_line_dtl">
+            <field name="statement" ref="statement_position"/>
+            <field name="sequence" eval="360"/>
+            <field name="name">Deferred taxes and profit sharing</field>
+            <field name="type">accounts</field>
+            <field name="level" eval="2"/>
+            <field name="code">DTL</field>
+            <field name="codes">257, 259</field>
+            <field name="measure">closing</field>
+            <field name="sign">credit</field>
+        </record>
+        <record model="account.mx.statement.line" id="statement_position_line_oncl">
+            <field name="statement" ref="statement_position"/>
+            <field name="sequence" eval="370"/>
+            <field name="name">Other non-current liabilities</field>
+            <field name="type">accounts</field>
+            <field name="level" eval="2"/>
+            <field name="code">ONCL</field>
+            <field name="codes">256</field>
+            <field name="measure">closing</field>
+            <field name="sign">credit</field>
+        </record>
+        <record model="account.mx.statement.line" id="statement_position_line_ncl">
+            <field name="statement" ref="statement_position"/>
+            <field name="sequence" eval="380"/>
+            <field name="name">Total non-current liabilities</field>
+            <field name="type">formula</field>
+            <field name="level" eval="1"/>
+            <field name="code">NCL</field>
+            <field name="formula">LPAY + EMPB + DINC + DTL + ONCL</field>
+            <field name="total" eval="True"/>
+        </record>
+        <record model="account.mx.statement.line" id="statement_position_line_l">
+            <field name="statement" ref="statement_position"/>
+            <field name="sequence" eval="390"/>
+            <field name="name">Total liabilities</field>
+            <field name="type">formula</field>
+            <field name="level" eval="0"/>
+            <field name="code">L</field>
+            <field name="formula">CL + NCL</field>
+            <field name="total" eval="True"/>
+        </record>
+        <record model="account.mx.statement.line" id="statement_position_line_title_40">
+            <field name="statement" ref="statement_position"/>
+            <field name="sequence" eval="400"/>
+            <field name="name">Equity</field>
+            <field name="type">title</field>
+            <field name="level" eval="0"/>
+        </record>
+        <record model="account.mx.statement.line" id="statement_position_line_cap">
+            <field name="statement" ref="statement_position"/>
+            <field name="sequence" eval="410"/>
+            <field name="name">Contributed capital</field>
+            <field name="type">accounts</field>
+            <field name="level" eval="1"/>
+            <field name="code">CAP</field>
+            <field name="codes">301-302</field>
+            <field name="measure">closing</field>
+            <field name="sign">credit</field>
+        </record>
+        <record model="account.mx.statement.line" id="statement_position_line_res">
+            <field name="statement" ref="statement_position"/>
+            <field name="sequence" eval="420"/>
+            <field name="name">Legal reserve</field>
+            <field name="type">accounts</field>
+            <field name="level" eval="1"/>
+            <field name="code">RES</field>
+            <field name="codes">303</field>
+            <field name="measure">closing</field>
+            <field name="sign">credit</field>
+        </record>
+        <record model="account.mx.statement.line" id="statement_position_line_ret">
+            <field name="statement" ref="statement_position"/>
+            <field name="sequence" eval="430"/>
+            <field name="name">Retained earnings</field>
+            <field name="type">accounts</field>
+            <field name="level" eval="1"/>
+            <field name="code">RET</field>
+            <field name="codes">304</field>
+            <field name="measure">closing</field>
+            <field name="sign">credit</field>
+            <field name="result">previous</field>
+        </record>
+        <record model="account.mx.statement.line" id="statement_position_line_net">
+            <field name="statement" ref="statement_position"/>
+            <field name="sequence" eval="440"/>
+            <field name="name">Profit or loss of the year</field>
+            <field name="type">accounts</field>
+            <field name="level" eval="1"/>
+            <field name="code">NET</field>
+            <field name="codes">305</field>
+            <field name="measure">closing</field>
+            <field name="sign">credit</field>
+            <field name="result">year</field>
+        </record>
+        <record model="account.mx.statement.line" id="statement_position_line_oci">
+            <field name="statement" ref="statement_position"/>
+            <field name="sequence" eval="450"/>
+            <field name="name">Other equity accounts</field>
+            <field name="type">accounts</field>
+            <field name="level" eval="1"/>
+            <field name="code">OCI</field>
+            <field name="codes">306</field>
+            <field name="measure">closing</field>
+            <field name="sign">credit</field>
+        </record>
+        <record model="account.mx.statement.line" id="statement_position_line_e">
+            <field name="statement" ref="statement_position"/>
+            <field name="sequence" eval="460"/>
+            <field name="name">Total equity</field>
+            <field name="type">formula</field>
+            <field name="level" eval="0"/>
+            <field name="code">E</field>
+            <field name="formula">CAP + RES + RET + NET + OCI</field>
+            <field name="total" eval="True"/>
+        </record>
+        <record model="account.mx.statement.line" id="statement_position_line_le">
+            <field name="statement" ref="statement_position"/>
+            <field name="sequence" eval="470"/>
+            <field name="name">Total liabilities and equity</field>
+            <field name="type">formula</field>
+            <field name="level" eval="0"/>
+            <field name="code">LE</field>
+            <field name="formula">L + E</field>
+            <field name="total" eval="True"/>
+        </record>
+        <record model="account.mx.statement.line" id="statement_position_line_check">
+            <field name="statement" ref="statement_position"/>
+            <field name="sequence" eval="480"/>
+            <field name="name">Difference: accounts missing in the statement</field>
+            <field name="type">formula</field>
+            <field name="level" eval="0"/>
+            <field name="code">CHECK</field>
+            <field name="formula">A - LE</field>
+            <field name="total" eval="True"/>
+            <field name="show">not_zero</field>
+        </record>
+        <record model="account.mx.statement" id="statement_income">
+            <field name="name">Statement of Comprehensive Income</field>
+            <field name="kind">income</field>
+            <field name="percentage_code">NREV</field>
+        </record>
+        <record model="account.mx.statement.line" id="statement_income_line_rev">
+            <field name="statement" ref="statement_income"/>
+            <field name="sequence" eval="10"/>
+            <field name="name">Revenue</field>
+            <field name="type">accounts</field>
+            <field name="level" eval="0"/>
+            <field name="code">REV</field>
+            <field name="codes">401</field>
+            <field name="measure">change</field>
+            <field name="sign">credit</field>
+        </record>
+        <record model="account.mx.statement.line" id="statement_income_line_ret">
+            <field name="statement" ref="statement_income"/>
+            <field name="sequence" eval="20"/>
+            <field name="name">Returns, discounts and allowances</field>
+            <field name="type">accounts</field>
+            <field name="level" eval="0"/>
+            <field name="code">RET</field>
+            <field name="codes">402</field>
+            <field name="measure">change</field>
+            <field name="sign">debit</field>
+        </record>
+        <record model="account.mx.statement.line" id="statement_income_line_nrev">
+            <field name="statement" ref="statement_income"/>
+            <field name="sequence" eval="30"/>
+            <field name="name">Net revenue</field>
+            <field name="type">formula</field>
+            <field name="level" eval="0"/>
+            <field name="code">NREV</field>
+            <field name="formula">REV - RET</field>
+            <field name="total" eval="True"/>
+        </record>
+        <record model="account.mx.statement.line" id="statement_income_line_cogs">
+            <field name="statement" ref="statement_income"/>
+            <field name="sequence" eval="40"/>
+            <field name="name">Cost of sales</field>
+            <field name="type">accounts</field>
+            <field name="level" eval="0"/>
+            <field name="code">COGS</field>
+            <field name="codes">501-504, 604-605</field>
+            <field name="measure">change</field>
+            <field name="sign">debit</field>
+        </record>
+        <record model="account.mx.statement.line" id="statement_income_line_gp">
+            <field name="statement" ref="statement_income"/>
+            <field name="sequence" eval="50"/>
+            <field name="name">Gross profit</field>
+            <field name="type">formula</field>
+            <field name="level" eval="0"/>
+            <field name="code">GP</field>
+            <field name="formula">NREV - COGS</field>
+            <field name="total" eval="True"/>
+        </record>
+        <record model="account.mx.statement.line" id="statement_income_line_title_6">
+            <field name="statement" ref="statement_income"/>
+            <field name="sequence" eval="60"/>
+            <field name="name">Operating expenses</field>
+            <field name="type">title</field>
+            <field name="level" eval="0"/>
+        </record>
+        <record model="account.mx.statement.line" id="statement_income_line_sell">
+            <field name="statement" ref="statement_income"/>
+            <field name="sequence" eval="70"/>
+            <field name="name">Selling expenses</field>
+            <field name="type">accounts</field>
+            <field name="level" eval="1"/>
+            <field name="code">SELL</field>
+            <field name="codes">602</field>
+            <field name="measure">change</field>
+            <field name="sign">debit</field>
+        </record>
+        <record model="account.mx.statement.line" id="statement_income_line_adm">
+            <field name="statement" ref="statement_income"/>
+            <field name="sequence" eval="80"/>
+            <field name="name">Administrative expenses</field>
+            <field name="type">accounts</field>
+            <field name="level" eval="1"/>
+            <field name="code">ADM</field>
+            <field name="codes">603</field>
+            <field name="measure">change</field>
+            <field name="sign">debit</field>
+        </record>
+        <record model="account.mx.statement.line" id="statement_income_line_gen">
+            <field name="statement" ref="statement_income"/>
+            <field name="sequence" eval="90"/>
+            <field name="name">General expenses</field>
+            <field name="type">accounts</field>
+            <field name="level" eval="1"/>
+            <field name="code">GEN</field>
+            <field name="codes">601, 606, 612</field>
+            <field name="measure">change</field>
+            <field name="sign">debit</field>
+        </record>
+        <record model="account.mx.statement.line" id="statement_income_line_dep">
+            <field name="statement" ref="statement_income"/>
+            <field name="sequence" eval="100"/>
+            <field name="name">Depreciation and amortization</field>
+            <field name="type">accounts</field>
+            <field name="level" eval="1"/>
+            <field name="code">DEP</field>
+            <field name="codes">613-614</field>
+            <field name="measure">change</field>
+            <field name="sign">debit</field>
+        </record>
+        <record model="account.mx.statement.line" id="statement_income_line_opex">
+            <field name="statement" ref="statement_income"/>
+            <field name="sequence" eval="110"/>
+            <field name="name">Total operating expenses</field>
+            <field name="type">formula</field>
+            <field name="level" eval="0"/>
+            <field name="code">OPEX</field>
+            <field name="formula">SELL + ADM + GEN + DEP</field>
+            <field name="total" eval="True"/>
+        </record>
+        <record model="account.mx.statement.line" id="statement_income_line_op">
+            <field name="statement" ref="statement_income"/>
+            <field name="sequence" eval="120"/>
+            <field name="name">Operating profit</field>
+            <field name="type">formula</field>
+            <field name="level" eval="0"/>
+            <field name="code">OP</field>
+            <field name="formula">GP - OPEX</field>
+            <field name="total" eval="True"/>
+        </record>
+        <record model="account.mx.statement.line" id="statement_income_line_title_13">
+            <field name="statement" ref="statement_income"/>
+            <field name="sequence" eval="130"/>
+            <field name="name">Comprehensive financing result</field>
+            <field name="type">title</field>
+            <field name="level" eval="0"/>
+        </record>
+        <record model="account.mx.statement.line" id="statement_income_line_finc">
+            <field name="statement" ref="statement_income"/>
+            <field name="sequence" eval="140"/>
+            <field name="name">Financial income</field>
+            <field name="type">accounts</field>
+            <field name="level" eval="1"/>
+            <field name="code">FINC</field>
+            <field name="codes">702</field>
+            <field name="measure">change</field>
+            <field name="sign">credit</field>
+        </record>
+        <record model="account.mx.statement.line" id="statement_income_line_fine">
+            <field name="statement" ref="statement_income"/>
+            <field name="sequence" eval="150"/>
+            <field name="name">Financial expenses</field>
+            <field name="type">accounts</field>
+            <field name="level" eval="1"/>
+            <field name="code">FINE</field>
+            <field name="codes">701</field>
+            <field name="measure">change</field>
+            <field name="sign">debit</field>
+        </record>
+        <record model="account.mx.statement.line" id="statement_income_line_fin">
+            <field name="statement" ref="statement_income"/>
+            <field name="sequence" eval="160"/>
+            <field name="name">Comprehensive financing result, net</field>
+            <field name="type">formula</field>
+            <field name="level" eval="0"/>
+            <field name="code">FIN</field>
+            <field name="formula">FINC - FINE</field>
+            <field name="total" eval="True"/>
+        </record>
+        <record model="account.mx.statement.line" id="statement_income_line_oinc">
+            <field name="statement" ref="statement_income"/>
+            <field name="sequence" eval="170"/>
+            <field name="name">Other income</field>
+            <field name="type">accounts</field>
+            <field name="level" eval="0"/>
+            <field name="code">OINC</field>
+            <field name="codes">403, 704</field>
+            <field name="measure">change</field>
+            <field name="sign">credit</field>
+        </record>
+        <record model="account.mx.statement.line" id="statement_income_line_oexp">
+            <field name="statement" ref="statement_income"/>
+            <field name="sequence" eval="180"/>
+            <field name="name">Other expenses</field>
+            <field name="type">accounts</field>
+            <field name="level" eval="0"/>
+            <field name="code">OEXP</field>
+            <field name="codes">505, 703</field>
+            <field name="measure">change</field>
+            <field name="sign">debit</field>
+        </record>
+        <record model="account.mx.statement.line" id="statement_income_line_ptu">
+            <field name="statement" ref="statement_income"/>
+            <field name="sequence" eval="190"/>
+            <field name="name">Employee profit sharing</field>
+            <field name="type">accounts</field>
+            <field name="level" eval="0"/>
+            <field name="code">PTU</field>
+            <field name="codes">607, 610</field>
+            <field name="measure">change</field>
+            <field name="sign">debit</field>
+            <field name="show">not_zero</field>
+        </record>
+        <record model="account.mx.statement.line" id="statement_income_line_asso">
+            <field name="statement" ref="statement_income"/>
+            <field name="sequence" eval="200"/>
+            <field name="name">Share in the results of other entities</field>
+            <field name="type">accounts</field>
+            <field name="level" eval="0"/>
+            <field name="code">ASSO</field>
+            <field name="codes">608-609</field>
+            <field name="measure">change</field>
+            <field name="sign">credit</field>
+            <field name="show">not_zero</field>
+        </record>
+        <record model="account.mx.statement.line" id="statement_income_line_all">
+            <field name="statement" ref="statement_income"/>
+            <field name="sequence" eval="210"/>
+            <field name="name">Result of all the accounts</field>
+            <field name="type">accounts</field>
+            <field name="level" eval="0"/>
+            <field name="code">ALL</field>
+            <field name="measure">change</field>
+            <field name="sign">credit</field>
+            <field name="result">all</field>
+            <field name="show">never</field>
+        </record>
+        <record model="account.mx.statement.line" id="statement_income_line_unc">
+            <field name="statement" ref="statement_income"/>
+            <field name="sequence" eval="220"/>
+            <field name="name">Accounts missing in the statement</field>
+            <field name="type">formula</field>
+            <field name="level" eval="0"/>
+            <field name="code">UNC</field>
+            <field name="formula">ALL - OP - FIN - OINC + OEXP + PTU - ASSO + TAX</field>
+            <field name="show">not_zero</field>
+        </record>
+        <record model="account.mx.statement.line" id="statement_income_line_pbt">
+            <field name="statement" ref="statement_income"/>
+            <field name="sequence" eval="230"/>
+            <field name="name">Profit before income tax</field>
+            <field name="type">formula</field>
+            <field name="level" eval="0"/>
+            <field name="code">PBT</field>
+            <field name="formula">OP + FIN + OINC - OEXP - PTU + ASSO + UNC</field>
+            <field name="total" eval="True"/>
+        </record>
+        <record model="account.mx.statement.line" id="statement_income_line_tax">
+            <field name="statement" ref="statement_income"/>
+            <field name="sequence" eval="240"/>
+            <field name="name">Income tax</field>
+            <field name="type">accounts</field>
+            <field name="level" eval="0"/>
+            <field name="code">TAX</field>
+            <field name="codes">611</field>
+            <field name="measure">change</field>
+            <field name="sign">debit</field>
+        </record>
+        <record model="account.mx.statement.line" id="statement_income_line_np">
+            <field name="statement" ref="statement_income"/>
+            <field name="sequence" eval="250"/>
+            <field name="name">Net profit or loss</field>
+            <field name="type">formula</field>
+            <field name="level" eval="0"/>
+            <field name="code">NP</field>
+            <field name="formula">PBT - TAX</field>
+            <field name="total" eval="True"/>
+        </record>
+        <record model="account.mx.statement.line" id="statement_income_line_oci">
+            <field name="statement" ref="statement_income"/>
+            <field name="sequence" eval="260"/>
+            <field name="name">Other comprehensive income</field>
+            <field name="type">accounts</field>
+            <field name="level" eval="0"/>
+            <field name="code">OCI</field>
+            <field name="codes">306</field>
+            <field name="measure">change</field>
+            <field name="sign">credit</field>
+        </record>
+        <record model="account.mx.statement.line" id="statement_income_line_ci">
+            <field name="statement" ref="statement_income"/>
+            <field name="sequence" eval="270"/>
+            <field name="name">Comprehensive income</field>
+            <field name="type">formula</field>
+            <field name="level" eval="0"/>
+            <field name="code">CI</field>
+            <field name="formula">NP + OCI</field>
+            <field name="total" eval="True"/>
+        </record>
+        <record model="account.mx.statement" id="statement_equity">
+            <field name="name">Statement of Changes in Equity</field>
+            <field name="kind">equity</field>
+        </record>
+        <record model="account.mx.statement.column" id="statement_equity_column_1">
+            <field name="statement" ref="statement_equity"/>
+            <field name="sequence" eval="10"/>
+            <field name="name">Contributed capital</field>
+            <field name="codes">301-302</field>
+        </record>
+        <record model="account.mx.statement.column" id="statement_equity_column_2">
+            <field name="statement" ref="statement_equity"/>
+            <field name="sequence" eval="20"/>
+            <field name="name">Reserves</field>
+            <field name="codes">303</field>
+        </record>
+        <record model="account.mx.statement.column" id="statement_equity_column_3">
+            <field name="statement" ref="statement_equity"/>
+            <field name="sequence" eval="30"/>
+            <field name="name">Retained earnings</field>
+            <field name="codes">304</field>
+            <field name="result">previous</field>
+        </record>
+        <record model="account.mx.statement.column" id="statement_equity_column_4">
+            <field name="statement" ref="statement_equity"/>
+            <field name="sequence" eval="40"/>
+            <field name="name">Profit or loss of the year</field>
+            <field name="codes">305</field>
+            <field name="result">year</field>
+        </record>
+        <record model="account.mx.statement.column" id="statement_equity_column_5">
+            <field name="statement" ref="statement_equity"/>
+            <field name="sequence" eval="50"/>
+            <field name="name">Other equity accounts</field>
+            <field name="codes">306</field>
+        </record>
+        <record model="account.mx.statement.column" id="statement_equity_column_6">
+            <field name="statement" ref="statement_equity"/>
+            <field name="sequence" eval="60"/>
+            <field name="name">Total equity</field>
+        </record>
+        <record model="account.mx.statement.line" id="statement_equity_line_open">
+            <field name="statement" ref="statement_equity"/>
+            <field name="sequence" eval="10"/>
+            <field name="name">Opening balances</field>
+            <field name="type">accounts</field>
+            <field name="level" eval="0"/>
+            <field name="code">OPEN</field>
+            <field name="codes">301-306</field>
+            <field name="measure">opening</field>
+            <field name="sign">credit</field>
+            <field name="result">all</field>
+            <field name="total" eval="True"/>
+        </record>
+        <record model="account.mx.statement.line" id="statement_equity_line_title_2">
+            <field name="statement" ref="statement_equity"/>
+            <field name="sequence" eval="20"/>
+            <field name="name">Movements with the owners</field>
+            <field name="type">title</field>
+            <field name="level" eval="0"/>
+        </record>
+        <record model="account.mx.statement.line" id="statement_equity_line_cont">
+            <field name="statement" ref="statement_equity"/>
+            <field name="sequence" eval="30"/>
+            <field name="name">Contributions and reimbursements</field>
+            <field name="type">accounts</field>
+            <field name="level" eval="1"/>
+            <field name="code">CONT</field>
+            <field name="codes">301-302</field>
+            <field name="measure">change</field>
+            <field name="sign">credit</field>
+        </record>
+        <record model="account.mx.statement.line" id="statement_equity_line_div">
+            <field name="statement" ref="statement_equity"/>
+            <field name="sequence" eval="40"/>
+            <field name="name">Dividends</field>
+            <field name="type">accounts</field>
+            <field name="level" eval="1"/>
+            <field name="code">DIV</field>
+            <field name="codes">303-305</field>
+            <field name="measure">change</field>
+            <field name="sign">credit</field>
+            <field name="counterpart_codes">214</field>
+        </record>
+        <record model="account.mx.statement.line" id="statement_equity_line_title_5">
+            <field name="statement" ref="statement_equity"/>
+            <field name="sequence" eval="50"/>
+            <field name="name">Movements of reserves</field>
+            <field name="type">title</field>
+            <field name="level" eval="0"/>
+        </record>
+        <record model="account.mx.statement.line" id="statement_equity_line_resv">
+            <field name="statement" ref="statement_equity"/>
+            <field name="sequence" eval="60"/>
+            <field name="name">Constitution of reserves</field>
+            <field name="type">accounts</field>
+            <field name="level" eval="1"/>
+            <field name="code">RESV</field>
+            <field name="codes">303-305</field>
+            <field name="measure">change</field>
+            <field name="sign">credit</field>
+            <field name="counterpart_codes">303</field>
+        </record>
+        <record model="account.mx.statement.line" id="statement_equity_line_title_7">
+            <field name="statement" ref="statement_equity"/>
+            <field name="sequence" eval="70"/>
+            <field name="name">Comprehensive income</field>
+            <field name="type">title</field>
+            <field name="level" eval="0"/>
+        </record>
+        <record model="account.mx.statement.line" id="statement_equity_line_np">
+            <field name="statement" ref="statement_equity"/>
+            <field name="sequence" eval="80"/>
+            <field name="name">Net profit or loss</field>
+            <field name="type">accounts</field>
+            <field name="level" eval="1"/>
+            <field name="code">NP</field>
+            <field name="measure">change</field>
+            <field name="sign">credit</field>
+            <field name="result">all</field>
+        </record>
+        <record model="account.mx.statement.line" id="statement_equity_line_oci">
+            <field name="statement" ref="statement_equity"/>
+            <field name="sequence" eval="90"/>
+            <field name="name">Other comprehensive income</field>
+            <field name="type">accounts</field>
+            <field name="level" eval="1"/>
+            <field name="code">OCI</field>
+            <field name="codes">306</field>
+            <field name="measure">change</field>
+            <field name="sign">credit</field>
+        </record>
+        <record model="account.mx.statement.line" id="statement_equity_line_oth">
+            <field name="statement" ref="statement_equity"/>
+            <field name="sequence" eval="100"/>
+            <field name="name">Transfer of previous results and other movements</field>
+            <field name="type">formula</field>
+            <field name="level" eval="0"/>
+            <field name="code">OTH</field>
+            <field name="formula">CLOSE - OPEN - CONT - DIV - RESV - NP - OCI</field>
+        </record>
+        <record model="account.mx.statement.line" id="statement_equity_line_close">
+            <field name="statement" ref="statement_equity"/>
+            <field name="sequence" eval="110"/>
+            <field name="name">Closing balances</field>
+            <field name="type">accounts</field>
+            <field name="level" eval="0"/>
+            <field name="code">CLOSE</field>
+            <field name="codes">301-306</field>
+            <field name="measure">closing</field>
+            <field name="sign">credit</field>
+            <field name="result">all</field>
+            <field name="total" eval="True"/>
+        </record>
+        <record model="account.mx.statement" id="statement_cash_flow">
+            <field name="name">Statement of Cash Flows</field>
+            <field name="kind">cash_flow</field>
+            <field name="note">Indirect method. Changes in balances are used, so review the transactions that did not involve cash.</field>
+        </record>
+        <record model="account.mx.statement.line" id="statement_cash_flow_line_title_1">
+            <field name="statement" ref="statement_cash_flow"/>
+            <field name="sequence" eval="10"/>
+            <field name="name">Operating activities</field>
+            <field name="type">title</field>
+            <field name="level" eval="0"/>
+        </record>
+        <record model="account.mx.statement.line" id="statement_cash_flow_line_np">
+            <field name="statement" ref="statement_cash_flow"/>
+            <field name="sequence" eval="20"/>
+            <field name="name">Net profit or loss</field>
+            <field name="type">accounts</field>
+            <field name="level" eval="1"/>
+            <field name="code">NP</field>
+            <field name="measure">change</field>
+            <field name="sign">credit</field>
+            <field name="result">all</field>
+        </record>
+        <record model="account.mx.statement.line" id="statement_cash_flow_line_tax">
+            <field name="statement" ref="statement_cash_flow"/>
+            <field name="sequence" eval="30"/>
+            <field name="name">Income tax recognized in the result</field>
+            <field name="type">accounts</field>
+            <field name="level" eval="1"/>
+            <field name="code">TAX</field>
+            <field name="codes">611</field>
+            <field name="measure">change</field>
+            <field name="sign">debit</field>
+        </record>
+        <record model="account.mx.statement.line" id="statement_cash_flow_line_pbt">
+            <field name="statement" ref="statement_cash_flow"/>
+            <field name="sequence" eval="40"/>
+            <field name="name">Profit before income tax</field>
+            <field name="type">formula</field>
+            <field name="level" eval="1"/>
+            <field name="code">PBT</field>
+            <field name="formula">NP + TAX</field>
+            <field name="total" eval="True"/>
+        </record>
+        <record model="account.mx.statement.line" id="statement_cash_flow_line_depr">
+            <field name="statement" ref="statement_cash_flow"/>
+            <field name="sequence" eval="50"/>
+            <field name="name">Depreciation, amortization and impairment</field>
+            <field name="type">accounts</field>
+            <field name="level" eval="1"/>
+            <field name="code">DEPR</field>
+            <field name="codes">171-172, 183, 189</field>
+            <field name="measure">change</field>
+            <field name="sign">credit</field>
+        </record>
+        <record model="account.mx.statement.line" id="statement_cash_flow_line_est">
+            <field name="statement" ref="statement_cash_flow"/>
+            <field name="sequence" eval="60"/>
+            <field name="name">Doubtful accounts and obsolete inventories</field>
+            <field name="type">accounts</field>
+            <field name="level" eval="1"/>
+            <field name="code">EST</field>
+            <field name="codes">108, 116</field>
+            <field name="measure">change</field>
+            <field name="sign">credit</field>
+        </record>
+        <record model="account.mx.statement.line" id="statement_cash_flow_line_dcust">
+            <field name="statement" ref="statement_cash_flow"/>
+            <field name="sequence" eval="70"/>
+            <field name="name">Change in customers and other receivables</field>
+            <field name="type">accounts</field>
+            <field name="level" eval="1"/>
+            <field name="code">DCUST</field>
+            <field name="codes">105-107</field>
+            <field name="measure">change</field>
+            <field name="sign">credit</field>
+        </record>
+        <record model="account.mx.statement.line" id="statement_cash_flow_line_dinv">
+            <field name="statement" ref="statement_cash_flow"/>
+            <field name="sequence" eval="80"/>
+            <field name="name">Change in inventories</field>
+            <field name="type">accounts</field>
+            <field name="level" eval="1"/>
+            <field name="code">DINV</field>
+            <field name="codes">115, 117</field>
+            <field name="measure">change</field>
+            <field name="sign">credit</field>
+        </record>
+        <record model="account.mx.statement.line" id="statement_cash_flow_line_dtrec">
+            <field name="statement" ref="statement_cash_flow"/>
+            <field name="sequence" eval="90"/>
+            <field name="name">Change in recoverable taxes</field>
+            <field name="type">accounts</field>
+            <field name="level" eval="1"/>
+            <field name="code">DTREC</field>
+            <field name="codes">110-114, 118-119</field>
+            <field name="measure">change</field>
+            <field name="sign">credit</field>
+        </record>
+        <record model="account.mx.statement.line" id="statement_cash_flow_line_dprep">
+            <field name="statement" ref="statement_cash_flow"/>
+            <field name="sequence" eval="100"/>
+            <field name="name">Change in prepayments and other current assets</field>
+            <field name="type">accounts</field>
+            <field name="level" eval="1"/>
+            <field name="code">DPREP</field>
+            <field name="codes">109, 120-121</field>
+            <field name="measure">change</field>
+            <field name="sign">credit</field>
+        </record>
+        <record model="account.mx.statement.line" id="statement_cash_flow_line_dsupp">
+            <field name="statement" ref="statement_cash_flow"/>
+            <field name="sequence" eval="110"/>
+            <field name="name">Change in suppliers</field>
+            <field name="type">accounts</field>
+            <field name="level" eval="1"/>
+            <field name="code">DSUPP</field>
+            <field name="codes">201</field>
+            <field name="measure">change</field>
+            <field name="sign">credit</field>
+        </record>
+        <record model="account.mx.statement.line" id="statement_cash_flow_line_dpay">
+            <field name="statement" ref="statement_cash_flow"/>
+            <field name="sequence" eval="120"/>
+            <field name="name">Change in other payables</field>
+            <field name="type">accounts</field>
+            <field name="level" eval="1"/>
+            <field name="code">DPAY</field>
+            <field name="codes">202-203, 205-206, 210, 215, 217-218, 253, 255, 260</field>
+            <field name="measure">change</field>
+            <field name="sign">credit</field>
+        </record>
+        <record model="account.mx.statement.line" id="statement_cash_flow_line_dtpay">
+            <field name="statement" ref="statement_cash_flow"/>
+            <field name="sequence" eval="130"/>
+            <field name="name">Change in taxes payable</field>
+            <field name="type">accounts</field>
+            <field name="level" eval="1"/>
+            <field name="code">DTPAY</field>
+            <field name="codes">207-209, 211-213, 216</field>
+            <field name="measure">change</field>
+            <field name="sign">credit</field>
+        </record>
+        <record model="account.mx.statement.line" id="statement_cash_flow_line_ddef">
+            <field name="statement" ref="statement_cash_flow"/>
+            <field name="sequence" eval="140"/>
+            <field name="name">Change in deferred taxes and profit sharing</field>
+            <field name="type">accounts</field>
+            <field name="level" eval="1"/>
+            <field name="code">DDEF</field>
+            <field name="codes">185, 187, 257, 259</field>
+            <field name="measure">change</field>
+            <field name="sign">credit</field>
+        </record>
+        <record model="account.mx.statement.line" id="statement_cash_flow_line_taxo">
+            <field name="statement" ref="statement_cash_flow"/>
+            <field name="sequence" eval="150"/>
+            <field name="name">Income tax of the period</field>
+            <field name="type">formula</field>
+            <field name="level" eval="1"/>
+            <field name="code">TAXO</field>
+            <field name="formula">- TAX</field>
+        </record>
+        <record model="account.mx.statement.line" id="statement_cash_flow_line_ope">
+            <field name="statement" ref="statement_cash_flow"/>
+            <field name="sequence" eval="160"/>
+            <field name="name">Net cash flows from operating activities</field>
+            <field name="type">formula</field>
+            <field name="level" eval="0"/>
+            <field name="code">OPE</field>
+            <field name="formula">PBT + DEPR + EST + DCUST + DINV + DTREC + DPREP + DSUPP + DPAY + DTPAY + DDEF - TAX</field>
+            <field name="total" eval="True"/>
+        </record>
+        <record model="account.mx.statement.line" id="statement_cash_flow_line_title_17">
+            <field name="statement" ref="statement_cash_flow"/>
+            <field name="sequence" eval="170"/>
+            <field name="name">Investing activities</field>
+            <field name="type">title</field>
+            <field name="level" eval="0"/>
+        </record>
+        <record model="account.mx.statement.line" id="statement_cash_flow_line_ppei">
+            <field name="statement" ref="statement_cash_flow"/>
+            <field name="sequence" eval="180"/>
+            <field name="name">Property, plant and equipment</field>
+            <field name="type">accounts</field>
+            <field name="level" eval="1"/>
+            <field name="code">PPEI</field>
+            <field name="codes">151-170</field>
+            <field name="measure">change</field>
+            <field name="sign">credit</field>
+        </record>
+        <record model="account.mx.statement.line" id="statement_cash_flow_line_inti">
+            <field name="statement" ref="statement_cash_flow"/>
+            <field name="sequence" eval="190"/>
+            <field name="name">Intangible assets and deferred charges</field>
+            <field name="type">accounts</field>
+            <field name="level" eval="1"/>
+            <field name="code">INTI</field>
+            <field name="codes">173-182</field>
+            <field name="measure">change</field>
+            <field name="sign">credit</field>
+        </record>
+        <record model="account.mx.statement.line" id="statement_cash_flow_line_fini">
+            <field name="statement" ref="statement_cash_flow"/>
+            <field name="sequence" eval="200"/>
+            <field name="name">Investments, deposits and long-term receivables</field>
+            <field name="type">accounts</field>
+            <field name="level" eval="1"/>
+            <field name="code">FINI</field>
+            <field name="codes">104, 184, 186, 188, 190-191</field>
+            <field name="measure">change</field>
+            <field name="sign">credit</field>
+        </record>
+        <record model="account.mx.statement.line" id="statement_cash_flow_line_invt">
+            <field name="statement" ref="statement_cash_flow"/>
+            <field name="sequence" eval="210"/>
+            <field name="name">Net cash flows from investing activities</field>
+            <field name="type">formula</field>
+            <field name="level" eval="0"/>
+            <field name="code">INVT</field>
+            <field name="formula">PPEI + INTI + FINI</field>
+            <field name="total" eval="True"/>
+        </record>
+        <record model="account.mx.statement.line" id="statement_cash_flow_line_title_22">
+            <field name="statement" ref="statement_cash_flow"/>
+            <field name="sequence" eval="220"/>
+            <field name="name">Financing activities</field>
+            <field name="type">title</field>
+            <field name="level" eval="0"/>
+        </record>
+        <record model="account.mx.statement.line" id="statement_cash_flow_line_capf">
+            <field name="statement" ref="statement_cash_flow"/>
+            <field name="sequence" eval="230"/>
+            <field name="name">Contributions and reimbursements of capital</field>
+            <field name="type">accounts</field>
+            <field name="level" eval="1"/>
+            <field name="code">CAPF</field>
+            <field name="codes">301-302, 306</field>
+            <field name="measure">change</field>
+            <field name="sign">credit</field>
+        </record>
+        <record model="account.mx.statement.line" id="statement_cash_flow_line_debt">
+            <field name="statement" ref="statement_cash_flow"/>
+            <field name="sequence" eval="240"/>
+            <field name="name">Debt and other financing</field>
+            <field name="type">accounts</field>
+            <field name="level" eval="1"/>
+            <field name="code">DEBT</field>
+            <field name="codes">204, 251-252, 254, 256, 258</field>
+            <field name="measure">change</field>
+            <field name="sign">credit</field>
+        </record>
+        <record model="account.mx.statement.line" id="statement_cash_flow_line_divf">
+            <field name="statement" ref="statement_cash_flow"/>
+            <field name="sequence" eval="250"/>
+            <field name="name">Dividends and other movements of retained earnings</field>
+            <field name="type">accounts</field>
+            <field name="level" eval="1"/>
+            <field name="code">DIVF</field>
+            <field name="codes">214, 303-305</field>
+            <field name="measure">change</field>
+            <field name="sign">credit</field>
+        </record>
+        <record model="account.mx.statement.line" id="statement_cash_flow_line_fint">
+            <field name="statement" ref="statement_cash_flow"/>
+            <field name="sequence" eval="260"/>
+            <field name="name">Net cash flows from financing activities</field>
+            <field name="type">formula</field>
+            <field name="level" eval="0"/>
+            <field name="code">FINT</field>
+            <field name="formula">CAPF + DEBT + DIVF</field>
+            <field name="total" eval="True"/>
+        </record>
+        <record model="account.mx.statement.line" id="statement_cash_flow_line_unc">
+            <field name="statement" ref="statement_cash_flow"/>
+            <field name="sequence" eval="270"/>
+            <field name="name">Accounts missing in the statement</field>
+            <field name="type">formula</field>
+            <field name="level" eval="0"/>
+            <field name="code">UNC</field>
+            <field name="formula">CLOSE - OPEN - OPE - INVT - FINT</field>
+            <field name="show">not_zero</field>
+        </record>
+        <record model="account.mx.statement.line" id="statement_cash_flow_line_inc">
+            <field name="statement" ref="statement_cash_flow"/>
+            <field name="sequence" eval="280"/>
+            <field name="name">Net increase or decrease in cash</field>
+            <field name="type">formula</field>
+            <field name="level" eval="0"/>
+            <field name="code">INC</field>
+            <field name="formula">OPE + INVT + FINT + UNC</field>
+            <field name="total" eval="True"/>
+        </record>
+        <record model="account.mx.statement.line" id="statement_cash_flow_line_open">
+            <field name="statement" ref="statement_cash_flow"/>
+            <field name="sequence" eval="290"/>
+            <field name="name">Cash at the beginning of the period</field>
+            <field name="type">accounts</field>
+            <field name="level" eval="0"/>
+            <field name="code">OPEN</field>
+            <field name="codes">101-103</field>
+            <field name="measure">opening</field>
+            <field name="sign">debit</field>
+        </record>
+        <record model="account.mx.statement.line" id="statement_cash_flow_line_close">
+            <field name="statement" ref="statement_cash_flow"/>
+            <field name="sequence" eval="300"/>
+            <field name="name">Cash at the end of the period</field>
+            <field name="type">accounts</field>
+            <field name="level" eval="0"/>
+            <field name="code">CLOSE</field>
+            <field name="codes">101-103</field>
+            <field name="measure">closing</field>
+            <field name="sign">debit</field>
+            <field name="total" eval="True"/>
+        </record>
+    </data>
+</tryton>

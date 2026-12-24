@@ -1,0 +1,28 @@
+<?xml version="1.0"?>
+<!-- This file is part of account_mx_reports.  The COPYRIGHT file at the top level of
+this repository contains the full copyright notices and license terms. -->
+<form>
+    <label name="name"/>
+    <field name="name"/>
+    <label name="active"/>
+    <field name="active" xexpand="0" width="25"/>
+    <label name="kind"/>
+    <field name="kind"/>
+    <label name="company"/>
+    <field name="company"/>
+    <label name="percentage_code"/>
+    <field name="percentage_code"/>
+    <label name="at_date"/>
+    <field name="at_date"/>
+    <notebook colspan="4">
+        <page name="lines">
+            <field name="lines" colspan="4" view_ids="account_mx_reports.statement_line_view_list,account_mx_reports.statement_line_view_form"/>
+        </page>
+        <page name="columns">
+            <field name="columns" colspan="4"/>
+        </page>
+        <page name="note">
+            <field name="note" colspan="4"/>
+        </page>
+    </notebook>
+</form>

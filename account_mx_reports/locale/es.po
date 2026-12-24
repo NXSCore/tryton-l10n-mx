@@ -1,0 +1,1197 @@
+#
+msgid ""
+msgstr "Content-Type: text/plain; charset=utf-8\n"
+
+msgctxt "field:account.mx.statement,at_date:"
+msgid "At Date"
+msgstr "A una fecha"
+
+msgctxt "field:account.mx.statement,columns:"
+msgid "Columns"
+msgstr "Columnas"
+
+msgctxt "field:account.mx.statement,company:"
+msgid "Company"
+msgstr "Empresa"
+
+msgctxt "field:account.mx.statement,kind:"
+msgid "Kind"
+msgstr "Tipo"
+
+msgctxt "field:account.mx.statement,lines:"
+msgid "Lines"
+msgstr "Renglones"
+
+msgctxt "field:account.mx.statement,name:"
+msgid "Name"
+msgstr "Nombre"
+
+msgctxt "field:account.mx.statement,note:"
+msgid "Note"
+msgstr "Nota"
+
+msgctxt "field:account.mx.statement,percentage_code:"
+msgid "Percentage Base"
+msgstr "Base del porcentaje"
+
+msgctxt "field:account.mx.statement.column,codes:"
+msgid "SAT Codes"
+msgstr "Códigos del SAT"
+
+msgctxt "field:account.mx.statement.column,name:"
+msgid "Name"
+msgstr "Nombre"
+
+msgctxt "field:account.mx.statement.column,result:"
+msgid "Result not Closed"
+msgstr "Resultado sin cerrar"
+
+msgctxt "field:account.mx.statement.column,statement:"
+msgid "Statement"
+msgstr "Estado"
+
+msgctxt "field:account.mx.statement.context,company:"
+msgid "Company"
+msgstr "Empresa"
+
+msgctxt "field:account.mx.statement.context,comparison:"
+msgid "Comparison"
+msgstr "Comparativo"
+
+msgctxt "field:account.mx.statement.context,detail:"
+msgid "Detail Accounts"
+msgstr "Desglosar cuentas"
+
+msgctxt "field:account.mx.statement.context,from_date:"
+msgid "From Date"
+msgstr "Desde"
+
+msgctxt "field:account.mx.statement.context,from_date_comparison:"
+msgid "From Date"
+msgstr "Desde"
+
+msgctxt "field:account.mx.statement.context,posted:"
+msgid "Posted Move"
+msgstr "Asientos contabilizados"
+
+msgctxt "field:account.mx.statement.context,statement:"
+msgid "Statement"
+msgstr "Estado"
+
+msgctxt "field:account.mx.statement.context,to_date:"
+msgid "To Date"
+msgstr "Hasta"
+
+msgctxt "field:account.mx.statement.context,to_date_comparison:"
+msgid "To Date"
+msgstr "Hasta"
+
+msgctxt "field:account.mx.statement.line,accounts:"
+msgid "Accounts"
+msgstr "Cuentas"
+
+msgctxt "field:account.mx.statement.line,amount:"
+msgid "Amount"
+msgstr "Importe"
+
+msgctxt "field:account.mx.statement.line,amount_comparison:"
+msgid "Comparison"
+msgstr "Comparativo"
+
+msgctxt "field:account.mx.statement.line,code:"
+msgid "Code"
+msgstr "Clave"
+
+msgctxt "field:account.mx.statement.line,codes:"
+msgid "SAT Codes"
+msgstr "Códigos del SAT"
+
+msgctxt "field:account.mx.statement.line,counterpart_codes:"
+msgid "Counterpart SAT Codes"
+msgstr "Códigos del SAT de la contrapartida"
+
+msgctxt "field:account.mx.statement.line,currency:"
+msgid "Currency"
+msgstr "Moneda"
+
+msgctxt "field:account.mx.statement.line,difference:"
+msgid "Difference"
+msgstr "Diferencia"
+
+msgctxt "field:account.mx.statement.line,formula:"
+msgid "Formula"
+msgstr "Fórmula"
+
+msgctxt "field:account.mx.statement.line,label:"
+msgid "Name"
+msgstr "Nombre"
+
+msgctxt "field:account.mx.statement.line,level:"
+msgid "Level"
+msgstr "Nivel"
+
+msgctxt "field:account.mx.statement.line,measure:"
+msgid "Measure"
+msgstr "Medida"
+
+msgctxt "field:account.mx.statement.line,name:"
+msgid "Name"
+msgstr "Nombre"
+
+msgctxt "field:account.mx.statement.line,percentage:"
+msgid "Percentage"
+msgstr "Porcentaje"
+
+msgctxt "field:account.mx.statement.line,result:"
+msgid "Result not Closed"
+msgstr "Resultado sin cerrar"
+
+msgctxt "field:account.mx.statement.line,show:"
+msgid "Print"
+msgstr "Imprimir"
+
+msgctxt "field:account.mx.statement.line,sign:"
+msgid "Sign"
+msgstr "Signo"
+
+msgctxt "field:account.mx.statement.line,statement:"
+msgid "Statement"
+msgstr "Estado"
+
+msgctxt "field:account.mx.statement.line,statement_company:"
+msgid "Company"
+msgstr "Empresa"
+
+msgctxt "field:account.mx.statement.line,total:"
+msgid "Total"
+msgstr "Total"
+
+msgctxt "field:account.mx.statement.line,type:"
+msgid "Type"
+msgstr "Tipo"
+
+msgctxt "field:account.mx.statement.line-account.account,account:"
+msgid "Account"
+msgstr "Cuenta"
+
+msgctxt "field:account.mx.statement.line-account.account,line:"
+msgid "Line"
+msgstr "Renglón"
+
+msgctxt "field:account.mx.trial_balance,account:"
+msgid "Account"
+msgstr "Cuenta"
+
+msgctxt "field:account.mx.trial_balance,closing:"
+msgid "Closing Balance"
+msgstr "Saldo final"
+
+msgctxt "field:account.mx.trial_balance,code:"
+msgid "Code"
+msgstr "Clave"
+
+msgctxt "field:account.mx.trial_balance,company:"
+msgid "Company"
+msgstr "Empresa"
+
+msgctxt "field:account.mx.trial_balance,credit:"
+msgid "Credit"
+msgstr "Haber"
+
+msgctxt "field:account.mx.trial_balance,currency:"
+msgid "Currency"
+msgstr "Moneda"
+
+msgctxt "field:account.mx.trial_balance,debit:"
+msgid "Debit"
+msgstr "Debe"
+
+msgctxt "field:account.mx.trial_balance,level:"
+msgid "Level"
+msgstr "Nivel"
+
+msgctxt "field:account.mx.trial_balance,nature:"
+msgid "Nature"
+msgstr "Naturaleza"
+
+msgctxt "field:account.mx.trial_balance,opening:"
+msgid "Opening Balance"
+msgstr "Saldo inicial"
+
+msgctxt "field:account.mx.trial_balance,opening_debit:"
+msgid "Opening Debit"
+msgstr "Saldo inicial deudor"
+
+msgctxt "field:account.mx.trial_balance,sat_code:"
+msgid "SAT Code"
+msgstr "Código del SAT"
+
+msgctxt "field:account.mx.trial_balance.context,accounts:"
+msgid "Accounts"
+msgstr "Cuentas"
+
+msgctxt "field:account.mx.trial_balance.context,closing_moves:"
+msgid "Closing Moves"
+msgstr "Asientos de cierre"
+
+msgctxt "field:account.mx.trial_balance.context,company:"
+msgid "Company"
+msgstr "Empresa"
+
+msgctxt "field:account.mx.trial_balance.context,empty_accounts:"
+msgid "Accounts without Balance"
+msgstr "Cuentas sin saldo"
+
+msgctxt "field:account.mx.trial_balance.context,from_date:"
+msgid "From Date"
+msgstr "Desde"
+
+msgctxt "field:account.mx.trial_balance.context,posted:"
+msgid "Posted Move"
+msgstr "Asientos contabilizados"
+
+msgctxt "field:account.mx.trial_balance.context,to_date:"
+msgid "To Date"
+msgstr "Hasta"
+
+msgctxt "help:account.mx.statement,at_date:"
+msgid "Check to present the statement at a date instead of for a period."
+msgstr ""
+"Márcalo para presentar el estado a una fecha en lugar de por un periodo."
+
+msgctxt "help:account.mx.statement,columns:"
+msgid "Leave empty to print a single column of amounts."
+msgstr "Déjalo vacío para imprimir una sola columna de importes."
+
+msgctxt "help:account.mx.statement,company:"
+msgid "Leave empty to make the statement available to all companies."
+msgstr "Déjalo vacío para que todas las empresas puedan usar el estado."
+
+msgctxt "help:account.mx.statement,note:"
+msgid "Printed at the bottom of the statement."
+msgstr "Se imprime al pie del estado."
+
+msgctxt "help:account.mx.statement,percentage_code:"
+msgid "The code of the line that represents 100%."
+msgstr "La clave del renglón que representa el 100 %."
+
+msgctxt "help:account.mx.statement.column,codes:"
+msgid ""
+"The SAT grouping codes of the accounts.\n"
+"Leave empty, also the result, for a total column."
+msgstr ""
+"Los códigos agrupadores del SAT de las cuentas.\n"
+"Déjalo vacío, igual que el resultado, para una columna de total."
+
+msgctxt "help:account.mx.statement.column,result:"
+msgid "Add the income less the expenses not yet transferred to equity."
+msgstr ""
+"Suma los ingresos menos los gastos que aún no se traspasan al capital."
+
+msgctxt "help:account.mx.statement.context,detail:"
+msgid "Print the accounts of each line."
+msgstr "Imprime las cuentas de cada renglón."
+
+msgctxt "help:account.mx.statement.context,posted:"
+msgid "Only include posted moves."
+msgstr "Incluye solo los asientos contabilizados."
+
+msgctxt "help:account.mx.statement.line,accounts:"
+msgid ""
+"Added to those of the SAT codes. The SAT codes of the other lines no longer "
+"include them."
+msgstr ""
+"Se agregan a las de los códigos del SAT. Los códigos del SAT de los demás "
+"renglones dejan de incluirlas."
+
+msgctxt "help:account.mx.statement.line,code:"
+msgid "Identifies the line in the formulas."
+msgstr "Identifica el renglón en las fórmulas."
+
+msgctxt "help:account.mx.statement.line,codes:"
+msgid ""
+"The SAT grouping codes of the accounts.\n"
+"For example: \"101-103, 105, !105.02\" for 101 to 103 and 105 but not 105.02."
+msgstr ""
+"Los códigos agrupadores del SAT de las cuentas.\n"
+"Por ejemplo: «101-103, 105, !105.02» para 101 a 103 y 105, pero no 105.02."
+
+msgctxt "help:account.mx.statement.line,counterpart_codes:"
+msgid "Only the moves that also have a line in these accounts."
+msgstr "Solo los asientos que también tienen un apunte en estas cuentas."
+
+msgctxt "help:account.mx.statement.line,formula:"
+msgid "Add or subtract other lines by code, for example: \"A + B - C\"."
+msgstr "Suma o resta otros renglones por su clave, por ejemplo: «A + B - C»."
+
+msgctxt "help:account.mx.statement.line,level:"
+msgid "The indentation of the name."
+msgstr "La sangría del nombre."
+
+msgctxt "help:account.mx.statement.line,result:"
+msgid "Add the income less the expenses not yet transferred to equity."
+msgstr ""
+"Suma los ingresos menos los gastos que aún no se traspasan al capital."
+
+msgctxt "help:account.mx.statement.line,total:"
+msgid "Print it highlighted."
+msgstr "Se imprime resaltado."
+
+msgctxt "help:account.mx.trial_balance.context,closing_moves:"
+msgid "Include the moves that close the fiscal year in the period."
+msgstr "Incluye en el periodo los asientos que cierran el ejercicio."
+
+msgctxt "help:account.mx.trial_balance.context,posted:"
+msgid "Only include posted moves."
+msgstr "Incluye solo los asientos contabilizados."
+
+msgctxt "model:account.mx.statement,name:statement_cash_flow"
+msgid "Statement of Cash Flows"
+msgstr "Estado de flujos de efectivo"
+
+msgctxt "model:account.mx.statement,name:statement_equity"
+msgid "Statement of Changes in Equity"
+msgstr "Estado de cambios en el capital contable"
+
+msgctxt "model:account.mx.statement,name:statement_income"
+msgid "Statement of Comprehensive Income"
+msgstr "Estado de resultado integral"
+
+msgctxt "model:account.mx.statement,name:statement_position"
+msgid "Statement of Financial Position"
+msgstr "Estado de situación financiera"
+
+msgctxt "model:account.mx.statement,note:statement_cash_flow"
+msgid ""
+"Indirect method. Changes in balances are used, so review the transactions "
+"that did not involve cash."
+msgstr ""
+"Método indirecto. Se usan los cambios en los saldos, así que revisa las "
+"operaciones que no requirieron efectivo."
+
+msgctxt "model:account.mx.statement,string:"
+msgid "Financial Statement"
+msgstr "Estado financiero"
+
+msgctxt "model:account.mx.statement.column,name:statement_equity_column_1"
+msgid "Contributed capital"
+msgstr "Capital contribuido"
+
+msgctxt "model:account.mx.statement.column,name:statement_equity_column_2"
+msgid "Reserves"
+msgstr "Reservas"
+
+msgctxt "model:account.mx.statement.column,name:statement_equity_column_3"
+msgid "Retained earnings"
+msgstr "Resultados de ejercicios anteriores"
+
+msgctxt "model:account.mx.statement.column,name:statement_equity_column_4"
+msgid "Profit or loss of the year"
+msgstr "Resultado del ejercicio"
+
+msgctxt "model:account.mx.statement.column,name:statement_equity_column_5"
+msgid "Other equity accounts"
+msgstr "Otras cuentas de capital"
+
+msgctxt "model:account.mx.statement.column,name:statement_equity_column_6"
+msgid "Total equity"
+msgstr "Total capital contable"
+
+msgctxt "model:account.mx.statement.column,string:"
+msgid "Financial Statement Column"
+msgstr "Columna de estado financiero"
+
+msgctxt "model:account.mx.statement.context,string:"
+msgid "Financial Statement Context"
+msgstr "Contexto de estado financiero"
+
+msgctxt "model:account.mx.statement.line,name:statement_cash_flow_line_capf"
+msgid "Contributions and reimbursements of capital"
+msgstr "Aportaciones y reembolsos de capital"
+
+msgctxt "model:account.mx.statement.line,name:statement_cash_flow_line_close"
+msgid "Cash at the end of the period"
+msgstr "Efectivo al final del periodo"
+
+msgctxt "model:account.mx.statement.line,name:statement_cash_flow_line_dcust"
+msgid "Change in customers and other receivables"
+msgstr "Cambio en clientes y otras cuentas por cobrar"
+
+msgctxt "model:account.mx.statement.line,name:statement_cash_flow_line_ddef"
+msgid "Change in deferred taxes and profit sharing"
+msgstr "Cambio en impuestos y PTU diferidos"
+
+msgctxt "model:account.mx.statement.line,name:statement_cash_flow_line_debt"
+msgid "Debt and other financing"
+msgstr "Préstamos y otros financiamientos"
+
+msgctxt "model:account.mx.statement.line,name:statement_cash_flow_line_depr"
+msgid "Depreciation, amortization and impairment"
+msgstr "Depreciación, amortización y deterioro"
+
+msgctxt "model:account.mx.statement.line,name:statement_cash_flow_line_dinv"
+msgid "Change in inventories"
+msgstr "Cambio en inventarios"
+
+msgctxt "model:account.mx.statement.line,name:statement_cash_flow_line_divf"
+msgid "Dividends and other movements of retained earnings"
+msgstr "Dividendos y otros movimientos de resultados acumulados"
+
+msgctxt "model:account.mx.statement.line,name:statement_cash_flow_line_dpay"
+msgid "Change in other payables"
+msgstr "Cambio en otras cuentas por pagar"
+
+msgctxt "model:account.mx.statement.line,name:statement_cash_flow_line_dprep"
+msgid "Change in prepayments and other current assets"
+msgstr "Cambio en pagos anticipados y otros activos circulantes"
+
+msgctxt "model:account.mx.statement.line,name:statement_cash_flow_line_dsupp"
+msgid "Change in suppliers"
+msgstr "Cambio en proveedores"
+
+msgctxt "model:account.mx.statement.line,name:statement_cash_flow_line_dtpay"
+msgid "Change in taxes payable"
+msgstr "Cambio en impuestos por pagar"
+
+msgctxt "model:account.mx.statement.line,name:statement_cash_flow_line_dtrec"
+msgid "Change in recoverable taxes"
+msgstr "Cambio en impuestos por recuperar"
+
+msgctxt "model:account.mx.statement.line,name:statement_cash_flow_line_est"
+msgid "Doubtful accounts and obsolete inventories"
+msgstr "Cuentas incobrables e inventarios obsoletos"
+
+msgctxt "model:account.mx.statement.line,name:statement_cash_flow_line_fini"
+msgid "Investments, deposits and long-term receivables"
+msgstr "Inversiones, depósitos y cuentas por cobrar a largo plazo"
+
+msgctxt "model:account.mx.statement.line,name:statement_cash_flow_line_fint"
+msgid "Net cash flows from financing activities"
+msgstr "Flujos netos de efectivo de actividades de financiamiento"
+
+msgctxt "model:account.mx.statement.line,name:statement_cash_flow_line_inc"
+msgid "Net increase or decrease in cash"
+msgstr "Incremento o disminución neta de efectivo"
+
+msgctxt "model:account.mx.statement.line,name:statement_cash_flow_line_inti"
+msgid "Intangible assets and deferred charges"
+msgstr "Activos intangibles y cargos diferidos"
+
+msgctxt "model:account.mx.statement.line,name:statement_cash_flow_line_invt"
+msgid "Net cash flows from investing activities"
+msgstr "Flujos netos de efectivo de actividades de inversión"
+
+msgctxt "model:account.mx.statement.line,name:statement_cash_flow_line_np"
+msgid "Net profit or loss"
+msgstr "Utilidad o pérdida neta"
+
+msgctxt "model:account.mx.statement.line,name:statement_cash_flow_line_ope"
+msgid "Net cash flows from operating activities"
+msgstr "Flujos netos de efectivo de actividades de operación"
+
+msgctxt "model:account.mx.statement.line,name:statement_cash_flow_line_open"
+msgid "Cash at the beginning of the period"
+msgstr "Efectivo al inicio del periodo"
+
+msgctxt "model:account.mx.statement.line,name:statement_cash_flow_line_pbt"
+msgid "Profit before income tax"
+msgstr "Utilidad antes de impuestos a la utilidad"
+
+msgctxt "model:account.mx.statement.line,name:statement_cash_flow_line_ppei"
+msgid "Property, plant and equipment"
+msgstr "Propiedades, planta y equipo"
+
+msgctxt "model:account.mx.statement.line,name:statement_cash_flow_line_tax"
+msgid "Income tax recognized in the result"
+msgstr "Impuesto sobre la renta reconocido en resultados"
+
+msgctxt "model:account.mx.statement.line,name:statement_cash_flow_line_taxo"
+msgid "Income tax of the period"
+msgstr "Impuesto sobre la renta del periodo"
+
+msgctxt ""
+"model:account.mx.statement.line,name:statement_cash_flow_line_title_1"
+msgid "Operating activities"
+msgstr "Actividades de operación"
+
+msgctxt ""
+"model:account.mx.statement.line,name:statement_cash_flow_line_title_17"
+msgid "Investing activities"
+msgstr "Actividades de inversión"
+
+msgctxt ""
+"model:account.mx.statement.line,name:statement_cash_flow_line_title_22"
+msgid "Financing activities"
+msgstr "Actividades de financiamiento"
+
+msgctxt "model:account.mx.statement.line,name:statement_cash_flow_line_unc"
+msgid "Accounts missing in the statement"
+msgstr "Cuentas que faltan en el estado"
+
+msgctxt "model:account.mx.statement.line,name:statement_equity_line_close"
+msgid "Closing balances"
+msgstr "Saldos finales"
+
+msgctxt "model:account.mx.statement.line,name:statement_equity_line_cont"
+msgid "Contributions and reimbursements"
+msgstr "Aportaciones y reembolsos"
+
+msgctxt "model:account.mx.statement.line,name:statement_equity_line_div"
+msgid "Dividends"
+msgstr "Dividendos"
+
+msgctxt "model:account.mx.statement.line,name:statement_equity_line_np"
+msgid "Net profit or loss"
+msgstr "Utilidad o pérdida neta"
+
+msgctxt "model:account.mx.statement.line,name:statement_equity_line_oci"
+msgid "Other comprehensive income"
+msgstr "Otros resultados integrales"
+
+msgctxt "model:account.mx.statement.line,name:statement_equity_line_open"
+msgid "Opening balances"
+msgstr "Saldos iniciales"
+
+msgctxt "model:account.mx.statement.line,name:statement_equity_line_oth"
+msgid "Transfer of previous results and other movements"
+msgstr "Traspaso de resultados anteriores y otros movimientos"
+
+msgctxt "model:account.mx.statement.line,name:statement_equity_line_resv"
+msgid "Constitution of reserves"
+msgstr "Constitución de reservas"
+
+msgctxt "model:account.mx.statement.line,name:statement_equity_line_title_2"
+msgid "Movements with the owners"
+msgstr "Movimientos de propietarios"
+
+msgctxt "model:account.mx.statement.line,name:statement_equity_line_title_5"
+msgid "Movements of reserves"
+msgstr "Movimientos de reservas"
+
+msgctxt "model:account.mx.statement.line,name:statement_equity_line_title_7"
+msgid "Comprehensive income"
+msgstr "Resultado integral"
+
+msgctxt "model:account.mx.statement.line,name:statement_income_line_adm"
+msgid "Administrative expenses"
+msgstr "Gastos de administración"
+
+msgctxt "model:account.mx.statement.line,name:statement_income_line_all"
+msgid "Result of all the accounts"
+msgstr "Resultado de todas las cuentas"
+
+msgctxt "model:account.mx.statement.line,name:statement_income_line_asso"
+msgid "Share in the results of other entities"
+msgstr "Participación en los resultados de otras entidades"
+
+msgctxt "model:account.mx.statement.line,name:statement_income_line_ci"
+msgid "Comprehensive income"
+msgstr "Resultado integral"
+
+msgctxt "model:account.mx.statement.line,name:statement_income_line_cogs"
+msgid "Cost of sales"
+msgstr "Costo de ventas"
+
+msgctxt "model:account.mx.statement.line,name:statement_income_line_dep"
+msgid "Depreciation and amortization"
+msgstr "Depreciación y amortización"
+
+msgctxt "model:account.mx.statement.line,name:statement_income_line_fin"
+msgid "Comprehensive financing result, net"
+msgstr "Resultado integral de financiamiento, neto"
+
+msgctxt "model:account.mx.statement.line,name:statement_income_line_finc"
+msgid "Financial income"
+msgstr "Productos financieros"
+
+msgctxt "model:account.mx.statement.line,name:statement_income_line_fine"
+msgid "Financial expenses"
+msgstr "Gastos financieros"
+
+msgctxt "model:account.mx.statement.line,name:statement_income_line_gen"
+msgid "General expenses"
+msgstr "Gastos generales"
+
+msgctxt "model:account.mx.statement.line,name:statement_income_line_gp"
+msgid "Gross profit"
+msgstr "Utilidad bruta"
+
+msgctxt "model:account.mx.statement.line,name:statement_income_line_np"
+msgid "Net profit or loss"
+msgstr "Utilidad o pérdida neta"
+
+msgctxt "model:account.mx.statement.line,name:statement_income_line_nrev"
+msgid "Net revenue"
+msgstr "Ingresos netos"
+
+msgctxt "model:account.mx.statement.line,name:statement_income_line_oci"
+msgid "Other comprehensive income"
+msgstr "Otros resultados integrales"
+
+msgctxt "model:account.mx.statement.line,name:statement_income_line_oexp"
+msgid "Other expenses"
+msgstr "Otros gastos"
+
+msgctxt "model:account.mx.statement.line,name:statement_income_line_oinc"
+msgid "Other income"
+msgstr "Otros ingresos"
+
+msgctxt "model:account.mx.statement.line,name:statement_income_line_op"
+msgid "Operating profit"
+msgstr "Utilidad de operación"
+
+msgctxt "model:account.mx.statement.line,name:statement_income_line_opex"
+msgid "Total operating expenses"
+msgstr "Total gastos de operación"
+
+msgctxt "model:account.mx.statement.line,name:statement_income_line_pbt"
+msgid "Profit before income tax"
+msgstr "Utilidad antes de impuestos a la utilidad"
+
+msgctxt "model:account.mx.statement.line,name:statement_income_line_ptu"
+msgid "Employee profit sharing"
+msgstr "Participación de los trabajadores en las utilidades (PTU)"
+
+msgctxt "model:account.mx.statement.line,name:statement_income_line_ret"
+msgid "Returns, discounts and allowances"
+msgstr "Devoluciones, descuentos y bonificaciones"
+
+msgctxt "model:account.mx.statement.line,name:statement_income_line_rev"
+msgid "Revenue"
+msgstr "Ingresos"
+
+msgctxt "model:account.mx.statement.line,name:statement_income_line_sell"
+msgid "Selling expenses"
+msgstr "Gastos de venta"
+
+msgctxt "model:account.mx.statement.line,name:statement_income_line_tax"
+msgid "Income tax"
+msgstr "Impuesto sobre la renta"
+
+msgctxt "model:account.mx.statement.line,name:statement_income_line_title_13"
+msgid "Comprehensive financing result"
+msgstr "Resultado integral de financiamiento"
+
+msgctxt "model:account.mx.statement.line,name:statement_income_line_title_6"
+msgid "Operating expenses"
+msgstr "Gastos de operación"
+
+msgctxt "model:account.mx.statement.line,name:statement_income_line_unc"
+msgid "Accounts missing in the statement"
+msgstr "Cuentas que faltan en el estado"
+
+msgctxt "model:account.mx.statement.line,name:statement_position_line_a"
+msgid "Total assets"
+msgstr "Total activo"
+
+msgctxt "model:account.mx.statement.line,name:statement_position_line_adv"
+msgid "Advances from customers"
+msgstr "Anticipos de clientes"
+
+msgctxt "model:account.mx.statement.line,name:statement_position_line_ca"
+msgid "Total current assets"
+msgstr "Total activo circulante"
+
+msgctxt "model:account.mx.statement.line,name:statement_position_line_cap"
+msgid "Contributed capital"
+msgstr "Capital contribuido"
+
+msgctxt "model:account.mx.statement.line,name:statement_position_line_cash"
+msgid "Cash and cash equivalents"
+msgstr "Efectivo y equivalentes de efectivo"
+
+msgctxt "model:account.mx.statement.line,name:statement_position_line_check"
+msgid "Difference: accounts missing in the statement"
+msgstr "Diferencia: cuentas que faltan en el estado"
+
+msgctxt "model:account.mx.statement.line,name:statement_position_line_cl"
+msgid "Total current liabilities"
+msgstr "Total pasivo a corto plazo"
+
+msgctxt "model:account.mx.statement.line,name:statement_position_line_cust"
+msgid "Customers, net"
+msgstr "Clientes, neto"
+
+msgctxt "model:account.mx.statement.line,name:statement_position_line_dinc"
+msgid "Deferred income"
+msgstr "Cobros anticipados y pasivos diferidos"
+
+msgctxt "model:account.mx.statement.line,name:statement_position_line_divp"
+msgid "Dividends payable"
+msgstr "Dividendos por pagar"
+
+msgctxt "model:account.mx.statement.line,name:statement_position_line_dta"
+msgid "Deferred taxes and profit sharing"
+msgstr "Impuestos y PTU diferidos"
+
+msgctxt "model:account.mx.statement.line,name:statement_position_line_dtl"
+msgid "Deferred taxes and profit sharing"
+msgstr "Impuestos y PTU diferidos"
+
+msgctxt "model:account.mx.statement.line,name:statement_position_line_e"
+msgid "Total equity"
+msgstr "Total capital contable"
+
+msgctxt "model:account.mx.statement.line,name:statement_position_line_empb"
+msgid "Employee benefits"
+msgstr "Beneficios a los empleados"
+
+msgctxt "model:account.mx.statement.line,name:statement_position_line_instr"
+msgid "Financial instruments"
+msgstr "Instrumentos financieros"
+
+msgctxt "model:account.mx.statement.line,name:statement_position_line_intg"
+msgid "Intangible assets and deferred charges, net"
+msgstr "Activos intangibles y cargos diferidos, neto"
+
+msgctxt "model:account.mx.statement.line,name:statement_position_line_inv"
+msgid "Inventories, net"
+msgstr "Inventarios, neto"
+
+msgctxt "model:account.mx.statement.line,name:statement_position_line_l"
+msgid "Total liabilities"
+msgstr "Total pasivo"
+
+msgctxt "model:account.mx.statement.line,name:statement_position_line_le"
+msgid "Total liabilities and equity"
+msgstr "Total pasivo y capital contable"
+
+msgctxt "model:account.mx.statement.line,name:statement_position_line_lpay"
+msgid "Long-term debt and accounts payable"
+msgstr "Deuda y cuentas por pagar a largo plazo"
+
+msgctxt "model:account.mx.statement.line,name:statement_position_line_lrec"
+msgid "Long-term receivables and deposits"
+msgstr "Cuentas por cobrar a largo plazo y depósitos"
+
+msgctxt "model:account.mx.statement.line,name:statement_position_line_nca"
+msgid "Total non-current assets"
+msgstr "Total activo a largo plazo"
+
+msgctxt "model:account.mx.statement.line,name:statement_position_line_ncl"
+msgid "Total non-current liabilities"
+msgstr "Total pasivo a largo plazo"
+
+msgctxt "model:account.mx.statement.line,name:statement_position_line_net"
+msgid "Profit or loss of the year"
+msgstr "Resultado del ejercicio"
+
+msgctxt "model:account.mx.statement.line,name:statement_position_line_oca"
+msgid "Other current assets"
+msgstr "Otros activos circulantes"
+
+msgctxt "model:account.mx.statement.line,name:statement_position_line_oci"
+msgid "Other equity accounts"
+msgstr "Otras cuentas de capital"
+
+msgctxt "model:account.mx.statement.line,name:statement_position_line_ocl"
+msgid "Other current liabilities"
+msgstr "Otros pasivos a corto plazo"
+
+msgctxt "model:account.mx.statement.line,name:statement_position_line_onca"
+msgid "Other non-current assets"
+msgstr "Otros activos a largo plazo"
+
+msgctxt "model:account.mx.statement.line,name:statement_position_line_oncl"
+msgid "Other non-current liabilities"
+msgstr "Otros pasivos a largo plazo"
+
+msgctxt "model:account.mx.statement.line,name:statement_position_line_orec"
+msgid "Other receivables"
+msgstr "Otras cuentas por cobrar"
+
+msgctxt "model:account.mx.statement.line,name:statement_position_line_pay"
+msgid "Accounts payable and other creditors"
+msgstr "Cuentas por pagar y otros acreedores"
+
+msgctxt "model:account.mx.statement.line,name:statement_position_line_pinv"
+msgid "Permanent investments, net"
+msgstr "Inversiones permanentes, neto"
+
+msgctxt "model:account.mx.statement.line,name:statement_position_line_ppe"
+msgid "Property, plant and equipment, net"
+msgstr "Propiedades, planta y equipo, neto"
+
+msgctxt "model:account.mx.statement.line,name:statement_position_line_prep"
+msgid "Prepayments"
+msgstr "Pagos anticipados"
+
+msgctxt "model:account.mx.statement.line,name:statement_position_line_ptup"
+msgid "Employee profit sharing payable"
+msgstr "PTU por pagar"
+
+msgctxt "model:account.mx.statement.line,name:statement_position_line_res"
+msgid "Legal reserve"
+msgstr "Reserva legal"
+
+msgctxt "model:account.mx.statement.line,name:statement_position_line_ret"
+msgid "Retained earnings"
+msgstr "Resultados de ejercicios anteriores"
+
+msgctxt "model:account.mx.statement.line,name:statement_position_line_sal"
+msgid "Salaries payable"
+msgstr "Sueldos por pagar"
+
+msgctxt "model:account.mx.statement.line,name:statement_position_line_supp"
+msgid "Suppliers"
+msgstr "Proveedores"
+
+msgctxt "model:account.mx.statement.line,name:statement_position_line_title_1"
+msgid "Assets"
+msgstr "Activo"
+
+msgctxt ""
+"model:account.mx.statement.line,name:statement_position_line_title_12"
+msgid "Non-current assets"
+msgstr "Activo a largo plazo"
+
+msgctxt "model:account.mx.statement.line,name:statement_position_line_title_2"
+msgid "Current assets"
+msgstr "Activo circulante"
+
+msgctxt ""
+"model:account.mx.statement.line,name:statement_position_line_title_21"
+msgid "Liabilities"
+msgstr "Pasivo"
+
+msgctxt ""
+"model:account.mx.statement.line,name:statement_position_line_title_22"
+msgid "Current liabilities"
+msgstr "Pasivo a corto plazo"
+
+msgctxt ""
+"model:account.mx.statement.line,name:statement_position_line_title_32"
+msgid "Non-current liabilities"
+msgstr "Pasivo a largo plazo"
+
+msgctxt ""
+"model:account.mx.statement.line,name:statement_position_line_title_40"
+msgid "Equity"
+msgstr "Capital contable"
+
+msgctxt "model:account.mx.statement.line,name:statement_position_line_tpay"
+msgid "Taxes and contributions payable"
+msgstr "Impuestos y contribuciones por pagar"
+
+msgctxt "model:account.mx.statement.line,name:statement_position_line_trec"
+msgid "Recoverable taxes"
+msgstr "Impuestos por recuperar"
+
+msgctxt "model:account.mx.statement.line,string:"
+msgid "Financial Statement Line"
+msgstr "Renglón de estado financiero"
+
+msgctxt "model:account.mx.statement.line-account.account,string:"
+msgid "Financial Statement Line - Account"
+msgstr "Renglón de estado financiero - Cuenta"
+
+msgctxt "model:account.mx.trial_balance,string:"
+msgid "Trial Balance"
+msgstr "Balanza de comprobación"
+
+msgctxt "model:account.mx.trial_balance.context,string:"
+msgid "Trial Balance Context"
+msgstr "Contexto de balanza de comprobación"
+
+msgctxt "model:ir.action,name:act_statement"
+msgid "Financial Statements"
+msgstr "Estados financieros"
+
+msgctxt "model:ir.action,name:act_statement_cash_flow"
+msgid "Statement of Cash Flows"
+msgstr "Estado de flujos de efectivo"
+
+msgctxt "model:ir.action,name:act_statement_equity"
+msgid "Statement of Changes in Equity"
+msgstr "Estado de cambios en el capital contable"
+
+msgctxt "model:ir.action,name:act_statement_income"
+msgid "Statement of Comprehensive Income"
+msgstr "Estado de resultado integral"
+
+msgctxt "model:ir.action,name:act_statement_other"
+msgid "Other Financial Statements"
+msgstr "Otros estados financieros"
+
+msgctxt "model:ir.action,name:act_statement_position"
+msgid "Statement of Financial Position"
+msgstr "Estado de situación financiera"
+
+msgctxt "model:ir.action,name:act_trial_balance"
+msgid "Mexican Trial Balance"
+msgstr "Balanza de comprobación (México)"
+
+msgctxt "model:ir.action,name:report_statement"
+msgid "Financial Statement"
+msgstr "Estado financiero"
+
+msgctxt "model:ir.action,name:report_statement_xlsx"
+msgid "Financial Statement (Spreadsheet)"
+msgstr "Estado financiero (hoja de cálculo)"
+
+msgctxt "model:ir.action,name:report_trial_balance"
+msgid "Trial Balance"
+msgstr "Balanza de comprobación"
+
+msgctxt "model:ir.action,name:report_trial_balance_xlsx"
+msgid "Trial Balance (Spreadsheet)"
+msgstr "Balanza de comprobación (hoja de cálculo)"
+
+msgctxt "model:ir.action,name:wizard_statement_line_open"
+msgid "Open Moves"
+msgstr "Abrir apuntes"
+
+#, python-format
+msgctxt "model:ir.message,text:msg_statement_at_date"
+msgid "At %(date)s"
+msgstr "Al %(date)s"
+
+msgctxt "model:ir.message,text:msg_statement_authorized_by"
+msgid "Authorized by"
+msgstr "Autorizó"
+
+#, python-format
+msgctxt "model:ir.message,text:msg_statement_codes"
+msgid ""
+"The SAT codes \"%(codes)s\" of \"%(record)s\" are not valid. Write them "
+"like: 101-103, 105, !105.02"
+msgstr ""
+"Los códigos del SAT «%(codes)s» de «%(record)s» no son válidos. Escríbelos "
+"así: 101-103, 105, !105.02"
+
+#, python-format
+msgctxt "model:ir.message,text:msg_statement_currency"
+msgid "Figures in %(currency)s"
+msgstr "Cifras en %(currency)s"
+
+msgctxt "model:ir.message,text:msg_statement_difference"
+msgid "Difference"
+msgstr "Diferencia"
+
+#, python-format
+msgctxt "model:ir.message,text:msg_statement_formula"
+msgid ""
+"The formula \"%(formula)s\" of line \"%(line)s\" is not valid. Write it "
+"like: A + B - C"
+msgstr ""
+"La fórmula «%(formula)s» del renglón «%(line)s» no es válida. Escríbela así:"
+" A + B - C"
+
+#, python-format
+msgctxt "model:ir.message,text:msg_statement_formula_code"
+msgid ""
+"The formula of line \"%(line)s\" uses the code \"%(code)s\" which does not "
+"exist in the statement."
+msgstr ""
+"La fórmula del renglón «%(line)s» usa la clave «%(code)s», que no existe en "
+"el estado."
+
+#, python-format
+msgctxt "model:ir.message,text:msg_statement_formula_recursion"
+msgid "The formula of line \"%(line)s\" depends on itself."
+msgstr "La fórmula del renglón «%(line)s» depende de sí misma."
+
+msgctxt "model:ir.message,text:msg_statement_line_code_unique"
+msgid "The code of the lines must be unique in the statement."
+msgstr "La clave de los renglones debe ser única en el estado."
+
+msgctxt "model:ir.message,text:msg_statement_missing"
+msgid "Open the report from its menu to choose the statement and the dates."
+msgstr "Abre el reporte desde su menú para elegir el estado y las fechas."
+
+#, python-format
+msgctxt "model:ir.message,text:msg_statement_period"
+msgid "From %(from_date)s to %(to_date)s"
+msgstr "Del %(from_date)s al %(to_date)s"
+
+msgctxt "model:ir.message,text:msg_statement_prepared_by"
+msgid "Prepared by"
+msgstr "Elaboró"
+
+msgctxt "model:ir.message,text:msg_trial_balance"
+msgid "Trial Balance"
+msgstr "Balanza de comprobación"
+
+msgctxt "model:ir.message,text:msg_trial_balance_account"
+msgid "Account"
+msgstr "Cuenta"
+
+msgctxt "model:ir.message,text:msg_trial_balance_closing"
+msgid "Closing Balance"
+msgstr "Saldo final"
+
+msgctxt "model:ir.message,text:msg_trial_balance_code"
+msgid "Code"
+msgstr "Clave"
+
+msgctxt "model:ir.message,text:msg_trial_balance_credit"
+msgid "Credit"
+msgstr "Haber"
+
+msgctxt "model:ir.message,text:msg_trial_balance_debit"
+msgid "Debit"
+msgstr "Debe"
+
+msgctxt "model:ir.message,text:msg_trial_balance_opening"
+msgid "Opening Balance"
+msgstr "Saldo inicial"
+
+msgctxt "model:ir.message,text:msg_trial_balance_total"
+msgid "Total of the Period"
+msgstr "Total del periodo"
+
+msgctxt "model:ir.rule.group,name:rule_group_statement_companies"
+msgid "User in companies"
+msgstr "Usuario en las empresas"
+
+msgctxt "model:ir.rule.group,name:rule_group_trial_balance_companies"
+msgid "User in companies"
+msgstr "Usuario en las empresas"
+
+msgctxt "model:ir.ui.menu,name:menu_statement_cash_flow"
+msgid "Statement of Cash Flows"
+msgstr "Estado de flujos de efectivo"
+
+msgctxt "model:ir.ui.menu,name:menu_statement_configuration"
+msgid "Financial Statements"
+msgstr "Estados financieros"
+
+msgctxt "model:ir.ui.menu,name:menu_statement_equity"
+msgid "Statement of Changes in Equity"
+msgstr "Estado de cambios en el capital contable"
+
+msgctxt "model:ir.ui.menu,name:menu_statement_income"
+msgid "Statement of Comprehensive Income"
+msgstr "Estado de resultado integral"
+
+msgctxt "model:ir.ui.menu,name:menu_statement_other"
+msgid "Other Financial Statements"
+msgstr "Otros estados financieros"
+
+msgctxt "model:ir.ui.menu,name:menu_statement_position"
+msgid "Statement of Financial Position"
+msgstr "Estado de situación financiera"
+
+msgctxt "model:ir.ui.menu,name:menu_statements"
+msgid "Financial Statements"
+msgstr "Estados financieros"
+
+msgctxt "model:ir.ui.menu,name:menu_trial_balance"
+msgid "Mexican Trial Balance"
+msgstr "Balanza de comprobación (México)"
+
+msgctxt "selection:account.mx.statement,kind:"
+msgid "Cash Flows"
+msgstr "Flujos de efectivo"
+
+msgctxt "selection:account.mx.statement,kind:"
+msgid "Changes in Equity"
+msgstr "Cambios en el capital contable"
+
+msgctxt "selection:account.mx.statement,kind:"
+msgid "Comprehensive Income"
+msgstr "Resultado integral"
+
+msgctxt "selection:account.mx.statement,kind:"
+msgid "Financial Position"
+msgstr "Situación financiera"
+
+msgctxt "selection:account.mx.statement,kind:"
+msgid "Other"
+msgstr "Otro"
+
+msgctxt "selection:account.mx.statement.column,result:"
+msgid "All"
+msgstr "Todos"
+
+msgctxt "selection:account.mx.statement.column,result:"
+msgid "Of Previous Fiscal Years"
+msgstr "De ejercicios anteriores"
+
+msgctxt "selection:account.mx.statement.column,result:"
+msgid "Of the Fiscal Year"
+msgstr "Del ejercicio"
+
+msgctxt "selection:account.mx.statement.line,measure:"
+msgid "Change of the Period"
+msgstr "Cambio del periodo"
+
+msgctxt "selection:account.mx.statement.line,measure:"
+msgid "Closing Balance"
+msgstr "Saldo final"
+
+msgctxt "selection:account.mx.statement.line,measure:"
+msgid "Credit of the Period"
+msgstr "Haber del periodo"
+
+msgctxt "selection:account.mx.statement.line,measure:"
+msgid "Debit of the Period"
+msgstr "Debe del periodo"
+
+msgctxt "selection:account.mx.statement.line,measure:"
+msgid "Opening Balance"
+msgstr "Saldo inicial"
+
+msgctxt "selection:account.mx.statement.line,result:"
+msgid "All"
+msgstr "Todos"
+
+msgctxt "selection:account.mx.statement.line,result:"
+msgid "Of Previous Fiscal Years"
+msgstr "De ejercicios anteriores"
+
+msgctxt "selection:account.mx.statement.line,result:"
+msgid "Of the Fiscal Year"
+msgstr "Del ejercicio"
+
+msgctxt "selection:account.mx.statement.line,show:"
+msgid "Always"
+msgstr "Siempre"
+
+msgctxt "selection:account.mx.statement.line,show:"
+msgid "If not Zero"
+msgstr "Si no es cero"
+
+msgctxt "selection:account.mx.statement.line,show:"
+msgid "Never"
+msgstr "Nunca"
+
+msgctxt "selection:account.mx.statement.line,sign:"
+msgid "Credit - Debit"
+msgstr "Haber - Debe"
+
+msgctxt "selection:account.mx.statement.line,sign:"
+msgid "Debit - Credit"
+msgstr "Debe - Haber"
+
+msgctxt "selection:account.mx.statement.line,type:"
+msgid "Accounts"
+msgstr "Cuentas"
+
+msgctxt "selection:account.mx.statement.line,type:"
+msgid "Formula"
+msgstr "Fórmula"
+
+msgctxt "selection:account.mx.statement.line,type:"
+msgid "Title"
+msgstr "Título"
+
+msgctxt "selection:account.mx.trial_balance,nature:"
+msgid "Credit"
+msgstr "Haber"
+
+msgctxt "selection:account.mx.trial_balance,nature:"
+msgid "Debit"
+msgstr "Debe"
+
+msgctxt "selection:account.mx.trial_balance.context,accounts:"
+msgid "All"
+msgstr "Todos"
+
+msgctxt "selection:account.mx.trial_balance.context,accounts:"
+msgid "Major Accounts"
+msgstr "Cuentas de mayor"
+
+msgctxt "selection:account.mx.trial_balance.context,accounts:"
+msgid "Subaccounts"
+msgstr "Subcuentas"

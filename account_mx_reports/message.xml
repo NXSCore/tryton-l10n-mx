@@ -1,0 +1,67 @@
+<?xml version="1.0"?>
+<!-- This file is part of account_mx_reports.  The COPYRIGHT file at the top level of
+this repository contains the full copyright notices and license terms. -->
+<tryton>
+    <data>
+        <record model="ir.message" id="msg_statement_codes">
+            <field name="text">The SAT codes "%(codes)s" of "%(record)s" are not valid. Write them like: 101-103, 105, !105.02</field>
+        </record>
+        <record model="ir.message" id="msg_statement_formula">
+            <field name="text">The formula "%(formula)s" of line "%(line)s" is not valid. Write it like: A + B - C</field>
+        </record>
+        <record model="ir.message" id="msg_statement_formula_code">
+            <field name="text">The formula of line "%(line)s" uses the code "%(code)s" which does not exist in the statement.</field>
+        </record>
+        <record model="ir.message" id="msg_statement_formula_recursion">
+            <field name="text">The formula of line "%(line)s" depends on itself.</field>
+        </record>
+        <record model="ir.message" id="msg_statement_line_code_unique">
+            <field name="text">The code of the lines must be unique in the statement.</field>
+        </record>
+        <record model="ir.message" id="msg_statement_missing">
+            <field name="text">Open the report from its menu to choose the statement and the dates.</field>
+        </record>
+        <record model="ir.message" id="msg_statement_at_date">
+            <field name="text">At %(date)s</field>
+        </record>
+        <record model="ir.message" id="msg_statement_period">
+            <field name="text">From %(from_date)s to %(to_date)s</field>
+        </record>
+        <record model="ir.message" id="msg_statement_currency">
+            <field name="text">Figures in %(currency)s</field>
+        </record>
+        <record model="ir.message" id="msg_statement_difference">
+            <field name="text">Difference</field>
+        </record>
+        <record model="ir.message" id="msg_statement_prepared_by">
+            <field name="text">Prepared by</field>
+        </record>
+        <record model="ir.message" id="msg_statement_authorized_by">
+            <field name="text">Authorized by</field>
+        </record>
+        <record model="ir.message" id="msg_trial_balance">
+            <field name="text">Trial Balance</field>
+        </record>
+        <record model="ir.message" id="msg_trial_balance_code">
+            <field name="text">Code</field>
+        </record>
+        <record model="ir.message" id="msg_trial_balance_account">
+            <field name="text">Account</field>
+        </record>
+        <record model="ir.message" id="msg_trial_balance_opening">
+            <field name="text">Opening Balance</field>
+        </record>
+        <record model="ir.message" id="msg_trial_balance_debit">
+            <field name="text">Debit</field>
+        </record>
+        <record model="ir.message" id="msg_trial_balance_credit">
+            <field name="text">Credit</field>
+        </record>
+        <record model="ir.message" id="msg_trial_balance_closing">
+            <field name="text">Closing Balance</field>
+        </record>
+        <record model="ir.message" id="msg_trial_balance_total">
+            <field name="text">Total of the Period</field>
+        </record>
+    </data>
+</tryton>

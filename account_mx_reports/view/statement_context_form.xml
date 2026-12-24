@@ -1,0 +1,25 @@
+<?xml version="1.0"?>
+<!-- This file is part of account_mx_reports.  The COPYRIGHT file at the top level of
+this repository contains the full copyright notices and license terms. -->
+<form>
+    <label name="company"/>
+    <field name="company"/>
+    <label name="statement"/>
+    <field name="statement"/>
+    <label name="from_date"/>
+    <field name="from_date"/>
+    <label name="to_date"/>
+    <field name="to_date"/>
+    <group id="checkboxes" col="-1" colspan="4">
+    <label name="posted"/>
+    <field name="posted"/>
+    <label name="detail"/>
+    <field name="detail"/>
+    <label name="comparison"/>
+    <field name="comparison"/>
+    </group>
+    <label name="from_date_comparison"/>
+    <field name="from_date_comparison"/>
+    <label name="to_date_comparison"/>
+    <field name="to_date_comparison"/>
+</form>

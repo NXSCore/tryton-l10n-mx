@@ -1,0 +1,84 @@
+<?xml version="1.0"?>
+<!-- This file is part of account_mx_reports.  The COPYRIGHT file at the top level of
+this repository contains the full copyright notices and license terms. -->
+<tryton>
+    <data>
+        <record model="ir.ui.view" id="trial_balance_view_list">
+            <field name="model">account.mx.trial_balance</field>
+            <field name="type">tree</field>
+            <field name="name">trial_balance_list</field>
+        </record>
+        <record model="ir.ui.view" id="trial_balance_context_view_form">
+            <field name="model">account.mx.trial_balance.context</field>
+            <field name="type">form</field>
+            <field name="name">trial_balance_context_form</field>
+        </record>
+        <record model="ir.action.act_window" id="act_trial_balance">
+            <field name="name">Mexican Trial Balance</field>
+            <field name="res_model">account.mx.trial_balance</field>
+            <field name="context_model">account.mx.trial_balance.context</field>
+        </record>
+        <record model="ir.action.act_window.view" id="act_trial_balance_view1">
+            <field name="sequence" eval="10"/>
+            <field name="view" ref="trial_balance_view_list"/>
+            <field name="act_window" ref="act_trial_balance"/>
+        </record>
+        <menuitem
+            parent="account.menu_reporting"
+            action="act_trial_balance"
+            sequence="12"
+            id="menu_trial_balance"/>
+        <record model="ir.action.report" id="report_trial_balance">
+            <field name="name">Trial Balance</field>
+            <field name="records">listed</field>
+            <field name="model">account.mx.trial_balance</field>
+            <field name="report_name">account.mx.trial_balance</field>
+            <field name="report">account_mx_reports/trial_balance.html</field>
+            <field name="template_extension">html</field>
+            <field name="extension">pdf</field>
+            <field name="translatable" eval="False"/>
+        </record>
+        <record model="ir.action.keyword" id="report_trial_balance_keyword">
+            <field name="keyword">form_print</field>
+            <field name="model">account.mx.trial_balance,-1</field>
+            <field name="action" ref="report_trial_balance"/>
+        </record>
+        <record model="ir.action.report" id="report_trial_balance_xlsx">
+            <field name="name">Trial Balance (Spreadsheet)</field>
+            <field name="records">listed</field>
+            <field name="model">account.mx.trial_balance</field>
+            <field name="report_name">account.mx.trial_balance.xlsx</field>
+            <field name="extension">xlsx</field>
+            <field name="translatable" eval="False"/>
+        </record>
+        <record model="ir.action.keyword" id="report_trial_balance_xlsx_keyword">
+            <field name="keyword">form_print</field>
+            <field name="model">account.mx.trial_balance,-1</field>
+            <field name="action" ref="report_trial_balance_xlsx"/>
+        </record>
+        <record model="ir.model.access" id="access_trial_balance">
+            <field name="model">account.mx.trial_balance</field>
+            <field name="perm_read" eval="False"/>
+            <field name="perm_write" eval="False"/>
+            <field name="perm_create" eval="False"/>
+            <field name="perm_delete" eval="False"/>
+        </record>
+        <record model="ir.model.access" id="access_trial_balance_account">
+            <field name="model">account.mx.trial_balance</field>
+            <field name="group" ref="account.group_account"/>
+            <field name="perm_read" eval="True"/>
+            <field name="perm_write" eval="False"/>
+            <field name="perm_create" eval="False"/>
+            <field name="perm_delete" eval="False"/>
+        </record>
+        <record model="ir.rule.group" id="rule_group_trial_balance_companies">
+            <field name="name">User in companies</field>
+            <field name="model">account.mx.trial_balance</field>
+            <field name="global_p" eval="True"/>
+        </record>
+        <record model="ir.rule" id="rule_trial_balance_companies">
+            <field name="domain" eval="[('company', 'in', Eval('companies', []))]" pyson="1"/>
+            <field name="rule_group" ref="rule_group_trial_balance_companies"/>
+        </record>
+    </data>
+</tryton>

@@ -1,0 +1,227 @@
+<?xml version="1.0"?>
+<!-- This file is part of account_mx_reports.  The COPYRIGHT file at the top level of
+this repository contains the full copyright notices and license terms. -->
+<tryton>
+    <data>
+        <record model="ir.ui.view" id="statement_view_form">
+            <field name="model">account.mx.statement</field>
+            <field name="type">form</field>
+            <field name="name">statement_form</field>
+        </record>
+        <record model="ir.ui.view" id="statement_view_list">
+            <field name="model">account.mx.statement</field>
+            <field name="type">tree</field>
+            <field name="name">statement_list</field>
+        </record>
+        <record model="ir.ui.view" id="statement_line_view_form">
+            <field name="model">account.mx.statement.line</field>
+            <field name="type">form</field>
+            <field name="name">statement_line_form</field>
+        </record>
+        <record model="ir.ui.view" id="statement_line_view_list">
+            <field name="model">account.mx.statement.line</field>
+            <field name="type">tree</field>
+            <field name="name">statement_line_list</field>
+        </record>
+        <record model="ir.ui.view" id="statement_line_view_list_amount">
+            <field name="model">account.mx.statement.line</field>
+            <field name="type">tree</field>
+            <field name="priority" eval="20"/>
+            <field name="name">statement_line_list_amount</field>
+        </record>
+        <record model="ir.ui.view" id="statement_column_view_form">
+            <field name="model">account.mx.statement.column</field>
+            <field name="type">form</field>
+            <field name="name">statement_column_form</field>
+        </record>
+        <record model="ir.ui.view" id="statement_column_view_list">
+            <field name="model">account.mx.statement.column</field>
+            <field name="type">tree</field>
+            <field name="name">statement_column_list</field>
+        </record>
+        <record model="ir.ui.view" id="statement_context_view_form">
+            <field name="model">account.mx.statement.context</field>
+            <field name="type">form</field>
+            <field name="name">statement_context_form</field>
+        </record>
+        <record model="ir.action.act_window" id="act_statement">
+            <field name="name">Financial Statements</field>
+            <field name="res_model">account.mx.statement</field>
+        </record>
+        <record model="ir.action.act_window.view" id="act_statement_view1">
+            <field name="sequence" eval="10"/>
+            <field name="view" ref="statement_view_list"/>
+            <field name="act_window" ref="act_statement"/>
+        </record>
+        <record model="ir.action.act_window.view" id="act_statement_view2">
+            <field name="sequence" eval="20"/>
+            <field name="view" ref="statement_view_form"/>
+            <field name="act_window" ref="act_statement"/>
+        </record>
+        <menuitem
+            parent="account.menu_general_account_configuration"
+            action="act_statement"
+            sequence="60"
+            id="menu_statement_configuration"/>
+        <menuitem
+            name="Financial Statements"
+            parent="account.menu_reporting"
+            sequence="15"
+            id="menu_statements"/>
+        <record model="ir.action.act_window" id="act_statement_position">
+            <field name="name">Statement of Financial Position</field>
+            <field name="res_model">account.mx.statement.line</field>
+            <field name="context_model">account.mx.statement.context</field>
+            <field name="context_domain" eval="[('statement', '=', Eval('statement', -1)), ('show', '!=', 'never')]" pyson="1"/>
+            <field name="context" eval="{'statement_kind': 'position'}" pyson="1"/>
+        </record>
+        <record model="ir.action.act_window.view" id="act_statement_position_view1">
+            <field name="sequence" eval="10"/>
+            <field name="view" ref="statement_line_view_list_amount"/>
+            <field name="act_window" ref="act_statement_position"/>
+        </record>
+        <menuitem
+            parent="menu_statements"
+            action="act_statement_position"
+            sequence="10"
+            id="menu_statement_position"/>
+        <record model="ir.action.act_window" id="act_statement_income">
+            <field name="name">Statement of Comprehensive Income</field>
+            <field name="res_model">account.mx.statement.line</field>
+            <field name="context_model">account.mx.statement.context</field>
+            <field name="context_domain" eval="[('statement', '=', Eval('statement', -1)), ('show', '!=', 'never')]" pyson="1"/>
+            <field name="context" eval="{'statement_kind': 'income'}" pyson="1"/>
+        </record>
+        <record model="ir.action.act_window.view" id="act_statement_income_view1">
+            <field name="sequence" eval="10"/>
+            <field name="view" ref="statement_line_view_list_amount"/>
+            <field name="act_window" ref="act_statement_income"/>
+        </record>
+        <menuitem
+            parent="menu_statements"
+            action="act_statement_income"
+            sequence="20"
+            id="menu_statement_income"/>
+        <record model="ir.action.act_window" id="act_statement_equity">
+            <field name="name">Statement of Changes in Equity</field>
+            <field name="res_model">account.mx.statement.line</field>
+            <field name="context_model">account.mx.statement.context</field>
+            <field name="context_domain" eval="[('statement', '=', Eval('statement', -1)), ('show', '!=', 'never')]" pyson="1"/>
+            <field name="context" eval="{'statement_kind': 'equity'}" pyson="1"/>
+        </record>
+        <record model="ir.action.act_window.view" id="act_statement_equity_view1">
+            <field name="sequence" eval="10"/>
+            <field name="view" ref="statement_line_view_list_amount"/>
+            <field name="act_window" ref="act_statement_equity"/>
+        </record>
+        <menuitem
+            parent="menu_statements"
+            action="act_statement_equity"
+            sequence="30"
+            id="menu_statement_equity"/>
+        <record model="ir.action.act_window" id="act_statement_cash_flow">
+            <field name="name">Statement of Cash Flows</field>
+            <field name="res_model">account.mx.statement.line</field>
+            <field name="context_model">account.mx.statement.context</field>
+            <field name="context_domain" eval="[('statement', '=', Eval('statement', -1)), ('show', '!=', 'never')]" pyson="1"/>
+            <field name="context" eval="{'statement_kind': 'cash_flow'}" pyson="1"/>
+        </record>
+        <record model="ir.action.act_window.view" id="act_statement_cash_flow_view1">
+            <field name="sequence" eval="10"/>
+            <field name="view" ref="statement_line_view_list_amount"/>
+            <field name="act_window" ref="act_statement_cash_flow"/>
+        </record>
+        <menuitem
+            parent="menu_statements"
+            action="act_statement_cash_flow"
+            sequence="40"
+            id="menu_statement_cash_flow"/>
+        <record model="ir.action.act_window" id="act_statement_other">
+            <field name="name">Other Financial Statements</field>
+            <field name="res_model">account.mx.statement.line</field>
+            <field name="context_model">account.mx.statement.context</field>
+            <field name="context_domain" eval="[('statement', '=', Eval('statement', -1)), ('show', '!=', 'never')]" pyson="1"/>
+            <field name="context" eval="{'statement_kind': 'other'}" pyson="1"/>
+        </record>
+        <record model="ir.action.act_window.view" id="act_statement_other_view1">
+            <field name="sequence" eval="10"/>
+            <field name="view" ref="statement_line_view_list_amount"/>
+            <field name="act_window" ref="act_statement_other"/>
+        </record>
+        <menuitem
+            parent="menu_statements"
+            action="act_statement_other"
+            sequence="50"
+            id="menu_statement_other"/>
+        <record model="ir.action.wizard" id="wizard_statement_line_open">
+            <field name="name">Open Moves</field>
+            <field name="wiz_name">account.mx.statement.line.open</field>
+            <field name="model">account.mx.statement.line</field>
+        </record>
+        <record model="ir.action.keyword" id="wizard_statement_line_open_keyword">
+            <field name="keyword">tree_open</field>
+            <field name="model">account.mx.statement.line,-1</field>
+            <field name="action" ref="wizard_statement_line_open"/>
+        </record>
+        <record model="ir.action.report" id="report_statement">
+            <field name="name">Financial Statement</field>
+            <field name="records">listed</field>
+            <field name="model">account.mx.statement.line</field>
+            <field name="report_name">account.mx.statement</field>
+            <field name="report">account_mx_reports/statement.html</field>
+            <field name="template_extension">html</field>
+            <field name="extension">pdf</field>
+            <field name="translatable" eval="False"/>
+        </record>
+        <record model="ir.action.keyword" id="report_statement_keyword">
+            <field name="keyword">form_print</field>
+            <field name="model">account.mx.statement.line,-1</field>
+            <field name="action" ref="report_statement"/>
+        </record>
+        <record model="ir.action.report" id="report_statement_xlsx">
+            <field name="name">Financial Statement (Spreadsheet)</field>
+            <field name="records">listed</field>
+            <field name="model">account.mx.statement.line</field>
+            <field name="report_name">account.mx.statement.xlsx</field>
+            <field name="extension">xlsx</field>
+            <field name="translatable" eval="False"/>
+        </record>
+        <record model="ir.action.keyword" id="report_statement_xlsx_keyword">
+            <field name="keyword">form_print</field>
+            <field name="model">account.mx.statement.line,-1</field>
+            <field name="action" ref="report_statement_xlsx"/>
+        </record>
+        <record model="ir.model.access" id="access_statement">
+            <field name="model">account.mx.statement</field>
+            <field name="perm_read" eval="False"/>
+            <field name="perm_write" eval="False"/>
+            <field name="perm_create" eval="False"/>
+            <field name="perm_delete" eval="False"/>
+        </record>
+        <record model="ir.model.access" id="access_statement_account">
+            <field name="model">account.mx.statement</field>
+            <field name="group" ref="account.group_account"/>
+            <field name="perm_read" eval="True"/>
+            <field name="perm_write" eval="False"/>
+            <field name="perm_create" eval="False"/>
+            <field name="perm_delete" eval="False"/>
+        </record>
+        <record model="ir.model.access" id="access_statement_account_admin">
+            <field name="model">account.mx.statement</field>
+            <field name="group" ref="account.group_account_admin"/>
+            <field name="perm_read" eval="True"/>
+            <field name="perm_write" eval="True"/>
+            <field name="perm_create" eval="True"/>
+            <field name="perm_delete" eval="True"/>
+        </record>
+        <record model="ir.rule.group" id="rule_group_statement_companies">
+            <field name="name">User in companies</field>
+            <field name="model">account.mx.statement</field>
+            <field name="global_p" eval="True"/>
+        </record>
+        <record model="ir.rule" id="rule_statement_companies">
+            <field name="domain" eval="['OR', ('company', 'in', Eval('companies', [])), ('company', '=', None)]" pyson="1"/>
+            <field name="rule_group" ref="rule_group_statement_companies"/>
+        </record>
+    </data>
+</tryton>

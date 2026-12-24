@@ -1,0 +1,13 @@
+<?xml version="1.0"?>
+<!-- This file is part of account_mx_reports.  The COPYRIGHT file at the top level of
+this repository contains the full copyright notices and license terms. -->
+<tree keyword_open="1">
+    <field name="code"/>
+    <field name="account" expand="1"/>
+    <field name="sat_code" optional="1"/>
+    <field name="nature" optional="1"/>
+    <field name="opening"/>
+    <field name="debit"/>
+    <field name="credit"/>
+    <field name="closing"/>
+</tree>
