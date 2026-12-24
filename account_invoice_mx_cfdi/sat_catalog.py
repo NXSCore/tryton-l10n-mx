@@ -44,6 +44,21 @@ CODE_SHEETS = {
     }
 
 
+def name_date(value):
+    """Fecha del nombre del archivo.
+
+    El SAT la ha publicado como AAAAMMDD y como DDMMAAAA.
+    """
+    for fmt in ('%Y%m%d', '%d%m%Y'):
+        try:
+            date = dt.datetime.strptime(value, fmt).date()
+        except ValueError:
+            continue
+        if 2017 <= date.year < 2100:
+            return date
+    return None
+
+
 def latest_url(timeout=60):
     "URL del catálogo CFDI 4.0 más reciente publicado en el Anexo 20"
     req = urllib.request.Request(ANEXO20_URL, headers={
@@ -53,15 +68,7 @@ def latest_url(timeout=60):
     names = set(re.findall(r'catCFDI_V_4_(\d{8})\.xls', html))
     if not names:
         raise ValueError("No se encontró el catálogo en el Anexo 20")
-    # El nombre lleva la fecha como DDMMAAAA o AAAAMMDD según la época
-    def key(s):
-        for fmt in ('%Y%m%d', '%d%m%Y'):
-            try:
-                return dt.datetime.strptime(s, fmt).date()
-            except ValueError:
-                pass
-        return dt.date.min
-    name = max(names, key=key)
+    name = max(names, key=lambda n: name_date(n) or dt.date.min)
     return DOCUMENTS_URL + 'catCFDI_V_4_%s.xls' % name
 
 
@@ -163,9 +170,9 @@ def parse_xls(path, source=None):
         'versions': {},
         }
     m = re.search(r'catCFDI_V_4_(\d{8})', result['source'])
-    if m:
-        result['date'] = dt.datetime.strptime(
-            m.group(1), '%Y%m%d').date().isoformat()
+    date = name_date(m.group(1)) if m else None
+    if date:
+        result['date'] = date.isoformat()
 
     for name, width in CODE_SHEETS.items():
         sheet = book.sheet_by_name(name)

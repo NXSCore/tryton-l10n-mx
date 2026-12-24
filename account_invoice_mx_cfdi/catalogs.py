@@ -23,6 +23,8 @@ MOTIVO_CANCELACION = [
 
 CFDI_STATE = [
     (None, ''),
+    ('to_stamp', "Por timbrar"),
+    ('error', "Rechazado por el PAC"),
     ('stamped', "Timbrado"),
     ('cancel_pending', "Cancelación pendiente"),
     ('cancelled', "Cancelado"),

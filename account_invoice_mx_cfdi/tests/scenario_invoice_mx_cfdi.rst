@@ -4,21 +4,33 @@ Factura CFDI 4.0 Scenario
 
 Imports::
 
+    >>> import datetime as dt
     >>> from decimal import Decimal
+    >>> from unittest.mock import patch
 
+    >>> from cryptography.fernet import Fernet
     >>> from lxml import etree
 
-    >>> from proteus import Model, Wizard
+    >>> from proteus import Model, Report, Wizard
+    >>> from trytond import config as trytond_config
     >>> from trytond.modules.account.tests.tools import (
     ...     create_chart, create_fiscalyear, create_tax, get_accounts)
     >>> from trytond.modules.account_invoice.tests.tools import (
     ...     set_fiscalyear_invoice_sequences)
-    >>> from trytond.modules.account_invoice_mx_cfdi import cfdi
+    >>> from trytond.modules.account_invoice_mx_cfdi import cfdi, pac
     >>> from trytond.modules.account_invoice_mx_cfdi.tests.tools import (
     ...     create_test_csd, sat)
     >>> from trytond.modules.company.tests.tools import (
     ...     create_company, get_company)
     >>> from trytond.tests.tools import activate_modules
+
+Set the key that encrypts the secrets::
+
+    >>> section = 'account_invoice_mx_cfdi'
+    >>> if not trytond_config.has_section(section):
+    ...     trytond_config.add_section(section)
+    >>> trytond_config.set(
+    ...     section, 'fernet_key', Fernet.generate_key().decode())
 
 Activate modules::
 
@@ -72,6 +84,16 @@ Create Mexican company::
     >>> company.save()
     >>> company.mx_csd_no_certificado
     '30001000000500003416'
+
+The secrets are write only::
+
+    >>> company.reload()
+    >>> company.mx_csd_key, company.mx_csd_password
+    (None, None)
+    >>> company.mx_csd_key_saved
+    True
+    >>> password.encode() in bytes(company.mx_csd_password_encrypted)
+    False
 
 Create chart, fiscal year and round taxes per line like the SAT::
 
@@ -145,6 +167,7 @@ Create and post the invoice, it is stamped automatically::
     CFDIError: ...
     >>> invoice.mx_uso_cfdi = sat('c_UsoCFDI', 'G03')
     >>> invoice.click('post')
+    >>> invoice.reload()
     >>> invoice.state
     'posted'
     >>> invoice.mx_cfdi_state
@@ -170,11 +193,134 @@ Credit note references the original CFDI::
     >>> credit.execute('credit')
     >>> credit_note, = Invoice.find([('total_amount', '<', 0)])
     >>> credit_note.click('post')
+    >>> credit_note.reload()
     >>> root = etree.fromstring(credit_note.mx_cfdi_xml)
     >>> root.get('TipoDeComprobante')
     'E'
     >>> rel = root.find('.//{http://www.sat.gob.mx/cfd/4}CfdiRelacionado')
     >>> rel.get('UUID') == invoice.mx_cfdi_uuid
+    True
+
+Print the CFDI::
+
+    >>> report = Report('account.invoice.mx_cfdi')
+    >>> ext, content, _, name = report.execute([invoice])
+    >>> ext, bytes(content[:5])
+    ('pdf', b'%PDF-')
+
+The stamp survives a lost answer from the PAC::
+
+    >>> def new_invoice(party, **values):
+    ...     invoice = Invoice(type='out', party=party, **values)
+    ...     line = invoice.lines.new()
+    ...     line.product = product
+    ...     line.quantity = 1
+    ...     line.unit_price = Decimal('100')
+    ...     invoice.save()
+    ...     return invoice
+    >>> lost = new_invoice(customer)
+    >>> lost.lines[0].description = 'Con | barra'
+    >>> with patch.object(
+    ...         pac.DemoPAC, 'stamp', side_effect=pac.PACError("sin red")):
+    ...     lost.click('post')
+    >>> lost.reload()
+    >>> lost.state, lost.mx_cfdi_state, lost.mx_cfdi_error
+    ('posted', 'to_stamp', 'sin red')
+    >>> signed = bytes(lost.mx_cfdi_signed)
+    >>> lost.mx_cancel_motivo = '02'
+    >>> lost.click('cancel')  # doctest: +IGNORE_EXCEPTION_DETAIL
+    Traceback (most recent call last):
+        ...
+    AccessError: ...
+    >>> lost.reload()
+    >>> lost.click('mx_stamp')
+    >>> lost.reload()
+    >>> lost.mx_cfdi_state, lost.mx_cfdi_error
+    ('stamped', None)
+    >>> stamped = bytes(lost.mx_cfdi_xml)
+    >>> cfdi.read_sello(stamped) == cfdi.read_sello(signed)
+    True
+    >>> '|' in etree.fromstring(stamped).find(
+    ...     './/{*}Concepto').get('Descripcion')
+    False
+
+A rejected CFDI is sealed again::
+
+    >>> rejected = new_invoice(customer)
+    >>> with patch.object(
+    ...         pac.DemoPAC, 'stamp', side_effect=pac.PACRejected("malo")):
+    ...     rejected.click('post')
+    >>> rejected.reload()
+    >>> rejected.mx_cfdi_state, rejected.mx_cfdi_error
+    ('error', 'malo')
+    >>> bool(rejected.mx_cfdi_signed)
+    False
+    >>> rejected.click('mx_stamp')
+    >>> rejected.reload()
+    >>> rejected.mx_cfdi_state
+    'stamped'
+
+A cancellation may wait for the receiver::
+
+    >>> rejected.mx_cancel_motivo = '02'
+    >>> with patch.object(pac.DemoPAC, 'cancel', return_value='pending'):
+    ...     rejected.click('cancel')
+    >>> rejected.reload()
+    >>> rejected.state, rejected.mx_cfdi_state
+    ('posted', 'cancel_pending')
+    >>> with patch.object(pac.DemoPAC, 'status', return_value='rejected'):
+    ...     rejected.click('mx_check_cancel')
+    >>> rejected.reload()
+    >>> rejected.state, rejected.mx_cfdi_state
+    ('posted', 'stamped')
+    >>> with patch.object(pac.DemoPAC, 'cancel', return_value='pending'), \
+    ...         patch.object(
+    ...             pac.DemoPAC, 'status', return_value='not_cancelable'):
+    ...     rejected.click('cancel')
+    >>> rejected.reload()
+    >>> rejected.state, rejected.mx_cfdi_state, bool(rejected.mx_cfdi_error)
+    ('posted', 'stamped', True)
+    >>> with patch.object(pac.DemoPAC, 'cancel', return_value='pending'):
+    ...     rejected.click('cancel')
+    >>> with patch.object(pac.DemoPAC, 'status', return_value='cancelled'):
+    ...     rejected.click('mx_check_cancel')
+    >>> rejected.reload()
+    >>> rejected.state, rejected.mx_cfdi_state
+    ('cancelled', 'cancelled')
+
+A customer without RFC must be declared as such::
+
+    >>> walk_in = Party(name='Mostrador')
+    >>> walk_in.save()
+    >>> sale = new_invoice(walk_in)
+    >>> sale.click('post')  # doctest: +IGNORE_EXCEPTION_DETAIL
+    Traceback (most recent call last):
+        ...
+    CFDIError: ...
+    >>> walk_in.mx_tipo_receptor = 'publico'
+    >>> walk_in.save()
+    >>> sale = new_invoice(walk_in)
+    >>> sale.click('post')
+    >>> sale.reload()
+    >>> root = etree.fromstring(sale.mx_cfdi_xml)
+    >>> node = root.find('{*}InformacionGlobal')
+    >>> today = dt.date.today()
+    >>> node.get('Periodicidad'), int(node.get('Meses')) == today.month
+    ('01', True)
+    >>> root.find('{*}Receptor').get('Rfc')
+    'XAXX010101000'
+    >>> root.find('.//{*}Concepto').get('ClaveProdServ')
+    '01010101'
+
+    >>> foreigner = Party(name='Acme Inc', mx_tipo_receptor='extranjero')
+    >>> foreigner.save()
+    >>> export = new_invoice(foreigner)
+    >>> export.click('post')
+    >>> export.reload()
+    >>> root = etree.fromstring(export.mx_cfdi_xml)
+    >>> root.find('{*}Receptor').get('Rfc')
+    'XEXX010101000'
+    >>> root.find('{*}InformacionGlobal') is None
     True
 
 Cancel the invoice in SAT (motivo 02)::
@@ -188,5 +334,6 @@ Cancel the invoice in SAT (motivo 02)::
     >>> invoice.allow_cancel
     True
     >>> invoice.click('cancel')
+    >>> invoice.reload()
     >>> invoice.state, invoice.mx_cfdi_state
     ('cancelled', 'cancelled')

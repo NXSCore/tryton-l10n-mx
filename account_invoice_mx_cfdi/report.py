@@ -1,0 +1,170 @@
+# This file is part of account_invoice_mx_cfdi.  The COPYRIGHT file at the
+# top level of this repository contains the full copyright notices and
+# license terms.
+"""Representación impresa del CFDI.
+
+Los datos salen del XML timbrado, no de la factura, para que el impreso
+siempre coincida con el comprobante fiscal.
+"""
+from decimal import Decimal
+from urllib.parse import urlencode
+
+import segno
+from genshi import Markup
+
+from trytond.i18n import gettext
+from trytond.pool import Pool
+from trytond.report import Report
+
+from . import cfdi
+from .catalogs import MOTIVO_CANCELACION
+from .exceptions import CFDIError
+
+VERIFICACION_URL = (
+    'https://verificacfdi.facturaelectronica.sat.gob.mx/default.aspx?')
+
+UNIDADES = (
+    'cero uno dos tres cuatro cinco seis siete ocho nueve diez once doce '
+    'trece catorce quince dieciséis diecisiete dieciocho diecinueve veinte '
+    'veintiuno veintidós veintitrés veinticuatro veinticinco veintiséis '
+    'veintisiete veintiocho veintinueve').split()
+DECENAS = (
+    '- - - treinta cuarenta cincuenta sesenta setenta ochenta '
+    'noventa').split()
+CENTENAS = (
+    '- ciento doscientos trescientos cuatrocientos quinientos seiscientos '
+    'setecientos ochocientos novecientos').split()
+
+
+def _apocope(words):
+    "veintiuno mil -> veintiún mil, treinta y uno mil -> treinta y un mil"
+    if words.endswith('veintiuno'):
+        return words[:-len('veintiuno')] + 'veintiún'
+    if words.endswith('uno'):
+        return words[:-1]
+    return words
+
+
+def en_letra(n):
+    "Entero en palabras, hasta 999 999 999 999"
+    if n < 30:
+        return UNIDADES[n]
+    if n < 100:
+        tens, rest = divmod(n, 10)
+        return DECENAS[tens] + (' y ' + UNIDADES[rest] if rest else '')
+    if n == 100:
+        return 'cien'
+    if n < 1000:
+        hundreds, rest = divmod(n, 100)
+        return CENTENAS[hundreds] + (' ' + en_letra(rest) if rest else '')
+    if n < 10 ** 6:
+        thousands, rest = divmod(n, 1000)
+        head = 'mil' if thousands == 1 else (
+            _apocope(en_letra(thousands)) + ' mil')
+    else:
+        millions, rest = divmod(n, 10 ** 6)
+        head = 'un millón' if millions == 1 else (
+            _apocope(en_letra(millions)) + ' millones')
+    return head + (' ' + en_letra(rest) if rest else '')
+
+
+def importe_en_letra(total, moneda):
+    total = Decimal(total)
+    entero, centavos = divmod(int(total * 100), 100)
+    letra = _apocope(en_letra(entero))
+    if entero and not entero % 10 ** 6:
+        letra += ' de'
+    if moneda == 'MXN':
+        unidad = 'peso' if entero == 1 else 'pesos'
+        return ('%s %s %02d/100 M.N.' % (letra, unidad, centavos)).upper()
+    if letra.endswith(' de'):
+        letra = letra[:-3]
+    return ('%s %02d/100 %s' % (letra, centavos, moneda)).upper()
+
+
+def url_verificacion(root, uuid):
+    "Dirección del código QR (Anexo 20, sección II)"
+    return VERIFICACION_URL + urlencode([
+            ('id', uuid),
+            ('re', root.find('{*}Emisor').get('Rfc')),
+            ('rr', root.find('{*}Receptor').get('Rfc')),
+            ('tt', root.get('Total')),
+            ('fe', root.get('Sello')[-8:]),
+            ])
+
+
+def numero(value, decimals=2):
+    "Importe con separador de miles; sin ceros de relleno tras `decimals`"
+    value = Decimal(value or 0)
+    exponent = max(decimals, -value.normalize().as_tuple().exponent)
+    return '{:,.{}f}'.format(value, exponent)
+
+
+class InvoiceCFDI(Report):
+    __name__ = 'account.invoice.mx_cfdi'
+
+    @classmethod
+    def get_context(cls, records, header, data):
+        pool = Pool()
+        SATCode = pool.get('mx.sat.code')
+        context = super().get_context(records, header, data)
+        invoice = context['record']
+        if not invoice.mx_cfdi_xml:
+            raise CFDIError(gettext(
+                    'account_invoice_mx_cfdi.msg_report_not_stamped',
+                    invoice=invoice.rec_name))
+        root = cfdi.parse(bytes(invoice.mx_cfdi_xml))
+        tfd = root.find('.//{%s}TimbreFiscalDigital' % cfdi.TFD_NS)
+
+        def sat(catalog, code):
+            record = SATCode.search([
+                    ('catalog', '=', catalog),
+                    ('code', '=', code),
+                    ('active', 'in', [True, False]),
+                    ], limit=1) if code else None
+            return record[0].rec_name if record else (code or '')
+
+        def tax_name(node):
+            name = {'001': 'ISR', '002': 'IVA', '003': 'IEPS'}.get(
+                node.get('Impuesto'), node.get('Impuesto'))
+            if node.get('TipoFactor') == 'Exento':
+                return name + ' exento'
+            if node.get('TipoFactor') == 'Tasa':
+                rate = Decimal(node.get('TasaOCuota')) * 100
+                return '%s %s %%' % (name, numero(rate, 0))
+            return name
+
+        address = invoice.company.party.address_get()
+        qr = segno.make(
+            url_verificacion(root, tfd.get('UUID')), error='m', micro=False)
+        context.update({
+                'cfdi': root,
+                'tfd': tfd,
+                'emisor': root.find('{*}Emisor'),
+                'receptor': root.find('{*}Receptor'),
+                'informacion_global': root.find('{*}InformacionGlobal'),
+                'conceptos': root.findall('{*}Conceptos/{*}Concepto'),
+                'traslados': root.findall(
+                    '{*}Impuestos/{*}Traslados/{*}Traslado'),
+                'retenciones': root.findall(
+                    '{*}Impuestos/{*}Retenciones/{*}Retencion'),
+                'relacionados': root.find('{*}CfdiRelacionados'),
+                'domicilio': (
+                    ', '.join(address.full_address.splitlines())
+                    if address else ''),
+                'importe_en_letra': importe_en_letra(
+                    root.get('Total'), root.get('Moneda')),
+                'cadena_tfd': cfdi.tfd_cadena_original(tfd),
+                'qr': Markup(qr.svg_inline(omitsize=True, border=0)),
+                'numero': numero,
+                'sat': sat,
+                'tax_name': tax_name,
+                'cancelado': invoice.mx_cfdi_state == 'cancelled',
+                'motivo': dict(MOTIVO_CANCELACION).get(
+                    invoice.mx_cancel_motivo) or '',
+                # Los certificados de prueba del SAT empiezan con 3000
+                'prueba': bool(
+                    tfd.get('Leyenda')
+                    or tfd.get('NoCertificadoSAT', '').startswith('3000')),
+                })
+        return context

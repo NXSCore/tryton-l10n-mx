@@ -15,9 +15,10 @@ from trytond.transaction import Transaction
 from . import cfdi
 from .catalogs import CFDI_STATE, MOTIVO_CANCELACION
 from .exceptions import CFDIError
-from .pac import PACError
+from .pac import PACError, PACRejected
 
 PUBLICO_GENERAL_RFC = 'XAXX010101000'
+EXTRANJERO_RFC = 'XEXX010101000'
 
 
 def sat_code(catalog, code):
@@ -46,9 +47,27 @@ class Invoice(metaclass=PoolMeta):
     mx_metodo_pago = fields.Many2One(
         'mx.sat.code', "Método de Pago", ondelete='RESTRICT',
         states=_mx_states, domain=[('catalog', '=', 'c_MetodoPago')])
+    mx_receptor_publico = fields.Function(
+        fields.Boolean("Público en general"),
+        'on_change_with_mx_receptor_publico')
+    mx_periodicidad = fields.Many2One(
+        'mx.sat.code', "Periodicidad", ondelete='RESTRICT',
+        domain=[('catalog', '=', 'c_Periodicidad')],
+        states={
+            'invisible': ~Eval('mx_receptor_publico'),
+            'readonly': _mx_states['readonly'],
+            },
+        help="Periodo que ampara la factura global. Para una sola venta use "
+        "Diario.")
     del _mx_states
     mx_cfdi_state = fields.Selection(
         CFDI_STATE, "Estado CFDI", readonly=True)
+    mx_cfdi_error = fields.Text(
+        "Mensaje del PAC", readonly=True,
+        states={'invisible': ~Eval('mx_cfdi_error')})
+    # Se guarda antes de llamar al PAC: si se pierde la respuesta, reenviar
+    # exactamente el mismo XML recupera el timbre en lugar de crear otro.
+    mx_cfdi_signed = fields.Binary("XML sellado sin timbrar", readonly=True)
     mx_cfdi_uuid = fields.Char("Folio Fiscal (UUID)", readonly=True)
     mx_cfdi_date = fields.Char("Fecha de Timbrado", readonly=True)
     mx_cfdi_xml = fields.Binary(
@@ -74,14 +93,19 @@ class Invoice(metaclass=PoolMeta):
         super().__setup__()
         cls._check_modify_exclude |= {
             'mx_cfdi_state', 'mx_cfdi_uuid', 'mx_cfdi_date', 'mx_cfdi_xml',
+            'mx_cfdi_error', 'mx_cfdi_signed',
             'mx_cancel_motivo', 'mx_cancel_uuid_sustitucion'}
         cls._buttons.update({
                 'mx_stamp': {
                     'invisible': (
                         ~Eval('mx_is_cfdi')
-                        | (Eval('state') != 'posted')
+                        | ~Eval('state').in_(['posted', 'paid'])
                         | Bool(Eval('mx_cfdi_uuid'))),
                     'depends': ['mx_is_cfdi', 'state', 'mx_cfdi_uuid'],
+                    },
+                'mx_check_cancel': {
+                    'invisible': Eval('mx_cfdi_state') != 'cancel_pending',
+                    'depends': ['mx_cfdi_state'],
                     },
                 })
 
@@ -97,6 +121,14 @@ class Invoice(metaclass=PoolMeta):
     def default_mx_metodo_pago(cls):
         return sat_code('c_MetodoPago', 'PUE')
 
+    @classmethod
+    def default_mx_periodicidad(cls):
+        return sat_code('c_Periodicidad', '01')
+
+    @fields.depends('party')
+    def on_change_with_mx_receptor_publico(self, name=None):
+        return bool(self.party and self.party.mx_receptor == 'publico')
+
     @fields.depends('type', 'company')
     def on_change_with_mx_is_cfdi(self, name=None):
         return bool(
@@ -107,8 +139,7 @@ class Invoice(metaclass=PoolMeta):
     def on_change_party(self):
         super().on_change_party()
         if self.party:
-            if not self.party.mx_rfc:
-                # Público en general
+            if self.party.mx_receptor:
                 self.mx_uso_cfdi = sat_code('c_UsoCFDI', 'S01')
             elif self.party.mx_uso_cfdi:
                 self.mx_uso_cfdi = self.party.mx_uso_cfdi
@@ -151,16 +182,32 @@ class Invoice(metaclass=PoolMeta):
         pool = Pool()
         CodigoPostal = pool.get('mx.sat.codigo_postal')
         rfc = self.party.mx_rfc
-        if not rfc or rfc == PUBLICO_GENERAL_RFC:
-            return {
-                'receptor_rfc': PUBLICO_GENERAL_RFC,
-                'receptor_nombre': 'PUBLICO EN GENERAL',
+        receptor = self.party.mx_receptor
+        address = self.invoice_address
+        if receptor:
+            values = {
                 'receptor_domicilio_fiscal': (
                     self.company.mx_lugar_expedicion.code),
                 'receptor_regimen': '616',
                 'uso_cfdi': 'S01',
                 }
-        address = self.invoice_address
+            if receptor == 'publico':
+                values['receptor_rfc'] = PUBLICO_GENERAL_RFC
+                values['receptor_nombre'] = 'PUBLICO EN GENERAL'
+            else:
+                values['receptor_rfc'] = EXTRANJERO_RFC
+                values['receptor_nombre'] = self.party.name.upper()
+                country = address.country if address else None
+                tax_id = self.party_tax_identifier
+                if (country and country.code3 and country.code3 != 'MEX'
+                        and tax_id and tax_id.type != 'mx_vat'):
+                    values['residencia_fiscal'] = country.code3
+                    values['num_reg_id_trib'] = tax_id.code
+            return values
+        if not rfc:
+            raise CFDIError(gettext(
+                    'account_invoice_mx_cfdi.msg_receptor_rfc',
+                    party=self.party.rec_name))
         if not address or not address.postal_code:
             raise CFDIError(gettext(
                     'account_invoice_mx_cfdi.msg_receptor_cp',
@@ -196,6 +243,21 @@ class Invoice(metaclass=PoolMeta):
             'uso_cfdi': self._mx_check_vigente(uso, "Uso CFDI"),
             }
 
+    def _mx_informacion_global(self):
+        "Periodo de la factura a público en general (c_Periodicidad, c_Meses)"
+        date = self.invoice_date
+        periodicidad = (
+            self.mx_periodicidad.code if self.mx_periodicidad else '01')
+        if periodicidad == '05':  # Bimestral: claves 13 a 18
+            meses = 12 + (date.month + 1) // 2
+        else:
+            meses = date.month
+        return {
+            'global_periodicidad': periodicidad,
+            'global_meses': '%02d' % meses,
+            'global_anio': date.year,
+            }
+
     def _mx_conceptos(self, sign):
         pool = Pool()
         Tax = pool.get('account.tax')
@@ -227,6 +289,23 @@ class Invoice(metaclass=PoolMeta):
                             base=abs(row['base']),
                             importe=abs(row['amount']),
                             retencion=retencion))
+                if self.party.mx_receptor == 'publico':
+                    # Guía de la factura global: claves genéricas y el folio
+                    # de la venta como identificación
+                    prodserv, descripcion = (
+                        ('01010101', "Venta") if sign > 0
+                        else ('84111506', "Devolución"))
+                    conceptos.append(cfdi.Concepto(
+                            clave_prod_serv=prodserv,
+                            no_identificacion=self.number,
+                            cantidad=Decimal(1),
+                            clave_unidad='ACT',
+                            descripcion=descripcion,
+                            valor_unitario=cfdi.money(
+                                quantity * line.unit_price),
+                            objeto_imp='02' if impuestos else '01',
+                            impuestos=impuestos))
+                    continue
                 product = line.product
                 template = product.template if product else None
                 prodserv = template.mx_clave_prod_serv if template else None
@@ -261,9 +340,15 @@ class Invoice(metaclass=PoolMeta):
         uuids = set()
         for line in self.lines:
             origin = getattr(line, 'origin', None)
-            if (origin and origin.__name__ == 'account.invoice.line'
-                    and origin.invoice.mx_cfdi_uuid):
+            if not origin or origin.__name__ != 'account.invoice.line':
+                continue
+            if origin.invoice.mx_cfdi_uuid:
                 uuids.add(origin.invoice.mx_cfdi_uuid)
+            elif origin.invoice.mx_cfdi_state in {'to_stamp', 'error'}:
+                raise CFDIError(gettext(
+                        'account_invoice_mx_cfdi.msg_origin_not_stamped',
+                        origin=origin.invoice.rec_name,
+                        invoice=self.rec_name))
         return sorted(uuids)
 
     def mx_get_comprobante(self):
@@ -305,6 +390,13 @@ class Invoice(metaclass=PoolMeta):
                 self.payment_term.name[:1000] if self.payment_term else None),
             conceptos=self._mx_conceptos(sign),
             **self._mx_receptor())
+        if self.party.mx_receptor == 'publico' and sign > 0:
+            if metodo == 'PPD':
+                raise CFDIError(gettext(
+                        'account_invoice_mx_cfdi.msg_global_ppd',
+                        invoice=self.rec_name))
+            for name, value in self._mx_informacion_global().items():
+                setattr(comprobante, name, value)
         related = self._mx_related_uuids()
         if related:
             comprobante.tipo_relacion = '01'  # Nota de crédito
@@ -327,63 +419,171 @@ class Invoice(metaclass=PoolMeta):
     # Timbrado y cancelación
     # -----------------------------------------------------------------
     @classmethod
+    def _mx_prepare_stamp(cls, invoices):
+        """Sella las facturas y encola su timbrado.
+
+        El PAC se llama en otra transacción, después de confirmar esta: un
+        timbre no se puede deshacer con un rollback.
+        """
+        for invoice in invoices:
+            if not invoice.mx_cfdi_signed:
+                invoice.mx_cfdi_signed = invoice.mx_build_signed_xml()
+            invoice.mx_cfdi_state = 'to_stamp'
+            invoice.mx_cfdi_error = None
+        cls.save(invoices)
+        for invoice in invoices:
+            cls.__queue__._mx_stamp([invoice])
+
+    @classmethod
     @ModelView.button
     def mx_stamp(cls, invoices):
-        for invoice in invoices:
-            if (not invoice.mx_is_cfdi or invoice.mx_cfdi_uuid
-                    or invoice.state not in {'posted', 'paid'}):
+        cls._mx_prepare_stamp([
+                i for i in invoices
+                if i.mx_is_cfdi and not i.mx_cfdi_uuid
+                and i.state in {'posted', 'paid'}])
+
+    @classmethod
+    def _mx_stamp(cls, invoices):
+        "Timbra facturas ya selladas; no lanza los errores del PAC"
+        cls.lock(invoices)
+        for invoice in cls.browse(invoices):
+            if invoice.mx_cfdi_state != 'to_stamp' or invoice.mx_cfdi_uuid:
                 continue
-            xml = invoice.mx_build_signed_xml()
+            signed = bytes(invoice.mx_cfdi_signed)
             try:
-                stamped = invoice.company.mx_get_pac().stamp(xml)
-            except PACError as e:
-                raise CFDIError(gettext(
-                        'account_invoice_mx_cfdi.msg_pac_error',
-                        invoice=invoice.rec_name, error=str(e))) from e
-            tfd = cfdi.read_tfd(stamped)
-            invoice.mx_cfdi_xml = stamped
-            invoice.mx_cfdi_uuid = tfd['UUID']
-            invoice.mx_cfdi_date = tfd['FechaTimbrado']
-            invoice.mx_cfdi_state = 'stamped'
-        cls.save(invoices)
+                stamped = invoice.company.mx_get_pac().stamp(signed)
+                tfd = cfdi.read_tfd(stamped)
+                if not tfd or tfd['SelloCFD'] != cfdi.read_sello(signed):
+                    raise PACError(
+                        "El timbre recibido no corresponde al comprobante")
+            except PACRejected as error:
+                # Se corrige el dato y se vuelve a sellar con el botón
+                invoice.mx_cfdi_state = 'error'
+                invoice.mx_cfdi_error = str(error)
+                invoice.mx_cfdi_signed = None
+            except (PACError, CFDIError) as error:
+                # Temporal: la tarea programada reenvía el mismo XML
+                invoice.mx_cfdi_error = str(error)
+            else:
+                invoice.mx_cfdi_xml = stamped
+                invoice.mx_cfdi_uuid = tfd['UUID']
+                invoice.mx_cfdi_date = tfd['FechaTimbrado']
+                invoice.mx_cfdi_state = 'stamped'
+                invoice.mx_cfdi_error = None
+                invoice.mx_cfdi_signed = None
+            invoice.save()
+
+    @classmethod
+    def mx_cron(cls):
+        "Tarea programada: reintenta timbres y consulta cancelaciones"
+        for invoice in cls.search([('mx_cfdi_state', '=', 'to_stamp')]):
+            cls.__queue__._mx_stamp([invoice])
+        for invoice in cls.search([('mx_cfdi_state', '=', 'cancel_pending')]):
+            cls.__queue__._mx_check_cancel([invoice])
 
     @classmethod
     def _post(cls, invoices):
+        # `process` vuelve a llamar a _post con facturas ya contabilizadas
+        to_stamp = [
+            i for i in invoices
+            if i.mx_is_cfdi and not i.mx_cfdi_state
+            and (not i.move or i.move.state != 'posted')]
         super()._post(invoices)
-        cls.mx_stamp([i for i in invoices if i.mx_is_cfdi])
+        cls._mx_prepare_stamp(to_stamp)
+
+    def _mx_cancel_sat(self):
+        "Pide la cancelación y devuelve su estatus"
+        if not self.company.cancel_invoice_out:
+            # El mismo control de account_invoice, pero antes de llamar al PAC
+            raise AccessError(gettext(
+                    'account_invoice.msg_invoice_customer_cancel_move',
+                    invoice=self.rec_name))
+        if not self.mx_cancel_motivo:
+            raise AccessError(gettext(
+                    'account_invoice_mx_cfdi.msg_cancel_motivo',
+                    invoice=self.rec_name))
+        try:
+            result = self.company.mx_get_pac().cancel(
+                self.company.mx_get_csd(), self.mx_cfdi_uuid,
+                self.company.party.mx_rfc, self.mx_cancel_motivo,
+                self.mx_cancel_uuid_sustitucion)
+        except PACError as error:
+            raise CFDIError(gettext(
+                    'account_invoice_mx_cfdi.msg_pac_error',
+                    invoice=self.rec_name, error=str(error))) from error
+        return result if result == 'cancelled' else self._mx_sat_status()
+
+    def _mx_set_cancel_status(self, status):
+        self.mx_cfdi_error = None
+        if status == 'cancelled':
+            self.mx_cfdi_state = 'cancelled'
+        elif status in {'rejected', 'not_cancelable'}:
+            self.mx_cfdi_state = 'stamped'
+            self.mx_cfdi_error = gettext(
+                'account_invoice_mx_cfdi.msg_cancel_%s' % status)
+        else:
+            # Falta que el receptor acepte: la factura sigue vigente en
+            # Tryton hasta que el SAT confirme
+            self.mx_cfdi_state = 'cancel_pending'
+
+    def _mx_sat_status(self):
+        root = cfdi.parse(bytes(self.mx_cfdi_xml))
+        try:
+            return self.company.mx_get_pac().status(
+                self.mx_cfdi_uuid,
+                root.find('{*}Emisor').get('Rfc'),
+                root.find('{*}Receptor').get('Rfc'),
+                root.get('Total'))
+        except PACError:
+            return 'unknown'
 
     @classmethod
+    @ModelView.button
     def cancel(cls, invoices):
+        to_cancel, changed = [], []
         for invoice in invoices:
-            if invoice.mx_cfdi_state != 'stamped':
+            if (invoice.state, 'cancelled') not in cls._transitions:
                 continue
-            if invoice.cancel_move:
-                # Cancelada en Tryton por una nota de crédito con reembolso:
-                # el CFDI de ingreso sigue vigente y el CFDI de egreso lo
-                # relaciona, no se cancela ante el SAT.
-                continue
-            if not invoice.mx_cancel_motivo:
+            if invoice.mx_cfdi_state == 'to_stamp':
                 raise AccessError(gettext(
-                        'account_invoice_mx_cfdi.msg_cancel_motivo',
+                        'account_invoice_mx_cfdi.msg_cancel_to_stamp',
                         invoice=invoice.rec_name))
-            try:
-                result = invoice.company.mx_get_pac().cancel(
-                    invoice.mx_cfdi_uuid, invoice.company.party.mx_rfc,
-                    invoice.mx_cancel_motivo,
-                    invoice.mx_cancel_uuid_sustitucion)
-            except PACError as e:
-                raise CFDIError(gettext(
-                        'account_invoice_mx_cfdi.msg_pac_error',
-                        invoice=invoice.rec_name, error=str(e))) from e
-            if result != 'cancelled':
-                # Requiere aceptación del receptor: no se cancela en Tryton
-                # hasta que el SAT confirme (consultar estatus después).
-                raise CFDIError(gettext(
-                        'account_invoice_mx_cfdi.msg_cancel_pending',
-                        invoice=invoice.rec_name))
-            invoice.mx_cfdi_state = 'cancelled'
+            # Con cancel_move la canceló una nota de crédito con reembolso:
+            # el CFDI de ingreso sigue vigente y el de egreso lo relaciona.
+            if (invoice.mx_cfdi_state not in {'stamped', 'cancel_pending'}
+                    or invoice.cancel_move):
+                to_cancel.append(invoice)
+                continue
+            if invoice.mx_cfdi_state == 'cancel_pending':
+                status = invoice._mx_sat_status()
+            else:
+                status = invoice._mx_cancel_sat()
+            invoice._mx_set_cancel_status(status)
+            if status == 'cancelled':
+                to_cancel.append(invoice)
+            changed.append(invoice)
+        cls.save(changed)
+        super().cancel(to_cancel)
+
+    @classmethod
+    @ModelView.button
+    def mx_check_cancel(cls, invoices):
+        cls._mx_check_cancel(invoices)
+
+    @classmethod
+    def _mx_check_cancel(cls, invoices):
+        "Consulta en el SAT las cancelaciones pendientes"
+        cancelled = []
+        for invoice in invoices:
+            if invoice.mx_cfdi_state != 'cancel_pending':
+                continue
+            status = invoice._mx_sat_status()
+            invoice._mx_set_cancel_status(status)
+            if status == 'cancelled':
+                cancelled.append(invoice)
         cls.save(invoices)
-        super().cancel(invoices)
+        with Transaction().set_context(_skip_warnings=True):
+            super().cancel(cancelled)
 
     def _credit(self, **values):
         credit = super()._credit(**values)
@@ -400,7 +600,8 @@ class Invoice(metaclass=PoolMeta):
     def copy(cls, invoices, default=None):
         default = default.copy() if default is not None else {}
         for name in ['mx_cfdi_state', 'mx_cfdi_uuid', 'mx_cfdi_date',
-                'mx_cfdi_xml', 'mx_cancel_motivo',
+                'mx_cfdi_xml', 'mx_cfdi_error', 'mx_cfdi_signed',
+                'mx_cancel_motivo',
                 'mx_cancel_uuid_sustitucion']:
             default.setdefault(name, None)
         return super().copy(invoices, default=default)

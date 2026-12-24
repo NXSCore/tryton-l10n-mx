@@ -2,16 +2,20 @@
 # top level of this repository contains the full copyright notices and
 # license terms.
 import base64
+import datetime as dt
 import unittest
 from decimal import Decimal
+from unittest.mock import patch
 
 from cryptography.hazmat.primitives import hashes
 from cryptography.hazmat.primitives.asymmetric import padding
 from lxml import etree
 
-from trytond.modules.account_invoice_mx_cfdi import cfdi
+from trytond.modules.account_invoice_mx_cfdi import cfdi, pac
 from trytond.modules.account_invoice_mx_cfdi.pac import get_pac
-from trytond.modules.account_invoice_mx_cfdi.sat_catalog import read_snapshot
+from trytond.modules.account_invoice_mx_cfdi.report import importe_en_letra
+from trytond.modules.account_invoice_mx_cfdi.sat_catalog import (
+    name_date, read_snapshot)
 from trytond.modules.company.tests import CompanyTestMixin
 from trytond.tests.test_tryton import ModuleTestCase
 
@@ -64,7 +68,7 @@ class CFDITestCase(unittest.TestCase):
             '1050.00|MXN|1110.00|I|01|PUE|42501|'
             'EKU9003173C9|ESCUELA KEMPER URGATE|601|'
             'URE180429TM6|UNIVERSIDAD ROBOTICA ESPAÑOLA|86991|601|G03|'
-            '80101507|2.000000|E48|Consultoría | TI|500.000000|1000.00|02|'
+            '80101507|2.000000|E48|Consultoría / TI|500.000000|1000.00|02|'
             '1000.00|002|Tasa|0.160000|160.00|'
             '1000.00|001|Tasa|0.100000|100.00|'
             '01010101|1.000000|H87|Sin impuestos|50.000000|50.00|01|'
@@ -91,6 +95,118 @@ class CFDITestCase(unittest.TestCase):
         self.assertEqual(
             cfdi.cadena_original(etree.fromstring(stamped)),
             cfdi.cadena_original(root))
+
+    def test_demo_pac_idempotent(self):
+        root = cfdi.build(sample_comprobante(), self.csd)
+        cfdi.sign(root, self.csd)
+        xml = cfdi.to_bytes(root)
+        first, second = [
+            cfdi.read_tfd(get_pac('demo').stamp(xml))['UUID']
+            for _ in range(2)]
+        self.assertEqual(first, second)
+
+    def test_csd_check(self):
+        self.csd.check('EKU9003173C9')
+        with self.assertRaises(cfdi.CSDError):
+            self.csd.check('URE180429TM6')
+        with self.assertRaises(cfdi.CSDError):
+            self.csd.check('EKU9003173C9', now=dt.datetime(
+                    2100, 1, 1, tzinfo=dt.timezone.utc))
+        self.csd.private_key = cfdi.CSD(*create_test_csd()).private_key
+        with self.assertRaises(cfdi.CSDError):
+            self.csd.check('EKU9003173C9')
+
+    def test_clean(self):
+        self.assertEqual(cfdi.clean('a|b  c\n d', 100), 'a/b c d')
+        self.assertEqual(cfdi.clean('x' * 30, 20), 'x' * 20)
+        self.assertIsNone(cfdi.clean(None, 20))
+
+    def test_importe_en_letra(self):
+        for total, expected in [
+                ('0.50', "CERO PESOS 50/100 M.N."),
+                ('1.00', "UN PESO 00/100 M.N."),
+                ('21.00', "VEINTIÚN PESOS 00/100 M.N."),
+                ('100.00', "CIEN PESOS 00/100 M.N."),
+                ('1590.05',
+                    "MIL QUINIENTOS NOVENTA PESOS 05/100 M.N."),
+                ('31101.00',
+                    "TREINTA Y UN MIL CIENTO UN PESOS 00/100 M.N."),
+                ('1000000.00', "UN MILLÓN DE PESOS 00/100 M.N."),
+                ('2000001.00', "DOS MILLONES UN PESOS 00/100 M.N."),
+                ]:
+            with self.subTest(total=total):
+                self.assertEqual(importe_en_letra(total, 'MXN'), expected)
+        self.assertEqual(
+            importe_en_letra('5.10', 'USD'), "CINCO 10/100 USD")
+
+    def test_name_date(self):
+        self.assertEqual(name_date('20261120'), dt.date(2026, 11, 20))
+        self.assertEqual(name_date('30112026'), dt.date(2026, 11, 30))
+        self.assertIsNone(name_date('99999999'))
+
+
+class FinkokTestCase(unittest.TestCase):
+    "Interpretación de las respuestas de Finkok (sin red)"
+
+    def result(self, xml):
+        finkok = get_pac('finkok', username='u', password='p')
+        node = etree.fromstring('<r xmlns="t">%s</r>' % xml)
+        return finkok, patch.object(finkok, '_call', return_value=node)
+
+    def test_stamp(self):
+        finkok, call = self.result(
+            '<xml>&lt;a/&gt;</xml><UUID>U</UUID>')
+        with call:
+            self.assertEqual(finkok.stamp(b'<x/>'), b'<a/>')
+
+    def test_stamp_rejected(self):
+        finkok, call = self.result(
+            '<Incidencias><Incidencia><CodigoError>CFDI40147</CodigoError>'
+            '<MensajeIncidencia>CP</MensajeIncidencia></Incidencia>'
+            '</Incidencias>')
+        with call, self.assertRaisesRegex(pac.PACRejected, 'CFDI40147 CP'):
+            finkok.stamp(b'<x/>')
+
+    def test_cancel(self):
+        csd = cfdi.CSD(*create_test_csd())
+        for code, detail, expected in [
+                ('201', 'Cancelado sin aceptación', 'cancelled'),
+                ('201', 'En proceso', 'pending'),
+                ('202', '', 'pending'),
+                ]:
+            finkok, call = self.result(
+                '<Folios><Folio><EstatusUUID>%s</EstatusUUID>'
+                '<EstatusCancelacion>%s</EstatusCancelacion></Folio>'
+                '</Folios>' % (code, detail))
+            with self.subTest(code=code, detail=detail), call:
+                self.assertEqual(
+                    finkok.cancel(csd, 'U', 'R', '02'), expected)
+        finkok, call = self.result(
+            '<Folios><Folio><EstatusUUID>205</EstatusUUID></Folio></Folios>')
+        with call, self.assertRaises(pac.PACError) as error:
+            finkok.cancel(csd, 'U', 'R', '02')
+        self.assertNotIsInstance(error.exception, pac.PACRejected)
+
+    def test_status(self):
+        for state, detail, expected in [
+                ('Vigente', '', 'stamped'),
+                ('Vigente', 'En proceso', 'pending'),
+                ('Vigente', 'Solicitud rechazada', 'rejected'),
+                ('Cancelado', 'Plazo vencido', 'cancelled'),
+                ('No Encontrado', '', 'unknown'),
+                ]:
+            finkok, call = self.result(
+                '<sat><Estado>%s</Estado><EstatusCancelacion>%s'
+                '</EstatusCancelacion></sat>' % (state, detail))
+            with self.subTest(state=state, detail=detail), call:
+                self.assertEqual(
+                    finkok.status('U', 'E', 'R', '1.00'), expected)
+        finkok, call = self.result(
+            '<sat><Estado>Vigente</Estado>'
+            '<EsCancelable>No Cancelable</EsCancelable></sat>')
+        with call:
+            self.assertEqual(
+                finkok.status('U', 'E', 'R', '1.00'), 'not_cancelable')
 
 
 class SATSnapshotTestCase(unittest.TestCase):

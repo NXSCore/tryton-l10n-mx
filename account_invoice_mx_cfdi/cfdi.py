@@ -7,6 +7,7 @@ Este módulo NO depende de Tryton: recibe estructuras de datos simples y
 devuelve bytes XML. Así se puede probar de forma aislada y reutilizar.
 """
 import base64
+import datetime as dt
 from collections import OrderedDict
 from dataclasses import dataclass, field
 from decimal import ROUND_HALF_UP, Decimal
@@ -37,6 +38,17 @@ def money(value, exp=TWO):
 
 def fmt(value, exp=TWO):
     return str(money(value, exp))
+
+
+def clean(value, size):
+    """Texto libre admitido por el XSD del SAT.
+
+    El carácter | separa los campos de la cadena original y no se permite
+    dentro de los atributos.
+    """
+    if value is None:
+        return None
+    return ' '.join(str(value).replace('|', '/').split())[:size].strip()
 
 
 # ---------------------------------------------------------------------------
@@ -94,11 +106,22 @@ class Comprobante:
     # Relación, p. ej. notas de crédito (01) contra la factura origen
     tipo_relacion: str = None
     uuids_relacionados: list = field(default_factory=list)
+    # Factura global o venta a público en general
+    global_periodicidad: str = None
+    global_meses: str = None
+    global_anio: int = None
+    # Receptor extranjero
+    residencia_fiscal: str = None
+    num_reg_id_trib: str = None
 
 
 # ---------------------------------------------------------------------------
 # Certificado de Sello Digital (CSD)
 # ---------------------------------------------------------------------------
+class CSDError(ValueError):
+    pass
+
+
 class CSD:
     "Par .cer / .key emitido por el SAT"
 
@@ -110,6 +133,42 @@ class CSD:
         self.private_key = serialization.load_der_private_key(
             key_der, password=password or None)
         self._cer_der = cer_der
+
+    @classmethod
+    def from_certificate(cls, cer_der):
+        "Solo la parte pública, para consultar sus datos"
+        csd = cls.__new__(cls)
+        csd.certificate = x509.load_der_x509_certificate(cer_der)
+        csd.private_key = None
+        csd._cer_der = cer_der
+        return csd
+
+    def check(self, rfc, now=None):
+        "Lanza CSDError si el certificado no puede sellar por `rfc`"
+        now = now or dt.datetime.now(dt.timezone.utc)
+        if now < self.certificate.not_valid_before_utc:
+            raise CSDError("El certificado CSD todavía no es vigente")
+        if now > self.certificate.not_valid_after_utc:
+            raise CSDError("El certificado CSD venció el %s" % (
+                    self.certificate.not_valid_after_utc.date()))
+        if self.rfc != rfc:
+            raise CSDError(
+                "El certificado CSD es del RFC %s, no de %s" % (
+                    self.rfc, rfc))
+        if (self.private_key.public_key().public_numbers()
+                != self.certificate.public_key().public_numbers()):
+            raise CSDError("La llave privada no corresponde al certificado")
+
+    @property
+    def certificate_pem(self):
+        return self.certificate.public_bytes(serialization.Encoding.PEM)
+
+    def key_pem(self, password):
+        "Llave privada en PEM, cifrada con `password`"
+        return self.private_key.private_bytes(
+            serialization.Encoding.PEM,
+            serialization.PrivateFormat.TraditionalOpenSSL,
+            serialization.BestAvailableEncryption(password.encode('utf-8')))
 
     @property
     def no_certificado(self):
@@ -189,14 +248,15 @@ def build(comprobante, csd=None):
             'cfdi': CFDI_NS, 'xsi': XSI_NS})
     root.set('{%s}schemaLocation' % XSI_NS, CFDI_SCHEMA_LOCATION)
     _set(root, 'Version', '4.0')
-    _set(root, 'Serie', comprobante.serie)
-    _set(root, 'Folio', comprobante.folio)
+    _set(root, 'Serie', clean(comprobante.serie, 25))
+    _set(root, 'Folio', clean(comprobante.folio, 40))
     _set(root, 'Fecha', comprobante.fecha)
     _set(root, 'FormaPago', comprobante.forma_pago)
     if csd:
         _set(root, 'NoCertificado', csd.no_certificado)
         _set(root, 'Certificado', csd.certificado_b64)
-    _set(root, 'CondicionesDePago', comprobante.condiciones_pago)
+    _set(root, 'CondicionesDePago',
+        clean(comprobante.condiciones_pago, 1000))
     _set(root, 'SubTotal', fmt(t['subtotal']))
     _set(root, 'Moneda', comprobante.moneda)
     if comprobante.moneda not in ('MXN', 'XXX'):
@@ -207,6 +267,12 @@ def build(comprobante, csd=None):
     _set(root, 'MetodoPago', comprobante.metodo_pago)
     _set(root, 'LugarExpedicion', comprobante.lugar_expedicion)
 
+    if comprobante.global_periodicidad:
+        node = etree.SubElement(root, _c('InformacionGlobal'))
+        _set(node, 'Periodicidad', comprobante.global_periodicidad)
+        _set(node, 'Meses', comprobante.global_meses)
+        _set(node, 'Año', comprobante.global_anio)
+
     if comprobante.tipo_relacion and comprobante.uuids_relacionados:
         rel = etree.SubElement(root, _c('CfdiRelacionados'))
         _set(rel, 'TipoRelacion', comprobante.tipo_relacion)
@@ -215,14 +281,16 @@ def build(comprobante, csd=None):
 
     emisor = etree.SubElement(root, _c('Emisor'))
     _set(emisor, 'Rfc', comprobante.emisor_rfc)
-    _set(emisor, 'Nombre', comprobante.emisor_nombre)
+    _set(emisor, 'Nombre', clean(comprobante.emisor_nombre, 300))
     _set(emisor, 'RegimenFiscal', comprobante.emisor_regimen)
 
     receptor = etree.SubElement(root, _c('Receptor'))
     _set(receptor, 'Rfc', comprobante.receptor_rfc)
-    _set(receptor, 'Nombre', comprobante.receptor_nombre)
+    _set(receptor, 'Nombre', clean(comprobante.receptor_nombre, 300))
     _set(receptor, 'DomicilioFiscalReceptor',
         comprobante.receptor_domicilio_fiscal)
+    _set(receptor, 'ResidenciaFiscal', comprobante.residencia_fiscal)
+    _set(receptor, 'NumRegIdTrib', clean(comprobante.num_reg_id_trib, 40))
     _set(receptor, 'RegimenFiscalReceptor', comprobante.receptor_regimen)
     _set(receptor, 'UsoCFDI', comprobante.uso_cfdi)
 
@@ -230,11 +298,11 @@ def build(comprobante, csd=None):
     for c in comprobante.conceptos:
         node = etree.SubElement(conceptos, _c('Concepto'))
         _set(node, 'ClaveProdServ', c.clave_prod_serv)
-        _set(node, 'NoIdentificacion', c.no_identificacion)
+        _set(node, 'NoIdentificacion', clean(c.no_identificacion, 100))
         _set(node, 'Cantidad', fmt(c.cantidad, SIX))
         _set(node, 'ClaveUnidad', c.clave_unidad)
-        _set(node, 'Unidad', c.unidad)
-        _set(node, 'Descripcion', c.descripcion)
+        _set(node, 'Unidad', clean(c.unidad, 20))
+        _set(node, 'Descripcion', clean(c.descripcion, 1000))
         _set(node, 'ValorUnitario', fmt(c.valor_unitario, SIX))
         _set(node, 'Importe', fmt(c.importe))
         _set(node, 'ObjetoImp', c.objeto_imp)
@@ -394,9 +462,17 @@ def tfd_cadena_original(tfd):
         _norm(tfd.get(a)) for a in attrs if tfd.get(a) is not None) + '||'
 
 
+def parse(xml):
+    return etree.fromstring(xml, etree.XMLParser(resolve_entities=False))
+
+
+def read_sello(xml):
+    return parse(xml).get('Sello')
+
+
 def read_tfd(xml):
     "Extrae los datos del TimbreFiscalDigital de un CFDI timbrado"
-    root = etree.fromstring(xml)
+    root = parse(xml)
     tfd = root.find('.//{%s}TimbreFiscalDigital' % TFD_NS)
     if tfd is None:
         return None

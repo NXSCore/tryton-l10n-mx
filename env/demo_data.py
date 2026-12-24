@@ -97,7 +97,8 @@ address, = cliente.addresses
 address.postal_code = '86991'
 address.city = 'Villahermosa'
 cliente.save()
-publico = Party(name='Mostrador (público en general)')
+publico = Party(
+    name='Mostrador (público en general)', mx_tipo_receptor='publico')
 publico.save()
 
 print("  productos")

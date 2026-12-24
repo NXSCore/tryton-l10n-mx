@@ -15,6 +15,8 @@
             <field name="mx_csd_key"/>
             <label name="mx_csd_password"/>
             <field name="mx_csd_password" widget="password"/>
+            <label name="mx_csd_key_saved"/>
+            <field name="mx_csd_key_saved"/>
             <label name="mx_csd_no_certificado"/>
             <field name="mx_csd_no_certificado"/>
             <label name="mx_csd_rfc"/>

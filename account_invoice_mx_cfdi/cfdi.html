@@ -1,0 +1,90 @@
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:py="http://genshi.edgewall.org/" lang="es">
+<head>
+<meta charset="utf-8"/>
+<title>CFDI ${tfd.get('UUID')}</title>
+<style>
+@page { size: Letter; margin: 14mm 14mm 16mm;
+  @bottom-left { content: "Este documento es una representación impresa de un CFDI"; font: 7pt sans-serif; color: #555; }
+  @bottom-right { content: "Página " counter(page) " de " counter(pages); font: 7pt sans-serif; color: #555; } }
+body { font: 8.5pt/1.35 "DejaVu Sans", "Liberation Sans", Arial, sans-serif; color: #1a1a1a; margin: 0; }
+h1 { font-size: 13pt; margin: 0 0 1mm; }
+h2 { font-size: 7.5pt; text-transform: uppercase; letter-spacing: .04em; color: #555; margin: 0 0 1mm; }
+p { margin: 0; }
+table { width: 100%; border-collapse: collapse; }
+td, th { vertical-align: top; text-align: left; padding: 0; }
+.head td { width: 55%; } .head td + td { width: 45%; text-align: right; }
+.box { border-top: .4mm solid #1a1a1a; padding-top: 2mm; margin-top: 4mm; }
+.two td { width: 50%; padding-right: 5mm; }
+.lines { margin-top: 4mm; }
+.lines thead { display: table-header-group; }
+.lines th { font-size: 7pt; border-bottom: .3mm solid #1a1a1a; padding: 1mm; }
+.lines td { border-bottom: .1mm solid #bbb; padding: 1.2mm 1mm; }
+.lines tr { break-inside: avoid; }
+.lines .n, .totals .n { text-align: right; white-space: nowrap; }
+.small { font-size: 7pt; color: #555; }
+.totals { width: 72mm; margin: 3mm 0 0 auto; break-inside: avoid; }
+.totals td { padding: .6mm 1mm; }
+.totals .total td { font-weight: bold; font-size: 10pt; border-top: .3mm solid #1a1a1a; }
+.stamp { break-inside: avoid; }
+.stamp .qr { width: 34mm; padding-right: 4mm; } .stamp .qr svg { width: 33mm; height: 33mm; }
+.seal { font: 5.5pt/1.3 "DejaVu Sans Mono", "Liberation Mono", monospace; word-break: break-all; margin-bottom: 1.5mm; }
+.notice { border: .5mm solid #a00; color: #a00; font-weight: bold; text-align: center; padding: 1.5mm; margin-bottom: 4mm; }
+</style>
+</head>
+<body>
+<p class="notice" py:if="cancelado">CFDI CANCELADO · ${motivo}</p>
+<p class="notice" py:if="prueba">DOCUMENTO DE PRUEBA, SIN VALIDEZ FISCAL</p>
+<table class="head"><tr>
+<td><h1>${emisor.get('Nombre')}</h1>
+<p>RFC ${emisor.get('Rfc')}</p>
+<p>${sat('c_RegimenFiscal', emisor.get('RegimenFiscal'))}</p>
+<p py:if="domicilio">${domicilio}</p>
+<p>Lugar de expedición: ${cfdi.get('LugarExpedicion')}</p></td>
+<td><h1>${{'I': 'Factura', 'E': 'Nota de crédito'}.get(cfdi.get('TipoDeComprobante'), 'CFDI')} ${cfdi.get('Serie') or ''}${cfdi.get('Folio') or ''}</h1>
+<p class="small">Folio fiscal</p><p>${tfd.get('UUID')}</p>
+<p>Emisión: ${cfdi.get('Fecha').replace('T', ' ')}</p>
+<p>Timbrado: ${tfd.get('FechaTimbrado').replace('T', ' ')}</p>
+<p>Tipo: ${sat('c_TipoDeComprobante', cfdi.get('TipoDeComprobante'))}</p></td>
+</tr></table>
+<div class="box"><table class="two"><tr>
+<td><h2>Receptor</h2>
+<p><b>${receptor.get('Nombre')}</b></p>
+<p>RFC ${receptor.get('Rfc')}</p>
+<p>Código postal: ${receptor.get('DomicilioFiscalReceptor')}</p>
+<p py:if="receptor.get('NumRegIdTrib')">Registro tributario: ${receptor.get('NumRegIdTrib')} (${receptor.get('ResidenciaFiscal')})</p>
+<p>${sat('c_RegimenFiscal', receptor.get('RegimenFiscalReceptor'))}</p>
+<p>Uso: ${sat('c_UsoCFDI', receptor.get('UsoCFDI'))}</p></td>
+<td><h2>Pago</h2>
+<p>Método: ${sat('c_MetodoPago', cfdi.get('MetodoPago'))}</p>
+<p>Forma: ${sat('c_FormaPago', cfdi.get('FormaPago'))}</p>
+<p>Moneda: ${sat('c_Moneda', cfdi.get('Moneda'))}</p>
+<p py:if="cfdi.get('TipoCambio')">Tipo de cambio: ${numero(cfdi.get('TipoCambio'), 4)}</p>
+<p py:if="cfdi.get('CondicionesDePago')">Condiciones: ${cfdi.get('CondicionesDePago')}</p>
+<p>Exportación: ${sat('c_Exportacion', cfdi.get('Exportacion'))}</p>
+<p py:if="informacion_global is not None">Factura global: ${sat('c_Periodicidad', informacion_global.get('Periodicidad'))}, ${sat('c_Meses', informacion_global.get('Meses'))} ${informacion_global.get('Año')}</p></td>
+</tr></table></div>
+<div class="box" py:if="relacionados is not None"><h2>CFDI relacionados</h2>
+<p>${sat('c_TipoRelacion', relacionados.get('TipoRelacion'))}</p>
+<p py:for="r in relacionados">${r.get('UUID')}</p></div>
+<table class="lines"><thead><tr><th>Clave</th><th>Descripción</th><th class="n">Cantidad</th><th>Unidad</th><th class="n">Precio unitario</th><th class="n">Importe</th></tr></thead>
+<tbody><tr py:for="c in conceptos">
+<td>${c.get('ClaveProdServ')}<br/><span class="small">${c.get('NoIdentificacion') or ''}</span></td>
+<td>${c.get('Descripcion')}<br/><span class="small">Objeto de impuesto: ${c.get('ObjetoImp')}<py:for each="t in c.iterfind('{*}Impuestos/*/*')"> · ${'Ret. ' if t.tag.endswith('Retencion') else ''}${tax_name(t)}: ${numero(t.get('Importe'))}</py:for></span></td>
+<td class="n">${numero(c.get('Cantidad'), 0)}</td>
+<td>${c.get('ClaveUnidad')}<br/><span class="small">${c.get('Unidad') or ''}</span></td>
+<td class="n">${numero(c.get('ValorUnitario'))}</td>
+<td class="n">${numero(c.get('Importe'))}</td></tr></tbody></table>
+<table class="totals">
+<tr><td>Subtotal</td><td class="n">${numero(cfdi.get('SubTotal'))}</td></tr>
+<tr py:for="t in traslados"><td>${tax_name(t)}</td><td class="n">${numero(t.get('Importe'))}</td></tr>
+<tr py:for="t in retenciones"><td>Retención ${tax_name(t)}</td><td class="n">-${numero(t.get('Importe'))}</td></tr>
+<tr class="total"><td>Total ${cfdi.get('Moneda')}</td><td class="n">${numero(cfdi.get('Total'))}</td></tr></table>
+<p>${importe_en_letra}</p>
+<div class="box stamp"><table><tr><td class="qr">${qr}</td><td>
+<p class="small">Certificado del emisor: ${cfdi.get('NoCertificado')} · Certificado del SAT: ${tfd.get('NoCertificadoSAT')} · PAC: ${tfd.get('RfcProvCertif')}</p>
+<h2>Sello digital del CFDI</h2><p class="seal">${tfd.get('SelloCFD')}</p>
+<h2>Sello del SAT</h2><p class="seal">${tfd.get('SelloSAT')}</p>
+<h2>Cadena original del complemento de certificación</h2><p class="seal">${cadena_tfd}</p>
+</td></tr></table></div>
+</body>
+</html>

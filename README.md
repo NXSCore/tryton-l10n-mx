@@ -1,9 +1,9 @@
 # Facturación electrónica de México (CFDI 4.0) para Tryton
 
-**Versión de Tryton: 8.2** · Estado: **en desarrollo** (todavía no emite facturas con validez fiscal)
+**Versión de Tryton: 8.2** · Estado: **en desarrollo** (probado solo con el ambiente de pruebas de Finkok)
 
-Módulo `account_invoice_mx_cfdi`: genera, sella y timbra el CFDI 4.0 de las facturas de cliente
-desde Tryton. Por ahora solo timbra con un PAC simulado, útil para pruebas y demostraciones.
+Módulo `account_invoice_mx_cfdi`: genera, sella, timbra, cancela e imprime el CFDI 4.0 de las
+facturas de cliente desde Tryton. Timbra con **Finkok** o con un PAC simulado para demostraciones.
 
 ## Requisitos
 
@@ -12,7 +12,8 @@ desde Tryton. Por ahora solo timbra con un PAC simulado, útil para pruebas y de
 | Tryton (`trytond`) | 8.2.x |
 | Módulo `account_invoice` | 8.2.x |
 | Python | 3.12 (versión probada) |
-| Bibliotecas | `lxml`, `cryptography`, `xlrd` |
+| Bibliotecas | `lxml`, `cryptography`, `xlrd`, `segno`, `weasyprint` |
+| Sistema | Pango, que usa WeasyPrint (en Debian y Ubuntu: `libpango-1.0-0 libpangoft2-1.0-0`) |
 
 No es compatible con otras series de Tryton sin adaptarlo.
 
@@ -23,7 +24,8 @@ No es compatible con otras series de Tryton sin adaptarlo.
    ```bash
    python3 -m venv venv
    . venv/bin/activate
-   pip install "trytond~=8.2.0" "trytond_account_invoice~=8.2.0" lxml cryptography xlrd
+   pip install "trytond~=8.2.0" "trytond_account_invoice~=8.2.0" \
+     lxml cryptography xlrd segno weasyprint
    ```
 
    Con PostgreSQL instala también `psycopg[binary]`.
@@ -36,7 +38,20 @@ No es compatible con otras series de Tryton sin adaptarlo.
    ln -s "$PWD/tryton-l10n-mx/account_invoice_mx_cfdi" "$MODULES/account_invoice_mx_cfdi"
    ```
 
-3. Activa el módulo con sus dependencias (haz antes un respaldo de la base):
+3. Crea la llave que cifra el CSD y las contraseñas:
+
+   ```bash
+   python -c 'from cryptography.fernet import Fernet; print(Fernet.generate_key().decode())'
+   ```
+
+   Ponla en `trytond.conf` y respáldala aparte: sin ella hay que volver a capturar esos datos.
+
+   ```ini
+   [account_invoice_mx_cfdi]
+   fernet_key = LA_LLAVE_GENERADA
+   ```
+
+4. Activa el módulo con sus dependencias (haz antes un respaldo de la base):
 
    ```bash
    # solo si la base es nueva y está vacía:
@@ -47,19 +62,30 @@ No es compatible con otras series de Tryton sin adaptarlo.
 
    `MI_BASE` debe existir. También puedes activarlo desde el cliente, en Administración → Módulos.
 
-4. Reinicia el servidor `trytond`.
+5. Reinicia el servidor `trytond`. Deja también corriendo `trytond-cron`, que reintenta los timbres
+   pendientes y consulta las cancelaciones cada 15 minutos.
 
 ## Configuración
 
 1. **Catálogos del SAT:** Contabilidad → Configuración → Catálogos SAT → Actualizar catálogos SAT.
 2. **Empresa, pestaña «CFDI México»:** régimen fiscal, lugar de expedición, certificado CSD
-   (`.cer`, `.key` y contraseña) y PAC. El RFC va como identificador del tercero de la empresa.
+   (`.cer`, `.key` y contraseña) y PAC con su usuario y contraseña. «PAC en modo pruebas» usa el
+   ambiente de demostración de Finkok. El RFC va como identificador del tercero de la empresa.
 3. **Contabilidad:** redondeo de impuestos **por línea**.
 4. **Impuestos, productos y unidades:** asigna sus claves del SAT.
-5. **Clientes:** RFC, régimen fiscal, uso de CFDI y código postal.
+5. **Clientes:** RFC, régimen fiscal, uso de CFDI y código postal. Si no tiene RFC, indica en «Tipo
+   de receptor CFDI» si es público en general o extranjero.
 6. Para cancelar CFDI, activa «Cancelar facturas de cliente» en la empresa.
 
-Con «Facturación CFDI» activa, la factura se timbra al contabilizarla.
+## Uso
+
+- Con «Facturación CFDI» activa, la factura se timbra al contabilizarla. El resultado y los mensajes
+  del PAC están en la pestaña «CFDI».
+- Si el PAC no responde, la factura queda «Por timbrar» y se reenvía el mismo XML, sin riesgo de
+  duplicar el timbre. Si lo rechaza, corrige el dato y usa el botón «Timbrar CFDI».
+- Para cancelar, elige el motivo del SAT y cancela la factura. Si falta la aceptación del receptor,
+  queda en «Cancelación pendiente» hasta que el SAT confirme.
+- El PDF con código QR sale del menú de impresión, reporte «CFDI».
 
 ## Ambiente de demostración
 
@@ -82,15 +108,20 @@ DB_NAME=:memory: python -m unittest \
   trytond.modules.account_invoice_mx_cfdi.tests.test_scenario
 ```
 
-## Qué falta
+## Pendientes
 
-- Conexión con un PAC real y consulta del estatus de cancelación
-- Factura global y facturas a público en general, clientes extranjeros
+De este módulo:
+
 - Complemento de pago (REP 2.0) para facturas PPD
+- Factura global que agrupe varias ventas (hoy cada factura a público en general lleva su propio CFDI)
 - Descuentos y comercio exterior
-- Representación impresa (PDF con QR) y envío por correo
-- Protección del CSD y de las contraseñas guardadas
-- Empaquetado para instalar con `pip`
+- Empaquetado para instalar con `pip` y traducciones
+
+Módulos siguientes:
+
+1. Contabilidad electrónica para México
+2. Plan de cuentas para México
+3. Reportes contables básicos y personalizables: estado de resultados, balanza de comprobación, etc.
 
 ## Licencia
 

@@ -6,5 +6,76 @@
             <field name="inherit" ref="company.company_view_form"/>
             <field name="name">company_form</field>
         </record>
+
+        <record model="ir.model.field.access" id="access_company_mx_csd_key">
+            <field name="model">company.company</field>
+            <field name="field">mx_csd_key</field>
+            <field name="perm_read" eval="False"/>
+            <field name="perm_write" eval="False"/>
+        </record>
+        <record model="ir.model.field.access" id="access_company_mx_csd_key_company_admin">
+            <field name="model">company.company</field>
+            <field name="field">mx_csd_key</field>
+            <field name="group" ref="company.group_company_admin"/>
+            <field name="perm_read" eval="True"/>
+            <field name="perm_write" eval="True"/>
+        </record>
+        <record model="ir.model.field.access" id="access_company_mx_csd_password">
+            <field name="model">company.company</field>
+            <field name="field">mx_csd_password</field>
+            <field name="perm_read" eval="False"/>
+            <field name="perm_write" eval="False"/>
+        </record>
+        <record model="ir.model.field.access" id="access_company_mx_csd_password_company_admin">
+            <field name="model">company.company</field>
+            <field name="field">mx_csd_password</field>
+            <field name="group" ref="company.group_company_admin"/>
+            <field name="perm_read" eval="True"/>
+            <field name="perm_write" eval="True"/>
+        </record>
+        <record model="ir.model.field.access" id="access_company_mx_pac_username">
+            <field name="model">company.company</field>
+            <field name="field">mx_pac_username</field>
+            <field name="perm_read" eval="False"/>
+            <field name="perm_write" eval="False"/>
+        </record>
+        <record model="ir.model.field.access" id="access_company_mx_pac_username_company_admin">
+            <field name="model">company.company</field>
+            <field name="field">mx_pac_username</field>
+            <field name="group" ref="company.group_company_admin"/>
+            <field name="perm_read" eval="True"/>
+            <field name="perm_write" eval="True"/>
+        </record>
+        <record model="ir.model.field.access" id="access_company_mx_pac_password">
+            <field name="model">company.company</field>
+            <field name="field">mx_pac_password</field>
+            <field name="perm_read" eval="False"/>
+            <field name="perm_write" eval="False"/>
+        </record>
+        <record model="ir.model.field.access" id="access_company_mx_pac_password_company_admin">
+            <field name="model">company.company</field>
+            <field name="field">mx_pac_password</field>
+            <field name="group" ref="company.group_company_admin"/>
+            <field name="perm_read" eval="True"/>
+            <field name="perm_write" eval="True"/>
+        </record>
+        <record model="ir.model.field.access" id="access_company_mx_csd_key_encrypted">
+            <field name="model">company.company</field>
+            <field name="field">mx_csd_key_encrypted</field>
+            <field name="perm_read" eval="False"/>
+            <field name="perm_write" eval="False"/>
+        </record>
+        <record model="ir.model.field.access" id="access_company_mx_csd_password_encrypted">
+            <field name="model">company.company</field>
+            <field name="field">mx_csd_password_encrypted</field>
+            <field name="perm_read" eval="False"/>
+            <field name="perm_write" eval="False"/>
+        </record>
+        <record model="ir.model.field.access" id="access_company_mx_pac_password_encrypted">
+            <field name="model">company.company</field>
+            <field name="field">mx_pac_password_encrypted</field>
+            <field name="perm_read" eval="False"/>
+            <field name="perm_write" eval="False"/>
+        </record>
     </data>
 </tryton>

@@ -16,5 +16,33 @@
             <field name="name">mx_stamp</field>
             <field name="string">Timbrar CFDI</field>
         </record>
+        <record model="ir.model.button" id="invoice_mx_check_cancel_button">
+            <field name="model">account.invoice</field>
+            <field name="name">mx_check_cancel</field>
+            <field name="string">Consultar cancelación</field>
+        </record>
+
+        <record model="ir.action.report" id="report_invoice_mx_cfdi">
+            <field name="name">CFDI</field>
+            <field name="model">account.invoice</field>
+            <field name="report_name">account.invoice.mx_cfdi</field>
+            <field name="report">account_invoice_mx_cfdi/cfdi.html</field>
+            <field name="template_extension">html</field>
+            <field name="extension">pdf</field>
+            <field name="translatable" eval="False"/>
+            <field name="single" eval="True"/>
+        </record>
+        <record model="ir.action.keyword" id="report_invoice_mx_cfdi_keyword">
+            <field name="keyword">form_print</field>
+            <field name="model">account.invoice,-1</field>
+            <field name="action" ref="report_invoice_mx_cfdi"/>
+        </record>
+    </data>
+    <data noupdate="1">
+        <record model="ir.cron" id="cron_invoice_mx_cfdi">
+            <field name="method">account.invoice|mx_cron</field>
+            <field name="interval_number" eval="15"/>
+            <field name="interval_type">minutes</field>
+        </record>
     </data>
 </tryton>

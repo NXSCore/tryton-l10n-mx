@@ -11,7 +11,7 @@ echo "==> Entorno virtual"
 [ -x "$VENV/bin/python" ] || uv venv -q -p 3.12 "$VENV"
 uv pip install -q -p "$VENV/bin/python" \
     "trytond~=8.2.0" "trytond_account_invoice~=8.2.0" "proteus~=8.2.0" \
-    lxml cryptography xlrd
+    lxml cryptography xlrd segno weasyprint
 
 echo "==> Enlazando el módulo"
 MODULES="$("$VENV/bin/python" -c 'import trytond.modules as m, os; print(os.path.dirname(m.__file__))')"
@@ -40,7 +40,11 @@ root = $ENV_DIR/sao/node_modules/tryton-sao
 
 [session]
 super_pwd =
+
+[account_invoice_mx_cfdi]
+fernet_key = $("$VENV/bin/python" -c 'from cryptography.fernet import Fernet; print(Fernet.generate_key().decode())')
 CONF
+chmod 600 "$ENV_DIR/trytond.conf"
 
 echo "==> Base de datos '$DB_NAME'"
 rm -f "$ENV_DIR/db/$DB_NAME.sqlite"{,-wal,-shm}

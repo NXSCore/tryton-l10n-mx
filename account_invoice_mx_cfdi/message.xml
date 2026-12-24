@@ -25,9 +25,6 @@
         <record model="ir.message" id="msg_cancel_motivo">
             <field name="text">Indique el motivo de cancelación SAT de la factura "%(invoice)s" antes de cancelarla.</field>
         </record>
-        <record model="ir.message" id="msg_cancel_pending">
-            <field name="text">La cancelación de "%(invoice)s" quedó pendiente de aceptación del receptor.</field>
-        </record>
         <record model="ir.message" id="msg_sat_code_invalid">
             <field name="text">En la factura "%(invoice)s" el campo %(field)s usa la clave "%(code)s", que no está vigente en el catálogo del SAT.</field>
         </record>
@@ -48,6 +45,42 @@
         </record>
         <record model="ir.message" id="msg_moneda">
             <field name="text">La moneda "%(currency)s" no existe en el catálogo c_Moneda del SAT.</field>
+        </record>
+        <record model="ir.message" id="msg_fernet_key">
+            <field name="text">Falta una llave de cifrado válida para guardar o usar la llave del CSD y las contraseñas. Agregue "fernet_key" en la sección [account_invoice_mx_cfdi] de trytond.conf.</field>
+        </record>
+        <record model="ir.message" id="msg_fernet_token">
+            <field name="text">No se pudieron descifrar los secretos de la empresa: la "fernet_key" de trytond.conf no es la que se usó para guardarlos.</field>
+        </record>
+        <record model="ir.message" id="msg_csd_missing">
+            <field name="text">La empresa "%(company)s" no tiene certificado, llave y contraseña del CSD.</field>
+        </record>
+        <record model="ir.message" id="msg_csd_password">
+            <field name="text">No se pudo abrir el CSD de "%(company)s": revise los archivos y la contraseña.</field>
+        </record>
+        <record model="ir.message" id="msg_csd_invalid">
+            <field name="text">El CSD de "%(company)s" no se puede usar: %(error)s.</field>
+        </record>
+        <record model="ir.message" id="msg_receptor_rfc">
+            <field name="text">El tercero "%(party)s" no tiene RFC. Captúrelo o indique en su ficha que es público en general o extranjero.</field>
+        </record>
+        <record model="ir.message" id="msg_global_ppd">
+            <field name="text">La factura "%(invoice)s" es a público en general y debe usar el método de pago PUE.</field>
+        </record>
+        <record model="ir.message" id="msg_origin_not_stamped">
+            <field name="text">La factura "%(origin)s" todavía no está timbrada: tímbrela antes de contabilizar la nota de crédito "%(invoice)s".</field>
+        </record>
+        <record model="ir.message" id="msg_cancel_to_stamp">
+            <field name="text">La factura "%(invoice)s" está en proceso de timbrado. Use el botón "Timbrar CFDI" y cancélela cuando termine.</field>
+        </record>
+        <record model="ir.message" id="msg_cancel_rejected">
+            <field name="text">El receptor rechazó la cancelación.</field>
+        </record>
+        <record model="ir.message" id="msg_cancel_not_cancelable">
+            <field name="text">El SAT indica que este CFDI no se puede cancelar. Suele tener otro CFDI vigente relacionado, que debe cancelarse antes.</field>
+        </record>
+        <record model="ir.message" id="msg_report_not_stamped">
+            <field name="text">La factura "%(invoice)s" no tiene un CFDI timbrado que imprimir.</field>
         </record>
     </data>
 </tryton>

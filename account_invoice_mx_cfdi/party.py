@@ -17,6 +17,22 @@ class Party(metaclass=PoolMeta):
         domain=[('catalog', '=', 'c_UsoCFDI')],
         help="Uso CFDI por defecto para las facturas de este tercero.")
 
+    mx_tipo_receptor = fields.Selection([
+            (None, "Nacional con RFC"),
+            ('publico', "Público en general"),
+            ('extranjero', "Extranjero sin RFC"),
+            ], "Tipo de receptor CFDI", sort=False,
+        help="Con «Público en general» o «Extranjero» se factura con el RFC "
+        "genérico del SAT.")
+
+    @property
+    def mx_receptor(self):
+        "'publico', 'extranjero' o None si es un receptor con RFC propio"
+        return {
+            'XAXX010101000': 'publico',
+            'XEXX010101000': 'extranjero',
+            }.get(self.mx_rfc, self.mx_tipo_receptor)
+
     @property
     def mx_rfc(self):
         for identifier in self.identifiers:

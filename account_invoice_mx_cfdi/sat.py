@@ -383,6 +383,8 @@ class Cron(metaclass=PoolMeta):
         super().__setup__()
         cls.method.selection.append(
             ('mx.sat.catalog|update', "Actualizar catálogos SAT"))
+        cls.method.selection.append(
+            ('account.invoice|mx_cron', "Timbrado y cancelación de CFDI"))
 
 
 class UpdateCatalogStart(ModelView):

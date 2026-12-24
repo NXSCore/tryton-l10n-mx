@@ -7,6 +7,8 @@
         <field name="mx_metodo_pago"/>
         <label name="mx_forma_pago"/>
         <field name="mx_forma_pago"/>
+        <label name="mx_periodicidad"/>
+        <field name="mx_periodicidad"/>
     </xpath>
     <xpath expr="/form/notebook" position="inside">
         <page string="CFDI" id="mx_cfdi">
@@ -19,12 +21,15 @@
             <label name="mx_cfdi_xml"/>
             <field name="mx_cfdi_xml"/>
             <field name="mx_cfdi_filename" invisible="1"/>
+            <label name="mx_cfdi_error"/>
+            <field name="mx_cfdi_error" colspan="3"/>
             <separator string="Cancelación" id="mx_cancel" colspan="4"/>
             <label name="mx_cancel_motivo"/>
             <field name="mx_cancel_motivo"/>
             <label name="mx_cancel_uuid_sustitucion"/>
             <field name="mx_cancel_uuid_sustitucion"/>
-            <button name="mx_stamp" colspan="4"/>
+            <button name="mx_stamp" colspan="2"/>
+            <button name="mx_check_cancel" colspan="2"/>
         </page>
     </xpath>
 </data>
