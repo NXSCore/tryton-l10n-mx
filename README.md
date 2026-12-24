@@ -1,235 +1,81 @@
-# Localización de México para Tryton
+# Mexican localization for Tryton
 
-**Versión de Tryton: 8.2** · Estado: **en desarrollo** (probado solo con el ambiente de pruebas de Finkok)
+[Español](README.es.md)
 
-| Módulo | Qué hace |
+**Tryton series: 8.2** · Status: **beta** (stamping tested only in the test environment of Finkok)
+
+| Module | What it does |
 |---|---|
-| `account_invoice_mx_cfdi` | Genera, sella, timbra, cancela e imprime el CFDI 4.0 de las facturas de cliente y sus complementos de pago 2.0 (REP). Timbra con **Finkok** o con un PAC simulado para demostraciones. |
-| `account_mx_electronic` | Contabilidad electrónica del SAT (Anexo 24, versión 1.3): catálogo de cuentas, balanza, pólizas y auxiliar de cuentas. Necesita el anterior. |
-| `account_mx` | Plan de cuentas basado en el código agrupador del SAT, con catálogo de impuestos (IVA, ISR, IEPS y locales), traspaso del IVA al cobrar o pagar y estados financieros. Necesita los dos anteriores. |
+| [`account_invoice_mx_cfdi`](account_invoice_mx_cfdi) | Electronic invoices (CFDI 4.0) and payment complements 2.0: generates, seals, stamps, cancels and prints them. Stamps with **Finkok**, or with a simulated PAC for demonstrations. |
+| [`account_mx_electronic`](account_mx_electronic) | Electronic accounting of the SAT (Anexo 24 version 1.3): chart of accounts, trial balance, journal entries and account ledger. |
+| [`account_mx`](account_mx) | Chart of accounts based on the grouping codes of the SAT, catalog of taxes (VAT, income tax, excise and local taxes), and transfer of the VAT when the invoices are paid. |
+| [`account_mx_reports`](account_mx_reports) | Customizable financial statements (financial position, comprehensive income, changes in equity and cash flows) and trial balance, on screen, PDF and spreadsheet. |
 
-## Requisitos
+The interface is in English and Spanish. The accounts and taxes are in Spanish, as named by the SAT.
 
-| Componente | Versión |
-|---|---|
-| Tryton (`trytond`) | 8.2.x |
-| Módulo `account_invoice` | 8.2.x |
-| Python | 3.12 (versión probada) |
-| Bibliotecas | `lxml`, `cryptography`, `xlrd`, `segno`, `weasyprint` |
-| Sistema | Pango, que usa WeasyPrint (en Debian y Ubuntu: `libpango-1.0-0 libpangoft2-1.0-0`) |
+## Requirements
 
-No es compatible con otras series de Tryton sin adaptarlo.
+- Tryton 8.2
+- Python 3.10 or later (tested with 3.12)
+- Pango, used by WeasyPrint for the PDF (on Debian and Ubuntu: `libpango-1.0-0 libpangoft2-1.0-0`)
 
-## Instalación
+## Installation
 
-1. Instala Tryton y las dependencias en un entorno virtual:
+```bash
+git clone https://github.com/NXSCore/tryton-l10n-mx.git
+cd tryton-l10n-mx
+python3 -m venv venv
+. venv/bin/activate
+pip install ./account_invoice_mx_cfdi ./account_mx_electronic ./account_mx ./account_mx_reports
+```
 
-   ```bash
-   python3 -m venv venv
-   . venv/bin/activate
-   pip install "trytond~=8.2.0" "trytond_account_invoice~=8.2.0" \
-     lxml cryptography xlrd segno weasyprint
-   ```
+Set the [encryption key](account_invoice_mx_cfdi/doc/setup.rst) in `trytond.conf`, make a backup of the
+database and activate the modules you need:
 
-   Con PostgreSQL instala también `psycopg[binary]`.
+```bash
+trytond-admin -c trytond.conf -d DATABASE -m -u account_mx account_mx_reports --activate-dependencies
+```
 
-2. Descarga este repositorio y enlaza los módulos en la carpeta de módulos de Tryton:
+Run also `trytond-cron`: it retries the pending stamps and checks the cancellations.
 
-   ```bash
-   git clone https://github.com/NXSCore/tryton-l10n-mx.git
-   MODULES=$(python -c 'import os, trytond.modules as m; print(os.path.dirname(m.__file__))')
-   for m in account_invoice_mx_cfdi account_mx_electronic account_mx; do
-     ln -s "$PWD/tryton-l10n-mx/$m" "$MODULES/$m"
-   done
-   ```
+## Documentation
 
-3. Crea la llave que cifra el CSD y las contraseñas:
+- `account_invoice_mx_cfdi`: [setup](account_invoice_mx_cfdi/doc/setup.rst), [configuration](account_invoice_mx_cfdi/doc/configuration.rst), [usage](account_invoice_mx_cfdi/doc/usage.rst), [design](account_invoice_mx_cfdi/doc/design.rst)
+- `account_mx_electronic`: [setup](account_mx_electronic/doc/setup.rst), [usage](account_mx_electronic/doc/usage.rst), [design](account_mx_electronic/doc/design.rst)
+- `account_mx`: [setup](account_mx/doc/setup.rst), [usage](account_mx/doc/usage.rst), [design](account_mx/doc/design.rst)
+- `account_mx_reports`: [usage](account_mx_reports/doc/usage.rst), [design](account_mx_reports/doc/design.rst)
 
-   ```bash
-   python -c 'from cryptography.fernet import Fernet; print(Fernet.generate_key().decode())'
-   ```
+The [README in Spanish](README.es.md) is a complete guide for users in Mexico.
 
-   Ponla en `trytond.conf` y respáldala aparte: sin ella hay que volver a capturar esos datos.
+## Demonstration
 
-   ```ini
-   [account_invoice_mx_cfdi]
-   fernet_key = LA_LLAVE_GENERADA
-   ```
-
-4. Activa los módulos con sus dependencias (haz antes un respaldo de la base). Si no
-   quieres todo, cambia `account_mx` por el módulo que necesites:
-
-   ```bash
-   # solo si la base es nueva y está vacía:
-   trytond-admin -c trytond.conf -d MI_BASE --all
-
-   trytond-admin -c trytond.conf -d MI_BASE -m -u account_mx --activate-dependencies
-   ```
-
-   `MI_BASE` debe existir. También puedes activarlo desde el cliente, en Administración → Módulos.
-
-5. Reinicia el servidor `trytond`. Deja también corriendo `trytond-cron`, que reintenta los timbres
-   pendientes y consulta las cancelaciones cada 15 minutos.
-
-## Configuración
-
-1. **Catálogos del SAT:** Contabilidad → Configuración → Catálogos SAT → Actualizar catálogos SAT.
-2. **Empresa, pestaña «CFDI México»:** régimen fiscal, lugar de expedición, certificado CSD
-   (`.cer`, `.key` y contraseña) y PAC con su usuario y contraseña. «PAC en modo pruebas» usa el
-   ambiente de demostración de Finkok. El RFC va como identificador del tercero de la empresa.
-3. **Contabilidad:** redondeo de impuestos **por línea**.
-4. **Impuestos, productos y unidades:** asigna sus claves del SAT.
-5. **Clientes:** RFC, régimen fiscal, uso de CFDI y código postal. Si no tiene RFC, indica en «Tipo
-   de receptor CFDI» si es público en general o extranjero.
-6. **Formato de números:** el idioma «Spanish» de Tryton usa el formato de España, `1.234,56`. Para
-   ver `$1,234.56`, cambia los separadores y la posición del símbolo en Administración →
-   Localización → Idiomas, y el símbolo del peso en Monedas. Los usuarios deben volver a entrar.
-   El cliente web no usa esos separadores: copia además `env/custom.js` en su carpeta raíz.
-7. **Métodos de pago:** asigna a cada uno su «Forma de Pago SAT» (Contabilidad → Configuración →
-   Facturación). Se propone en los complementos de pago.
-8. Para cancelar CFDI, activa «Cancelar facturas de cliente» en la empresa.
-
-### Plan de cuentas
-
-Haz esto **después** de actualizar los catálogos del SAT, para que los impuestos queden con su clave:
-
-1. Abre Contabilidad → Configuración → Plantillas → Crear plan de cuentas desde plantilla y elige
-   «Plan de cuentas de México (código agrupador del SAT)». El asistente propone clientes 105.01,
-   proveedores 201.01, compras 502.01 e ingresos 401.01.
-2. Si creaste el plan antes que los catálogos, usa «Actualizar plan de cuentas desde plantilla».
-
-Es para una empresa que todavía no tiene plan de cuentas: no sustituye ni convierte uno existente.
-
-- Tiene todas las cuentas del Anexo 24, salvo el código 000 del sector financiero. Se registra en las
-  subcuentas (102.01); las de mayor (102) solo suman. Agrega tus propias cuentas, por ejemplo una por
-  banco, debajo de la de mayor y con el código agrupador que les toque.
-- **IVA:** ventas y compras al 16 %, 8 % (región fronteriza), 0 % y exento. **Retenciones:** ISR 10 % y
-  1.25 % (RESICO), IVA 2/3 y 4 % (autotransporte). No incluye IVA de importación.
-- **Impuestos archivados:** otros 128 vienen creados pero inactivos, para activar solo los que uses en
-  Contabilidad → Configuración → Impuestos (busca con «Activo: No»): IEPS por tasa y bebidas
-  saborizadas por litro, ISR 20 %, IVA 16 % (desperdicios) y 5.3333 % (frontera), 5 al millar,
-  cedulares de Guanajuato, Nayarit, Durango y Morelos, e impuesto sobre hospedaje por estado.
-  Actualizar el plan respeta los que hayas activado o desactivado.
-- El IEPS forma parte de la base del IVA: ponlos juntos en la línea de la factura.
-- Honorarios, arrendamiento, fletes y otros gastos ya proponen sus impuestos y retenciones.
-- Reglas de impuestos para región fronteriza y exportación; se asignan en cada tercero.
-- Los códigos de impuestos suman lo facturado en el periodo, no lo cobrado o pagado. Sirven para
-  conciliar; para la declaración usa el reporte de impuestos cobrados y pagados.
-- Pide a tu contador que revise las cuentas y tasas antes de usarlo en producción.
-
-## Uso
-
-- Con «Facturación CFDI» activa, la factura se timbra al contabilizarla. El resultado y los mensajes
-  del PAC están en la pestaña «CFDI».
-- Si el PAC no responde, la factura queda «Por timbrar» y se reenvía el mismo XML, sin riesgo de
-  duplicar el timbre. Si lo rechaza, corrige el dato y usa el botón «Timbrar CFDI».
-- Para cancelar, elige el motivo del SAT y cancela la factura. Si falta la aceptación del receptor,
-  queda en «Cancelación pendiente» hasta que el SAT confirme.
-- El PDF con código QR sale del menú de impresión, reporte «CFDI».
-
-### IVA cobrado y pagado
-
-El IVA de una factura se registra como no cobrado (209.01) o pendiente de pago (119.01). Al registrar
-el cobro o el pago se contabiliza solo un asiento que traspasa la parte proporcional a 208.01 o
-118.01. Lo mismo pasa con el IEPS, el IVA retenido y el impuesto sobre hospedaje.
-
-- Contabilidad → Informes → «Impuestos cobrados y pagados» da la base y el impuesto por tasa en el
-  periodo, incluidos 0 % y exento. «Impuestos cobrados y pagados por factura» da el detalle.
-- Si reviertes un cobro y lo quitas de la factura, se registra el asiento contrario.
-- Si el periodo del pago ya está cerrado, el traspaso se registra con la fecha de hoy.
-- La cuenta de destino se define en cada impuesto, en «Cuenta al cobrar o pagar».
-- **Si ya usabas el plan de cuentas**, actualízalo desde la plantilla para que tome esas cuentas. Las
-  facturas ya cobradas se traspasan al usar «Procesar» en cada una; si ya hiciste esos asientos a
-  mano, no la uses, porque se duplicarían.
-
-Ten en cuenta:
-
-- En facturas en moneda extranjera el IVA se traspasa al tipo de cambio de la factura, no al del pago.
-- Todo lo que salda la factura cuenta como cobro, también un ajuste o castigo.
-
-### Impuestos locales
-
-Marca «Impuesto local» en el impuesto para que el CFDI lo lleve en el complemento de impuestos locales, como
-en el hospedaje, los cedulares o el 5 al millar. Debe ser un porcentaje, y no se admite en facturas a
-público en general. Las tasas locales cambian cada año: confírmalas con tu contador.
-
-### Complementos de pago (facturas PPD)
-
-1. Registra el cobro de la factura como siempre, con el asistente de pago. Por cada cobro se prepara
-   un borrador en Contabilidad → Facturación → Complementos de pago.
-2. Revisa la fecha y la forma de pago, agrega si quieres el número de operación y usa «Timbrar». La
-   parcialidad, los saldos y los impuestos se calculan solos, y descuentan las notas de crédito.
-3. Para corregir uno ya timbrado, cancélalo y usa «Preparar complementos de pago» en la pestaña
-   «CFDI» de la factura. El nuevo conserva el número de parcialidad.
-
-Ten en cuenta:
-
-- El pago se declara en la moneda de la factura. Falta el caso de cobrar en pesos una factura en
-  dólares, o al revés.
-- Un depósito que paga varias facturas genera un solo complemento si se contabiliza en un solo
-  asiento. El asistente de pago hace un asiento, y por tanto un complemento, por factura.
-- Si reviertes el asiento de un cobro ya declarado, cancela también su complemento: Tryton no lo
-  hace por ti.
-
-### Contabilidad electrónica
-
-1. Si no usas el plan de cuentas `account_mx`, captura en cada cuenta con movimientos su código y su «Código agrupador SAT». Los 1,080 códigos del
-   Anexo 24 de 2026 vienen incluidos. Las cuentas sin código agrupador no se envían; si una tiene
-   movimientos, el asistente te avisa cuál es.
-2. En las facturas de proveedor captura el «Folio fiscal del proveedor»; se informa en las pólizas.
-3. Abre Contabilidad → Informes → Contabilidad electrónica (SAT), elige el archivo y el mes, y
-   descarga el ZIP con el nombre que pide el SAT. Súbelo tú al Buzón Tributario: el módulo no lo envía.
-
-Ten en cuenta:
-
-- Cada archivo se valida contra el esquema oficial del SAT antes de entregarse.
-- Solo cuentan los asientos contabilizados; si hay borradores en el mes, sale un aviso.
-- El mes 13 usa los periodos de tipo «Ajuste» del año. Cierra cada ejercicio para que las cuentas de
-  resultados empiecen el siguiente en cero.
-- Las pólizas llevan los CFDI, pero no los datos bancarios de cheques y transferencias. Tampoco se
-  genera el auxiliar de folios.
-
-## Ambiente de demostración
-
-Requiere `uv` y `npm`. Crea una base SQLite con empresa, clientes y facturas de ejemplo.
-Cada ejecución de `setup.sh` borra y vuelve a crear esa base.
+It needs `uv` and `npm`. Each run of `setup.sh` deletes and creates again a SQLite database with sample data.
 
 ```bash
 cd env
 ./setup.sh
-./run.sh      # http://localhost:8010, usuario admin, contraseña admin
+./run.sh      # http://localhost:8010, user admin, password admin
 ```
 
-## Pruebas
+## Tests
 
-Desde fuera del repositorio, con el entorno virtual activo y `proteus~=8.2.0` instalado:
+From outside of the repository, with `proteus~=8.2.0` installed:
 
 ```bash
-DB_NAME=:memory: python -m unittest \
-  trytond.modules.account_invoice_mx_cfdi.tests.test_module \
-  trytond.modules.account_invoice_mx_cfdi.tests.test_scenario \
-  trytond.modules.account_mx_electronic.tests.test_module \
-  trytond.modules.account_mx_electronic.tests.test_scenario \
-  trytond.modules.account_mx.tests.test_module \
-  trytond.modules.account_mx.tests.test_scenario
+for m in account_invoice_mx_cfdi account_mx_electronic account_mx account_mx_reports; do
+  DB_NAME=:memory: python -m unittest discover -s trytond.modules.$m
+done
 ```
 
-## Pendientes
+## Not supported yet
 
-De estos módulos:
+- Payment complements in a currency other than that of the invoice
+- Global invoice of several sales
+- Discounts and foreign trade complement
+- VAT on imports, and VAT of foreign currency invoices at the exchange rate of the payment
+- Bank data on the journal entries of the electronic accounting
+- DIOT
 
-- Complementos de pago en una moneda distinta a la de la factura
-- Factura global que agrupe varias ventas (hoy cada factura a público en general lleva su propio CFDI)
-- Descuentos y comercio exterior
-- IVA de importación en el plan de cuentas
-- IVA de facturas en moneda extranjera al tipo de cambio del pago
-- Datos bancarios en las pólizas y auxiliar de folios
-- Empaquetado para instalar con `pip` y traducciones
+## License
 
-Módulo siguiente:
-
-- Reportes contables básicos y personalizables: estado de resultados, balanza de comprobación, etc.
-
-## Licencia
-
-GPL-3.0 o posterior. Consulta `COPYRIGHT` y `LICENSE`.
+GPL-3.0-or-later. See `COPYRIGHT` and `LICENSE`.

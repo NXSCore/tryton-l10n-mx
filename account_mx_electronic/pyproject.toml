@@ -1,0 +1,56 @@
+[build-system]
+requires = ['hatchling >= 1', 'hatch-tryton']
+build-backend = 'hatchling.build'
+
+[project]
+name = 'trytoncommunity_account_mx_electronic'
+dynamic = ['version', 'dependencies', 'optional-dependencies', 'authors', 'readme']
+requires-python = '>=3.10'
+description = "Tryton module for the Mexican electronic accounting (Anexo 24)"
+license = 'GPL-3.0-or-later'
+license-files = ['LICENSE', 'COPYRIGHT']
+keywords = ["tryton", "accounting", "electronic accounting", "mexico", "sat"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Environment :: Plugins",
+    "Framework :: Tryton",
+    "Intended Audience :: Financial and Insurance Industry",
+    "Natural Language :: English",
+    "Natural Language :: Spanish",
+    "Topic :: Office/Business :: Financial :: Accounting",
+    ]
+
+[project.entry-points.'trytond.modules']
+account_mx_electronic = 'trytond.modules.account_mx_electronic'
+
+[project.urls]
+homepage = "https://github.com/NXSCore/tryton-l10n-mx"
+issues = "https://github.com/NXSCore/tryton-l10n-mx/issues"
+
+[tool.hatch.build]
+include = [
+    'tryton.cfg',
+    '**/*.py',
+    '**/*.xml',
+    'locale/*.po',
+    'tests/*.rst',
+    'data/*.xsd',
+    ]
+exclude = ['doc']
+
+[tool.hatch.build.targets.wheel.sources]
+"" = "trytond/modules/account_mx_electronic"
+
+[tool.hatch.metadata.hooks.tryton]
+dependencies = [
+    'lxml',
+    'python-sql >= 1.3',
+    ]
+copyright = 'COPYRIGHT'
+readme = 'README.rst'
+
+[tool.hatch.metadata.hooks.tryton.prefixes]
+account_invoice_mx_cfdi = 'trytoncommunity'
+
+[tool.hatch.metadata.hooks.tryton.tryton-optional-dependencies]
+test = ['proteus']
