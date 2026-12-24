@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
-# Crea un ambiente de prueba de Tryton 8.2 + account_invoice_mx_cfdi
+# Crea un ambiente de prueba de Tryton 8.2 con los módulos de México
 # con base SQLite, cliente web (sao) y datos demo.
 set -euo pipefail
 ENV_DIR="$(cd "$(dirname "$0")" && pwd)"
-MODULE_DIR="$(cd "$ENV_DIR/.." && pwd)/account_invoice_mx_cfdi"
+REPO_DIR="$(cd "$ENV_DIR/.." && pwd)"
 DB_NAME="${DB_NAME:-demo_mx}"
 VENV="$ENV_DIR/.venv"
 
@@ -13,9 +13,11 @@ uv pip install -q -p "$VENV/bin/python" \
     "trytond~=8.2.0" "trytond_account_invoice~=8.2.0" "proteus~=8.2.0" \
     lxml cryptography xlrd segno weasyprint
 
-echo "==> Enlazando el módulo"
+echo "==> Enlazando los módulos"
 MODULES="$("$VENV/bin/python" -c 'import trytond.modules as m, os; print(os.path.dirname(m.__file__))')"
-ln -sfn "$MODULE_DIR" "$MODULES/account_invoice_mx_cfdi"
+for module in account_invoice_mx_cfdi account_mx_electronic; do
+    ln -sfn "$REPO_DIR/$module" "$MODULES/$module"
+done
 
 echo "==> Cliente web (sao)"
 if [ ! -f "$ENV_DIR/sao/node_modules/tryton-sao/dist/tryton-sao.js" ]; then

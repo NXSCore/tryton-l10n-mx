@@ -1,9 +1,11 @@
-# Facturación electrónica de México (CFDI 4.0) para Tryton
+# Localización de México para Tryton
 
 **Versión de Tryton: 8.2** · Estado: **en desarrollo** (probado solo con el ambiente de pruebas de Finkok)
 
-Módulo `account_invoice_mx_cfdi`: genera, sella, timbra, cancela e imprime desde Tryton el CFDI 4.0
-de las facturas de cliente y sus complementos de pago 2.0 (REP). Timbra con **Finkok** o con un PAC simulado para demostraciones.
+| Módulo | Qué hace |
+|---|---|
+| `account_invoice_mx_cfdi` | Genera, sella, timbra, cancela e imprime el CFDI 4.0 de las facturas de cliente y sus complementos de pago 2.0 (REP). Timbra con **Finkok** o con un PAC simulado para demostraciones. |
+| `account_mx_electronic` | Contabilidad electrónica del SAT (Anexo 24, versión 1.3): catálogo de cuentas, balanza, pólizas y auxiliar de cuentas. Necesita el anterior. |
 
 ## Requisitos
 
@@ -30,12 +32,14 @@ No es compatible con otras series de Tryton sin adaptarlo.
 
    Con PostgreSQL instala también `psycopg[binary]`.
 
-2. Descarga este repositorio y enlaza el módulo en la carpeta de módulos de Tryton:
+2. Descarga este repositorio y enlaza los módulos en la carpeta de módulos de Tryton:
 
    ```bash
    git clone https://github.com/NXSCore/tryton-l10n-mx.git
    MODULES=$(python -c 'import os, trytond.modules as m; print(os.path.dirname(m.__file__))')
-   ln -s "$PWD/tryton-l10n-mx/account_invoice_mx_cfdi" "$MODULES/account_invoice_mx_cfdi"
+   for m in account_invoice_mx_cfdi account_mx_electronic; do
+     ln -s "$PWD/tryton-l10n-mx/$m" "$MODULES/$m"
+   done
    ```
 
 3. Crea la llave que cifra el CSD y las contraseñas:
@@ -51,13 +55,14 @@ No es compatible con otras series de Tryton sin adaptarlo.
    fernet_key = LA_LLAVE_GENERADA
    ```
 
-4. Activa el módulo con sus dependencias (haz antes un respaldo de la base):
+4. Activa los módulos con sus dependencias (haz antes un respaldo de la base). Si solo quieres
+   facturar, pon `account_invoice_mx_cfdi` en lugar de `account_mx_electronic`:
 
    ```bash
    # solo si la base es nueva y está vacía:
    trytond-admin -c trytond.conf -d MI_BASE --all
 
-   trytond-admin -c trytond.conf -d MI_BASE -m -u account_invoice_mx_cfdi --activate-dependencies
+   trytond-admin -c trytond.conf -d MI_BASE -m -u account_mx_electronic --activate-dependencies
    ```
 
    `MI_BASE` debe existir. También puedes activarlo desde el cliente, en Administración → Módulos.
@@ -111,6 +116,24 @@ Ten en cuenta:
 - Si reviertes el asiento de un cobro ya declarado, cancela también su complemento: Tryton no lo
   hace por ti.
 
+### Contabilidad electrónica
+
+1. En cada cuenta con movimientos captura su código y su «Código agrupador SAT». Los 1,080 códigos del
+   Anexo 24 de 2026 vienen incluidos. Las cuentas sin código agrupador no se envían; si una tiene
+   movimientos, el asistente te avisa cuál es.
+2. En las facturas de proveedor captura el «Folio fiscal del proveedor»; se informa en las pólizas.
+3. Abre Contabilidad → Informes → Contabilidad electrónica (SAT), elige el archivo y el mes, y
+   descarga el ZIP con el nombre que pide el SAT. Súbelo tú al Buzón Tributario: el módulo no lo envía.
+
+Ten en cuenta:
+
+- Cada archivo se valida contra el esquema oficial del SAT antes de entregarse.
+- Solo cuentan los asientos contabilizados; si hay borradores en el mes, sale un aviso.
+- El mes 13 usa los periodos de tipo «Ajuste» del año. Cierra cada ejercicio para que las cuentas de
+  resultados empiecen el siguiente en cero.
+- Las pólizas llevan los CFDI, pero no los datos bancarios de cheques y transferencias. Tampoco se
+  genera el auxiliar de folios.
+
 ## Ambiente de demostración
 
 Requiere `uv` y `npm`. Crea una base SQLite con empresa, clientes y facturas de ejemplo.
@@ -129,23 +152,25 @@ Desde fuera del repositorio, con el entorno virtual activo y `proteus~=8.2.0` in
 ```bash
 DB_NAME=:memory: python -m unittest \
   trytond.modules.account_invoice_mx_cfdi.tests.test_module \
-  trytond.modules.account_invoice_mx_cfdi.tests.test_scenario
+  trytond.modules.account_invoice_mx_cfdi.tests.test_scenario \
+  trytond.modules.account_mx_electronic.tests.test_module \
+  trytond.modules.account_mx_electronic.tests.test_scenario
 ```
 
 ## Pendientes
 
-De este módulo:
+De estos módulos:
 
 - Complementos de pago en una moneda distinta a la de la factura
 - Factura global que agrupe varias ventas (hoy cada factura a público en general lleva su propio CFDI)
 - Descuentos y comercio exterior
+- Datos bancarios en las pólizas y auxiliar de folios
 - Empaquetado para instalar con `pip` y traducciones
 
 Módulos siguientes:
 
-1. Contabilidad electrónica para México
-2. Plan de cuentas para México
-3. Reportes contables básicos y personalizables: estado de resultados, balanza de comprobación, etc.
+1. Plan de cuentas para México, con sus códigos agrupadores
+2. Reportes contables básicos y personalizables: estado de resultados, balanza de comprobación, etc.
 
 ## Licencia
 

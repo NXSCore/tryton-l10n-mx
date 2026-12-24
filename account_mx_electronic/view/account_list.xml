@@ -1,0 +1,6 @@
+<?xml version="1.0"?>
+<data>
+    <xpath expr="//field[@name='type']" position="after">
+    <field name="mx_codigo_agrupador" expand="1" optional="0"/>
+    </xpath>
+</data>

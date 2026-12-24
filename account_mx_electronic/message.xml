@@ -1,0 +1,37 @@
+<?xml version="1.0"?>
+<tryton>
+    <data>
+        <record model="ir.message" id="msg_codigo_unique">
+            <field name="text">El código agrupador debe ser único.</field>
+        </record>
+        <record model="ir.message" id="msg_uuid_invalid">
+            <field name="text">El folio fiscal "%(uuid)s" de la factura "%(invoice)s" no es un UUID válido.</field>
+        </record>
+        <record model="ir.message" id="msg_currency">
+            <field name="text">La contabilidad electrónica se presenta en pesos y la moneda de "%(company)s" no es MXN.</field>
+        </record>
+        <record model="ir.message" id="msg_month_13">
+            <field name="text">El mes 13 solo se usa en la balanza de comprobación.</field>
+        </record>
+        <record model="ir.message" id="msg_empty">
+            <field name="text">No hay información que enviar en ese periodo.</field>
+        </record>
+        <record model="ir.message" id="msg_schema">
+            <field name="text">El archivo no cumple el esquema del SAT:
+%(error)s</field>
+        </record>
+        <record model="ir.message" id="msg_accounts_missing">
+            <field name="text">%(count)s cuentas con movimientos no tienen código o código agrupador del SAT:
+%(accounts)s</field>
+        </record>
+        <record model="ir.message" id="msg_account_duplicate">
+            <field name="text">El código "%(code)s" se repite en varias cuentas.</field>
+        </record>
+        <record model="ir.message" id="msg_draft_moves">
+            <field name="text">Hay %(count)s asientos en borrador en el periodo: no se incluyen.</field>
+        </record>
+        <record model="ir.message" id="msg_invoices_without_uuid">
+            <field name="text">%(count)s facturas no tienen folio fiscal y van sin comprobante: %(invoices)s</field>
+        </record>
+    </data>
+</tryton>

@@ -1,0 +1,56 @@
+<?xml version="1.0"?>
+<tryton>
+    <data>
+        <record model="ir.ui.view" id="codigo_agrupador_view_form">
+            <field name="model">mx.sat.codigo_agrupador</field>
+            <field name="type">form</field>
+            <field name="name">codigo_agrupador_form</field>
+        </record>
+        <record model="ir.ui.view" id="codigo_agrupador_view_tree">
+            <field name="model">mx.sat.codigo_agrupador</field>
+            <field name="type">tree</field>
+            <field name="name">codigo_agrupador_list</field>
+        </record>
+        <record model="ir.action.act_window" id="act_codigo_agrupador">
+            <field name="name">Códigos agrupadores</field>
+            <field name="res_model">mx.sat.codigo_agrupador</field>
+        </record>
+        <record model="ir.action.act_window.view" id="act_codigo_agrupador_view1">
+            <field name="sequence" eval="10"/>
+            <field name="view" ref="codigo_agrupador_view_tree"/>
+            <field name="act_window" ref="act_codigo_agrupador"/>
+        </record>
+        <record model="ir.action.act_window.view" id="act_codigo_agrupador_view2">
+            <field name="sequence" eval="20"/>
+            <field name="view" ref="codigo_agrupador_view_form"/>
+            <field name="act_window" ref="act_codigo_agrupador"/>
+        </record>
+        <menuitem
+            parent="account_invoice_mx_cfdi.menu_sat"
+            action="act_codigo_agrupador"
+            sequence="50"
+            id="menu_codigo_agrupador"/>
+        <record model="ir.model.access" id="access_codigo_agrupador">
+            <field name="model">mx.sat.codigo_agrupador</field>
+            <field name="perm_read" eval="True"/>
+            <field name="perm_write" eval="False"/>
+            <field name="perm_create" eval="False"/>
+            <field name="perm_delete" eval="False"/>
+        </record>
+        <record model="ir.ui.view" id="account_view_form">
+            <field name="model">account.account</field>
+            <field name="inherit" ref="account.account_view_form"/>
+            <field name="name">account_form</field>
+        </record>
+        <record model="ir.ui.view" id="account_template_view_form">
+            <field name="model">account.account.template</field>
+            <field name="inherit" ref="account.account_template_view_form"/>
+            <field name="name">account_template_form</field>
+        </record>
+        <record model="ir.ui.view" id="account_view_list">
+            <field name="model">account.account</field>
+            <field name="inherit" ref="account.account_view_list"/>
+            <field name="name">account_list</field>
+        </record>
+    </data>
+</tryton>

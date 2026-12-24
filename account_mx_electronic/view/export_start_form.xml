@@ -1,0 +1,23 @@
+<?xml version="1.0"?>
+<form>
+    <label name="company"/>
+    <field name="company"/>
+    <newline/>
+    <label name="tipo"/>
+    <field name="tipo"/>
+    <newline/>
+    <label name="anio"/>
+    <field name="anio" grouping="0"/>
+    <label name="mes"/>
+    <field name="mes"/>
+    <label name="tipo_envio"/>
+    <field name="tipo_envio"/>
+    <label name="fecha_modificacion"/>
+    <field name="fecha_modificacion"/>
+    <label name="tipo_solicitud"/>
+    <field name="tipo_solicitud"/>
+    <label name="num_orden"/>
+    <field name="num_orden"/>
+    <label name="num_tramite"/>
+    <field name="num_tramite"/>
+</form>

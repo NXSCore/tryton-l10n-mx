@@ -23,9 +23,9 @@ from trytond.modules.account_invoice_mx_cfdi.tests.tools import (  # noqa
 from trytond.modules.company.tests.tools import (  # noqa: E402
     create_company, get_company)
 
-print("  activando módulo account_invoice_mx_cfdi")
+print("  activando módulos")
 Module = Model.get('ir.module')
-module, = Module.find([('name', '=', 'account_invoice_mx_cfdi')])
+module, = Module.find([('name', '=', 'account_mx_electronic')])
 module.click('activate')
 Wizard('ir.module.activate_upgrade').execute('upgrade')
 
@@ -76,6 +76,15 @@ AccountConfig = Model.get('account.configuration')
 account_config = AccountConfig(1)
 account_config.tax_rounding = 'line'
 account_config.save()
+
+print("  códigos agrupadores de las cuentas que usa la demo")
+CodigoAgrupador = Model.get('mx.sat.codigo_agrupador')
+for name, code in [('receivable', '105.01'), ('payable', '201.01'),
+        ('revenue', '401.01'), ('cash', '102.01'), ('tax', '208.01')]:
+    account = accounts[name]
+    account.mx_codigo_agrupador, = CodigoAgrupador.find(
+        [('code', '=', code)])
+    account.save()
 
 print("  impuestos")
 

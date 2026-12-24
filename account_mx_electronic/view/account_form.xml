@@ -1,0 +1,10 @@
+<?xml version="1.0"?>
+<data>
+    <xpath expr="//field[@name='taxes']" position="before">
+    <label name="mx_codigo_agrupador"/>
+    <field name="mx_codigo_agrupador"/>
+    <label name="mx_naturaleza"/>
+    <field name="mx_naturaleza"/>
+    <newline/>
+    </xpath>
+</data>

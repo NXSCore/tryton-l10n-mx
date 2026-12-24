@@ -1,0 +1,8 @@
+<?xml version="1.0"?>
+<form col="2">
+    <label name="archivo"/>
+    <field name="archivo" filename_visible="1"/>
+    <field name="nombre" invisible="1" colspan="2"/>
+    <separator name="avisos" colspan="2"/>
+    <field name="avisos" colspan="2"/>
+</form>
