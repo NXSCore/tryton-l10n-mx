@@ -123,8 +123,8 @@ hour.save()
 
 def category(name, taxes):
     c = ProductCategory(name=name, accounting=True)
-    c.account_revenue = account('401.01')
-    c.account_expense = account('502.01')
+    c.account_revenue = account('401.01.000')
+    c.account_expense = account('502.01.000')
     Tax = Model.get('account.tax')
     c.customer_taxes.extend(Tax.find([('name', 'in', taxes)]))
     c.save()
@@ -179,7 +179,7 @@ PaymentMethod = Model.get('account.invoice.payment.method')
 cash_journal, = Journal.find([('type', '=', 'cash')])
 transferencia = PaymentMethod(
     name='Transferencia', journal=cash_journal,
-    credit_account=account('102.01'), debit_account=account('102.01'),
+    credit_account=account('102.01.000'), debit_account=account('102.01.000'),
     mx_forma_pago=sat('c_FormaPago', '03'))
 transferencia.save()
 Pago = Model.get('mx.cfdi.pago')
@@ -204,7 +204,7 @@ proveedor.save()
 inv = Invoice(type='in', party=proveedor, invoice_date=dt.date.today())
 inv.mx_uuid_recibido = '5803EB8D-81CD-4557-8719-26632D2FA434'
 line = inv.lines.new()
-line.account = account('603.34')  # propone IVA y retenciones
+line.account = account('603.34.000')  # propone IVA y retenciones
 line.description = 'Honorarios contables'
 line.quantity = 1
 line.unit_price = Decimal('5000')

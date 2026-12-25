@@ -1,6 +1,7 @@
 # This file is part of account_mx.  The COPYRIGHT file at the
 # top level of this repository contains the full copyright notices and
 # license terms.
+import re
 from trytond.modules.account.tests import create_chart
 from trytond.modules.account_mx_electronic.account import naturaleza
 from trytond.modules.company.tests import (
@@ -24,8 +25,15 @@ class AccountMxTestCase(CompanyTestMixin, ModuleTestCase):
         templates = Template.search([('parent', 'child_of', [root])])
         # Those of third level are additional details
         by_code = {
-            t.code: t for t in templates if t.code and len(t.code) <= 6}
-        detail = [t for t in templates if t.code and len(t.code) > 6]
+            t.code[:-4].removesuffix('.00'): t
+            for t in templates if t.code and t.code.endswith('.000')}
+        detail = [
+            t for t in templates if t.code and not t.code.endswith('.000')]
+        self.assertEqual(
+            [t.code for t in templates
+                if t.code
+                and not re.fullmatch(r'\d{3}\.\d{2}\.\d{3}', t.code)],
+            [])
         for template in detail:
             self.assertEqual(
                 template.mx_codigo_agrupador,
@@ -71,18 +79,18 @@ class AccountMxTestCase(CompanyTestMixin, ModuleTestCase):
 
             config = Configuration(1)
             self.assertEqual(
-                config.default_account_receivable.code, '105.01')
-            self.assertEqual(config.default_account_payable.code, '201.01')
+                config.default_account_receivable.code, '105.01.000')
+            self.assertEqual(config.default_account_payable.code, '201.01.000')
             self.assertEqual(
-                config.default_category_account_revenue.code, '401.01')
+                config.default_category_account_revenue.code, '401.01.000')
             self.assertEqual(
-                config.default_category_account_expense.code, '502.01')
+                config.default_category_account_expense.code, '502.01.000')
             self.assertEqual(
-                config.currency_exchange_debit_account.code, '701.01')
-            bank, = Account.search([('code', '=', '102.01')])
+                config.currency_exchange_debit_account.code, '701.01.000')
+            bank, = Account.search([('code', '=', '102.01.000')])
             self.assertEqual(bank.mx_codigo_agrupador.code, '102.01')
             self.assertEqual(bank.name, 'Bancos nacionales')
-            fees, = Account.search([('code', '=', '603.34')])
+            fees, = Account.search([('code', '=', '603.34.000')])
             self.assertEqual(
                 sorted(t.rate for t in fees.taxes),
                 sorted(t.rate for t in Tax.search([

@@ -55,9 +55,9 @@ Create the chart with its default values::
     >>> create_chart.form.company = company
     >>> create_chart.execute('create_account')
     >>> create_chart.form.account_receivable.code
-    '105.01'
+    '105.01.000'
     >>> create_chart.form.account_payable.code
-    '201.01'
+    '201.01.000'
     >>> create_chart.execute('create_properties')
 
     >>> Account = Model.get('account.account')
@@ -73,7 +73,7 @@ Fees invoice gets the VAT and withholding taxes from its account::
     >>> invoice = Invoice(type='in', party=supplier)
     >>> invoice.invoice_date = dt.date(year, 1, 15)
     >>> line = invoice.lines.new()
-    >>> line.account = account('603.34')
+    >>> line.account = account('603.34.000')
     >>> line.description = 'Honorarios'
     >>> line.quantity = 1
     >>> line.unit_price = Decimal('1000')
@@ -81,14 +81,14 @@ Fees invoice gets the VAT and withholding taxes from its account::
     >>> invoice.total_amount
     Decimal('953.33')
     >>> invoice.account.code
-    '201.01'
+    '201.01.000'
     >>> sorted((l.account.code, l.debit, l.credit)
     ...     for l in invoice.move.lines) == [
-    ...     ('119.01', Decimal('160.00'), Decimal(0)),
-    ...     ('201.01', Decimal(0), Decimal('953.33')),
-    ...     ('216.04', Decimal(0), Decimal('100.00')),
-    ...     ('216.10.02', Decimal(0), Decimal('106.67')),
-    ...     ('603.34', Decimal('1000.00'), Decimal(0))]
+    ...     ('119.01.000', Decimal('160.00'), Decimal(0)),
+    ...     ('201.01.000', Decimal(0), Decimal('953.33')),
+    ...     ('216.04.000', Decimal(0), Decimal('100.00')),
+    ...     ('216.10.002', Decimal(0), Decimal('106.67')),
+    ...     ('603.34.000', Decimal('1000.00'), Decimal(0))]
     True
 
 The tax codes show the amounts of the period::
@@ -111,7 +111,7 @@ The border rule replaces the VAT rate::
     >>> supplier.save()
     >>> invoice = Invoice(type='in', party=supplier)
     >>> line = invoice.lines.new()
-    >>> line.account = account('603.55')
+    >>> line.account = account('603.55.000')
     >>> [t.name for t in line.taxes]
     ['IVA 8% compras (región fronteriza)']
 
@@ -132,9 +132,34 @@ Export the chart and the trial balance to the SAT::
     >>> levels = {n.get('NumCta'): (
     ...         n.get('Nivel'), n.get('SubCtaDe'), n.get('Natur'))
     ...     for n in root}
-    >>> levels['102'], levels['102.01'], levels['171.01']
-    (('1', None, 'D'), ('2', '102', 'D'), ('2', '171', 'A'))
+    >>> levels['102.00.000'], levels['102.01.000'], levels['171.01.000']
+    (('1', None, 'D'), ('2', '102.00.000', 'D'), ('2', '171.00.000', 'A'))
     >>> balance = {n.get('NumCta'): n.get('SaldoFin')
     ...     for n in export('balanza')}
-    >>> balance['201'], balance['216'], balance['603.34']
+    >>> balance['201.00.000'], balance['216.00.000'], balance['603.34.000']
     ('953.33', '206.67', '1000.00')
+
+Add an account of the company below a subaccount::
+
+    >>> bank = account('102.01.000')
+    >>> own = Account(name='BBVA', code='102.01.001', parent=bank)
+    >>> own.type = bank.type
+    >>> own.mx_codigo_agrupador = bank.mx_codigo_agrupador
+    >>> own.save()
+    >>> Move = Model.get('account.move')
+    >>> Journal = Model.get('account.journal')
+    >>> move = Move(date=dt.date(year, 1, 20))
+    >>> move.journal, = Journal.find([('code', '=', 'MISC')])
+    >>> for code, field in [
+    ...         ('102.01.001', 'debit'), ('301.01.000', 'credit')]:
+    ...     line = move.lines.new()
+    ...     line.account = account(code)
+    ...     setattr(line, field, Decimal('500'))
+    >>> move.click('post')
+    >>> [(n.get('Nivel'), n.get('SubCtaDe'), n.get('CodAgrup'))
+    ...     for n in export('catalogo') if n.get('NumCta') == '102.01.001']
+    [('3', '102.01.000', '102.01')]
+    >>> balance = {n.get('NumCta'): n.get('SaldoFin')
+    ...     for n in export('balanza')}
+    >>> {balance[c] for c in ['102.00.000', '102.01.000', '102.01.001']}
+    {'500.00'}

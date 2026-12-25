@@ -53,9 +53,9 @@ Create the chart with its default values::
     >>> create_chart.form.company = company
     >>> create_chart.execute('create_account')
     >>> create_chart.form.account_receivable.code
-    '105.01'
+    '105.01.000'
     >>> create_chart.form.account_payable.code
-    '201.01'
+    '201.01.000'
     >>> create_chart.execute('create_properties')
 
     >>> Account = Model.get('account.account')
@@ -74,7 +74,7 @@ Helpers::
     >>> PaymentMethod = Model.get('account.invoice.payment.method')
     >>> journal, = Journal.find([('type', '=', 'cash')])
     >>> transfer = PaymentMethod(name='Transferencia', journal=journal)
-    >>> transfer.credit_account = transfer.debit_account = account('102.01')
+    >>> transfer.credit_account = transfer.debit_account = account('102.01.000')
     >>> transfer.save()
     >>> party = Party(name='Tercero')
     >>> party.save()
@@ -113,15 +113,15 @@ Helpers::
 
 The VAT of a customer invoice is transferred as it is collected::
 
-    >>> invoice = create_invoice('out', '401.01', '1000', march)
-    >>> balance('209.01'), balance('208.01')
+    >>> invoice = create_invoice('out', '401.01.000', '1000', march)
+    >>> balance('209.01.000'), balance('208.01.000')
     (Decimal('-160.00'), 0)
     >>> cash(invoice)
     []
     >>> pay(invoice, '333.33', april)
     >>> cash(invoice)
     [(4, 'IVA 16%', Decimal('287.35'), Decimal('45.98'))]
-    >>> balance('209.01'), balance('208.01')
+    >>> balance('209.01.000'), balance('208.01.000')
     (Decimal('-114.02'), Decimal('-45.98'))
     >>> pay(invoice, '826.67', may)
     >>> invoice.state
@@ -130,7 +130,7 @@ The VAT of a customer invoice is transferred as it is collected::
     ...     (4, 'IVA 16%', Decimal('287.35'), Decimal('45.98')),
     ...     (5, 'IVA 16%', Decimal('712.65'), Decimal('114.02'))]
     True
-    >>> balance('209.01'), balance('208.01')
+    >>> balance('209.01.000'), balance('208.01.000')
     (Decimal('0.00'), Decimal('-160.00'))
     >>> record = TaxCash.find([('invoice', '=', invoice.id)])[0]
     >>> record.move.state, record.move.journal.code
@@ -160,44 +160,44 @@ Cancelling a payment reverts its transfer::
     >>> invoice.reload()
     >>> invoice.state
     'posted'
-    >>> balance('209.01'), balance('208.01')
+    >>> balance('209.01.000'), balance('208.01.000')
     (Decimal('-114.02'), Decimal('-45.98'))
     >>> payment.reload()
     >>> payment.invoice_payment = None
     >>> payment.save()
-    >>> balance('208.01')
+    >>> balance('208.01.000')
     Decimal('-45.98')
     >>> invoice.reload()
     >>> pay(invoice, '826.67', may)
-    >>> balance('209.01'), balance('208.01')
+    >>> balance('209.01.000'), balance('208.01.000')
     (Decimal('0.00'), Decimal('-160.00'))
 
 A supplier invoice with withholdings::
 
-    >>> invoice = create_invoice('in', '603.34', '1000', march)
+    >>> invoice = create_invoice('in', '603.34.000', '1000', march)
     >>> invoice.total_amount
     Decimal('953.33')
-    >>> balance('119.01'), balance('216.10.02')
+    >>> balance('119.01.000'), balance('216.10.002')
     (Decimal('160.00'), Decimal('-106.67'))
     >>> pay(invoice, '953.33', april)
-    >>> balance('119.01'), balance('118.01')
+    >>> balance('119.01.000'), balance('118.01.000')
     (Decimal('0.00'), Decimal('160.00'))
-    >>> balance('216.10.02'), balance('216.10.01'), balance('216.04')
+    >>> balance('216.10.002'), balance('216.10.001'), balance('216.04.000')
     (Decimal('0.00'), Decimal('-106.67'), Decimal('-100.00'))
     >>> len(cash(invoice))
     3
 
 Exempt and 0% sales only record their base::
 
-    >>> invoice = create_invoice('out', '401.04', '50', march)
+    >>> invoice = create_invoice('out', '401.04.000', '50', march)
     >>> pay(invoice, '50', april)
     >>> cash(invoice)
     [(4, 'IVA 0%', Decimal('50.00'), Decimal('0.00'))]
 
 A credit note offsets the invoice without leaving collected VAT::
 
-    >>> before = balance('208.01')
-    >>> invoice = create_invoice('out', '401.01', '100', march)
+    >>> before = balance('208.01.000')
+    >>> invoice = create_invoice('out', '401.01.000', '100', march)
     >>> credit = Wizard('account.invoice.credit', [invoice])
     >>> credit.form.with_refund = True
     >>> credit.form.invoice_date = april
@@ -205,20 +205,20 @@ A credit note offsets the invoice without leaving collected VAT::
     >>> invoice.reload()
     >>> invoice.state
     'cancelled'
-    >>> balance('208.01') == before
+    >>> balance('208.01.000') == before
     True
-    >>> balance('209.01')
+    >>> balance('209.01.000')
     Decimal('0.00')
 
 Neither does cancelling an invoice that was never paid::
 
     >>> company.cancel_invoice_out = True
     >>> company.save()
-    >>> invoice = create_invoice('out', '401.01', '100', april)
+    >>> invoice = create_invoice('out', '401.01.000', '100', april)
     >>> invoice.click('cancel')
     >>> invoice.state, cash(invoice)
     ('cancelled', [])
-    >>> balance('208.01') == before
+    >>> balance('208.01.000') == before
     True
 
 IEPS is part of the base of the VAT::
@@ -229,7 +229,7 @@ IEPS is part of the base of the VAT::
     >>> ieps.active = True
     >>> ieps.save()
     >>> invoice = create_invoice(
-    ...     'out', '401.01', '100', april, [ieps.name, 'IVA 16% ventas'])
+    ...     'out', '401.01.000', '100', april, [ieps.name, 'IVA 16% ventas'])
     >>> sorted((t.base, t.amount) for t in invoice.taxes) == [
     ...     (Decimal('100.00'), Decimal('8.00')),
     ...     (Decimal('108.00'), Decimal('17.28'))]

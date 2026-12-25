@@ -15,6 +15,10 @@ Create the chart of accounts
 
 If the chart was created before the catalogs, update it from the template.
 
+To add an account, for example for a bank, use the last segment of the number,
+like ``102.01.001`` below ``102.01.000``, and set its
+:guilabel:`SAT Grouping Code`.
+
 .. note::
 
    The names of the accounts and taxes are in Spanish, as published by the SAT.

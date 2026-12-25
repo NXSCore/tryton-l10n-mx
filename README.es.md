@@ -89,15 +89,19 @@ No es compatible con otras series de Tryton sin adaptarlo.
 Haz esto **después** de actualizar los catálogos del SAT, para que los impuestos queden con su clave:
 
 1. Abre Contabilidad → Configuración → Plantillas → Crear plan de cuentas desde plantilla y elige
-   «Plan de cuentas de México (código agrupador del SAT)». El asistente propone clientes 105.01,
-   proveedores 201.01, compras 502.01 e ingresos 401.01.
+   «Plan de cuentas de México (código agrupador del SAT)». El asistente propone clientes 105.01.000,
+   proveedores 201.01.000, compras 502.01.000 e ingresos 401.01.000.
 2. Si creaste el plan antes que los catálogos, usa «Actualizar plan de cuentas desde plantilla».
 
 Es para una empresa que todavía no tiene plan de cuentas: no sustituye ni convierte uno existente.
 
 - Tiene todas las cuentas del Anexo 24, salvo el código 000 del sector financiero. Se registra en las
-  subcuentas (102.01); las de mayor (102) solo suman. Agrega tus propias cuentas, por ejemplo una por
-  banco, debajo de la de mayor y con el código agrupador que les toque.
+  subcuentas (102.01.000); las de mayor (102.00.000) solo suman.
+- Todas las cuentas usan el formato 3.2.3. Los dos primeros segmentos coinciden con el código agrupador y el
+  último es para tus propias cuentas: por ejemplo, 102.01.001 para un banco, debajo de la 102.01.000 y con el
+  código agrupador 102.01. Es la misma estructura que trae CONTPAQi para el catálogo del SAT. Al SAT se envían los dos: tu número de cuenta y el código agrupador.
+- Si ya tenías el plan con la numeración anterior (102.01), «Actualizar plan de cuentas desde plantilla» cambia
+  los números sin afectar los asientos. Hazlo antes de enviar tu primer catálogo al SAT, o vuelve a enviarlo.
 - **IVA:** ventas y compras al 16 %, 8 % (región fronteriza), 0 % y exento. **Retenciones:** ISR 10 % y
   1.25 % (RESICO), IVA 2/3 y 4 % (autotransporte). No incluye IVA de importación.
 - **Impuestos archivados:** otros 128 vienen creados pero inactivos, para activar solo los que uses en
@@ -124,9 +128,9 @@ Es para una empresa que todavía no tiene plan de cuentas: no sustituye ni convi
 
 ### IVA cobrado y pagado
 
-El IVA de una factura se registra como no cobrado (209.01) o pendiente de pago (119.01). Al registrar
-el cobro o el pago se contabiliza solo un asiento que traspasa la parte proporcional a 208.01 o
-118.01. Lo mismo pasa con el IEPS, el IVA retenido y el impuesto sobre hospedaje.
+El IVA de una factura se registra como no cobrado (209.01.000) o pendiente de pago (119.01.000). Al registrar
+el cobro o el pago se contabiliza solo un asiento que traspasa la parte proporcional a 208.01.000 o
+118.01.000. Lo mismo pasa con el IEPS, el IVA retenido y el impuesto sobre hospedaje.
 
 - Contabilidad → Informes → «Impuestos cobrados y pagados» da la base y el impuesto por tasa en el
   periodo, incluidos 0 % y exento. «Impuestos cobrados y pagados por factura» da el detalle.

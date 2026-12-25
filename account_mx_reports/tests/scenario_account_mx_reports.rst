@@ -54,9 +54,9 @@ Create the chart with its default values::
     >>> create_chart.form.company = company
     >>> create_chart.execute('create_account')
     >>> create_chart.form.account_receivable.code
-    '105.01'
+    '105.01.000'
     >>> create_chart.form.account_payable.code
-    '201.01'
+    '201.01.000'
     >>> create_chart.execute('create_properties')
 
     >>> Account = Model.get('account.account')
@@ -112,18 +112,20 @@ Helpers::
 Moves of the year::
 
     >>> day = lambda month: dt.date(year, month, 15)
-    >>> post(day(1), ('102.01', 100000), ('301.01', -100000))
-    >>> post(day(2), ('153.01', 24000), ('102.01', -24000))
-    >>> post(day(2), ('115.01', 30000), ('118.01', 4800), ('201.01', -34800))
-    >>> post(day(3), ('105.01', 58000), ('401.01', -50000), ('208.01', -8000))
-    >>> post(day(3), ('501.01', 20000), ('115.01', -20000))
-    >>> post(day(4), ('102.01', 40000), ('105.01', -40000))
-    >>> post(day(4), ('201.01', 10000), ('102.01', -10000))
-    >>> post(day(5), ('603.01', 6000), ('102.01', -6000))
-    >>> post(day(6), ('613.02', 1000), ('171.02', -1000))
-    >>> post(day(7), ('102.01', 15000), ('252.01', -15000))
-    >>> post(day(8), ('701.04', 500), ('102.01', -500))
-    >>> post(day(9), ('611.01', 6750), ('213.03', -6750))
+    >>> post(day(1), ('102.01.000', 100000), ('301.01.000', -100000))
+    >>> post(day(2), ('153.01.000', 24000), ('102.01.000', -24000))
+    >>> post(day(2), ('115.01.000', 30000), ('118.01.000', 4800),
+    ...     ('201.01.000', -34800))
+    >>> post(day(3), ('105.01.000', 58000), ('401.01.000', -50000),
+    ...     ('208.01.000', -8000))
+    >>> post(day(3), ('501.01.000', 20000), ('115.01.000', -20000))
+    >>> post(day(4), ('102.01.000', 40000), ('105.01.000', -40000))
+    >>> post(day(4), ('201.01.000', 10000), ('102.01.000', -10000))
+    >>> post(day(5), ('603.01.000', 6000), ('102.01.000', -6000))
+    >>> post(day(6), ('613.02.000', 1000), ('171.02.000', -1000))
+    >>> post(day(7), ('102.01.000', 15000), ('252.01.000', -15000))
+    >>> post(day(8), ('701.04.000', 500), ('102.01.000', -500))
+    >>> post(day(9), ('611.01.000', 6750), ('213.03.000', -6750))
 
 The statement of comprehensive income::
 
@@ -168,9 +170,10 @@ Close the result of the year, the statements of the year do not change::
     >>> situation = Journal(name='Closing', code='CLO', type='situation')
     >>> situation.save()
     >>> post(dt.date(year, 12, 31),
-    ...     ('401.01', 50000), ('501.01', -20000), ('603.01', -6000),
-    ...     ('613.02', -1000), ('701.04', -500), ('611.01', -6750),
-    ...     ('305.01', -15750), journal=situation)
+    ...     ('401.01.000', 50000), ('501.01.000', -20000),
+    ...     ('603.01.000', -6000),
+    ...     ('613.02.000', -1000), ('701.04.000', -500), ('611.01.000', -6750),
+    ...     ('305.01.000', -15750), journal=situation)
     >>> show(amounts('income'), 'NREV', 'NP', 'UNC')
     [50000, 15750, 0]
     >>> show(amounts('position'), 'NET', 'E', 'CHECK')
@@ -186,13 +189,13 @@ The trial balance::
     >>> with config.set_context(accounts='sub', **context):
     ...     rows = {r.code: (r.opening, r.debit, r.credit, r.closing)
     ...         for r in TrialBalance.find([])}
-    >>> [int(x) for x in rows['105.01']], [int(x) for x in rows['201.01']]
+    >>> [int(x) for x in rows['105.01.000']], [int(x) for x in rows['201.01.000']]
     ([0, 58000, 0, 58000], [34800, 0, 0, 34800])
-    >>> [int(x) for x in rows['105']]
+    >>> [int(x) for x in rows['105.00.000']]
     [0, 58000, 0, 58000]
     >>> with config.set_context(accounts='major', **context):
-    ...     {len(r.code) for r in TrialBalance.find([])}
-    {3}
+    ...     {r.code[3:] for r in TrialBalance.find([])}
+    {'.00.000'}
 
 Print the statements and the trial balance::
 
@@ -255,7 +258,7 @@ Customize a copy::
     StatementCodesError: ...
     >>> line.codes = '401, !401.01'
     >>> line = [l for l in copy.lines if l.code == 'OINC'][0]
-    >>> line.accounts.append(account('401.01'))
+    >>> line.accounts.append(account('401.01.000'))
     >>> copy.save()
     >>> with config.set_context(**dict(context, statement=copy.id)):
     ...     values = {l.code: int(l.amount) for l in Line.find([
