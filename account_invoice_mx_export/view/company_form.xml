@@ -1,0 +1,10 @@
+<?xml version="1.0"?>
+<!-- This file is part of account_invoice_mx_export.  The COPYRIGHT file at the top level of
+this repository contains the full copyright notices and license terms. -->
+<data>
+    <xpath expr="//field[@name='mx_global_periodicidad']" position="after">
+        <label name="mx_curp"/>
+        <field name="mx_curp"/>
+        <newline/>
+    </xpath>
+</data>

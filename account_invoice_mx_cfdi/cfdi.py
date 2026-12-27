@@ -187,6 +187,10 @@ class Comprobante:
     locales: list = field(default_factory=list)
     # Payment receipt complement 2.0
     pagos: list = field(default_factory=list)
+    # Complements of other modules: objects with `prefix`, `namespace`,
+    # `schema_location` and a method `build` that receives the parent node.
+    # The order of their attributes is registered in COMPLEMENT_ATTRS.
+    complementos: list = field(default_factory=list)
 
 
 # ---------------------------------------------------------------------------
@@ -646,6 +650,9 @@ def build(comprobante, csd=None):
     if comprobante.locales:
         nsmap['implocal'] = LOCAL_NS
         schema_location += ' ' + LOCAL_SCHEMA_LOCATION
+    for extra in comprobante.complementos:
+        nsmap[extra.prefix] = extra.namespace
+        schema_location += ' ' + extra.schema_location
     # For type P the SAT requires the amounts "0" and the quantity "1", without
     # decimals
     exp, exp_unit = (
@@ -764,12 +771,14 @@ def build(comprobante, csd=None):
                 if factor != 'Exento':
                     _set(n, 'TasaOCuota', tasa)
                     _set(n, 'Importe', fmt(importe))
-    if comprobante.locales or comprobante.pagos:
+    if comprobante.locales or comprobante.pagos or comprobante.complementos:
         complemento = etree.SubElement(root, _c('Complemento'))
         if comprobante.locales:
             _build_locales(complemento, t)
         if comprobante.pagos:
             _build_pagos(complemento, comprobante.pagos)
+        for extra in comprobante.complementos:
+            extra.build(complemento)
     return root
 
 
@@ -836,6 +845,12 @@ _PAGO_ATTRS = {
     'TrasladoP': [
         'BaseP', 'ImpuestoP', 'TipoFactorP', 'TasaOCuotaP', 'ImporteP'],
     }
+# Order of the attributes by namespace of the complement; the nodes go in the
+# order of the XML
+COMPLEMENT_ATTRS = {
+    LOCAL_NS: _LOCAL_ATTRS,
+    PAGO_NS: _PAGO_ATTRS,
+    }
 
 
 def _norm(value):
@@ -847,13 +862,11 @@ def _walk_cfdi(node, parts, in_concepto=False):
     if etree.QName(node).namespace != CFDI_NS:
         return
     if tag == 'Complemento':
-        for local in node.iterfind('{%s}ImpuestosLocales' % LOCAL_NS):
-            for child in local.iter('{%s}*' % LOCAL_NS):
-                for attr in _LOCAL_ATTRS[etree.QName(child).localname]:
-                    _add(parts, child.get(attr))
-        for pagos in node.iterfind('{%s}Pagos' % PAGO_NS):
-            for child in pagos.iter('{%s}*' % PAGO_NS):
-                for attr in _PAGO_ATTRS.get(etree.QName(child).localname, []):
+        for complement in node:
+            namespace = etree.QName(complement).namespace
+            attrs = COMPLEMENT_ATTRS.get(namespace, {})
+            for child in complement.iter('{%s}*' % namespace):
+                for attr in attrs.get(etree.QName(child).localname, []):
                     _add(parts, child.get(attr))
         return
     if tag in ('Traslado', 'Retencion'):
@@ -889,8 +902,8 @@ def cadena_original(root, xslt_path=None):
 
     If `xslt_path` is the official cadenaoriginal_4_0.xslt of the SAT (with its
     includes downloaded) it is used. Otherwise the Python implementation is
-    used, which covers the Comprobante node and the complements for payments
-    and local taxes.
+    used, which covers the Comprobante node and the complements registered in
+    COMPLEMENT_ATTRS.
     """
     if xslt_path:
         transform = etree.XSLT(etree.parse(xslt_path))

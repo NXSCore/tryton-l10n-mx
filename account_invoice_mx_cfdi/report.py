@@ -163,6 +163,9 @@ class CFDIReport(Report):
                     ', '.join(address.full_address.splitlines())
                     if address else ''),
                 'pagos': pagos,
+                # Complements of other modules: (title, [(label, value)],
+                # headers, rows)
+                'complementos': [],
                 'importe_en_letra': importe_en_letra(*total),
                 'cadena_tfd': cfdi.tfd_cadena_original(tfd),
                 'qr': Markup(qr.svg_inline(omitsize=True, border=0)),

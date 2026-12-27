@@ -101,6 +101,10 @@ td, th { vertical-align: top; text-align: left; padding: 0; }
 <tr py:for="t in locales"><td>${t.get('ImpLocTrasladado') or 'Retención ' + t.get('ImpLocRetenido')} ${numero(t.get('TasadeTraslado') or t.get('TasadeRetencion'), 0)} %</td><td class="n">${'-' if t.get('ImpLocRetenido') else ''}${numero(t.get('Importe'))}</td></tr>
 <tr class="total"><td>Total ${cfdi.get('Moneda')}</td><td class="n">${numero(cfdi.get('Total'))}</td></tr></table>
 <p>${importe_en_letra}</p>
+<div class="box" py:for="title, values, headers, rows in complementos"><h2>${title}</h2>
+<p py:for="label, value in values">${label}: ${value}</p>
+<table class="lines" py:if="rows"><thead><tr><th py:for="h in headers">${h}</th></tr></thead>
+<tbody><tr py:for="row in rows"><td py:for="value in row">${value}</td></tr></tbody></table></div>
 <div class="box stamp"><table><tr><td class="qr">${qr}</td><td>
 <p class="small">Certificado del emisor: ${cfdi.get('NoCertificado')} · Certificado del SAT: ${tfd.get('NoCertificadoSAT')} · PAC: ${tfd.get('RfcProvCertif')}</p>
 <h2>Sello digital del CFDI</h2><p class="seal">${tfd.get('SelloCFD')}</p>

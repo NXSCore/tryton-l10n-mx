@@ -1,0 +1,18 @@
+<?xml version="1.0"?>
+<!-- This file is part of account_invoice_mx_export.  The COPYRIGHT file at the top level of
+this repository contains the full copyright notices and license terms. -->
+<form>
+    <label name="code"/>
+    <field name="code"/>
+    <label name="active"/>
+    <field name="active"/>
+    <label name="name"/>
+    <field name="name" colspan="3"/>
+    <label name="unidad"/>
+    <field name="unidad"/>
+    <newline/>
+    <label name="valid_from"/>
+    <field name="valid_from"/>
+    <label name="valid_to"/>
+    <field name="valid_to"/>
+</form>

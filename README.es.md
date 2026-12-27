@@ -7,9 +7,10 @@
 | Módulo | Qué hace |
 |---|---|
 | `account_invoice_mx_cfdi` | Genera, sella, timbra, cancela e imprime el CFDI 4.0 de las facturas de cliente, con descuentos y factura global, y sus complementos de pago 2.0 (REP). Timbra con **Finkok** o con un PAC simulado para demostraciones. |
-| `account_mx_electronic` | Contabilidad electrónica del SAT (Anexo 24, versión 1.3): catálogo de cuentas, balanza, pólizas con datos bancarios, y auxiliares de cuentas y de folios. Necesita el anterior. |
-| `account_mx` | Plan de cuentas basado en el código agrupador del SAT, con catálogo de impuestos (IVA, ISR, IEPS y locales), traspaso del IVA al cobrar o pagar y archivo de la DIOT. Necesita los dos anteriores. |
-| `account_mx_reports` | Estados financieros básicos (situación financiera, resultado integral, cambios en el capital contable y flujos de efectivo) y balanza de comprobación, en pantalla, PDF y Excel. Cada estado se puede modificar o copiar. Necesita `account_mx_electronic`. |
+| `account_invoice_mx_export` | Complemento de comercio exterior 2.0 en las facturas de exportación, con las fracciones arancelarias del SAT. Solo lo necesita quien exporta mercancía. Necesita el anterior. |
+| `account_mx_electronic` | Contabilidad electrónica del SAT (Anexo 24, versión 1.3): catálogo de cuentas, balanza, pólizas con datos bancarios, y auxiliares de cuentas y de folios. Necesita `account_invoice_mx_cfdi`. |
+| `account_mx` | Plan de cuentas basado en el código agrupador del SAT, con catálogo de impuestos (IVA, ISR, IEPS y locales), traspaso del IVA al cobrar o pagar y archivo de la DIOT. Necesita `account_invoice_mx_cfdi` y `account_mx_electronic`. |
+| `account_mx_reports` | Estados financieros básicos (situación financiera, resultado integral, cambios en el capital contable y flujos de efectivo), balanza de comprobación y antigüedad de saldos por factura, en pantalla, PDF y Excel. Cada estado se puede modificar o copiar. Necesita `account_mx_electronic`. |
 
 ## Requisitos
 
@@ -32,7 +33,7 @@ No es compatible con otras series de Tryton sin adaptarlo.
    cd tryton-l10n-mx
    python3 -m venv venv
    . venv/bin/activate
-   pip install ./account_invoice_mx_cfdi ./account_mx_electronic ./account_mx ./account_mx_reports
+   pip install ./account_invoice_mx_cfdi ./account_mx_electronic ./account_mx ./account_mx_reports ./account_invoice_mx_export
    ```
 
    Con PostgreSQL instala también `psycopg[binary]`. Si vas a modificar el código, enlaza las carpetas en
@@ -245,6 +246,10 @@ Ten en cuenta:
    financieros, asígnale tu empresa y cambia sus renglones. Las cuentas se eligen por código agrupador
    (`101-103, 105, !105.02`) y los totales con fórmulas (`NREV - COGS`).
 4. La balanza está en Contabilidad → Informes → Balanza de comprobación (México).
+5. La antigüedad de saldos está en Contabilidad → Informes → Antigüedad de saldos (México). Elige clientes o
+   proveedores y la fecha; cada renglón es una factura, o un anticipo sin factura, y se abre con doble clic. El PDF
+   y la hoja de cálculo comparan el total con el saldo de las cuentas. Un pago parcial cubre primero el
+   vencimiento más antiguo de su factura. Las facturas en otra moneda conservan el tipo de cambio de su asiento.
 
 Ten en cuenta:
 
@@ -252,6 +257,22 @@ Ten en cuenta:
   debe revisar la presentación y agregar las notas.
 - Usa un diario de tipo «Situación» para el cierre del ejercicio: así el resultado del año cerrado se conserva.
 - Si una cuenta falta en un estado, su importe sale en un renglón aparte en lugar de perderse.
+
+## Facturas de exportación
+
+El módulo `account_invoice_mx_export` agrega el complemento de comercio exterior, obligatorio al vender mercancía con
+exportación definitiva (clave de pedimento A1).
+
+1. Actualiza los catálogos del SAT: el mismo asistente carga las fracciones arancelarias.
+2. **Empresa:** su dirección necesita calle, país y un código postal del SAT. Una persona física necesita su CURP.
+3. **Productos:** cada uno necesita código y fracción arancelaria de 10 dígitos. Si la fracción se mide en otra unidad,
+   por ejemplo kilogramos para algo que vendes por pieza, indica su «Cantidad en aduana». El flete y otros servicios
+   usan una unidad con clave `E48`.
+4. **Clientes:** elige «Extranjero sin RFC», agrega su identificador fiscal y completa su dirección. Para Estados
+   Unidos y Canadá el estado es obligatorio.
+5. **Factura:** pon «02» en «Exportación» y llena la pestaña «Comercio exterior». Si falta algo, un mensaje indica qué.
+
+No incluye traslados sin venta (CFDI tipo T) ni Carta Porte.
 
 ## DIOT
 

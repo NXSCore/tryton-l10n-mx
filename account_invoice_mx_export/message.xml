@@ -1,0 +1,103 @@
+<?xml version="1.0"?>
+<!-- This file is part of account_invoice_mx_export.  The COPYRIGHT file at the top level of
+this repository contains the full copyright notices and license terms. -->
+<tryton>
+    <data>
+        <record model="ir.message" id="msg_export_public">
+            <field name="text">The invoice "%(invoice)s" is an export: it can not be issued to the general public.</field>
+        </record>
+        <record model="ir.message" id="msg_export_incoterm">
+            <field name="text">Set the Incoterm of the invoice "%(invoice)s".</field>
+        </record>
+        <record model="ir.message" id="msg_export_tax_identifier">
+            <field name="text">To export with the invoice "%(invoice)s", add the tax identifier of the country of "%(party)s", choose it on the invoice, and set the country of its address.</field>
+        </record>
+        <record model="ir.message" id="msg_export_tax_identifier_format">
+            <field name="text">The tax identifier "%(code)s" of "%(party)s" does not have the format of its country (invoice "%(invoice)s").</field>
+        </record>
+        <record model="ir.message" id="msg_export_curp">
+            <field name="text">Set the CURP of the company "%(company)s" to export with the invoice "%(invoice)s".</field>
+        </record>
+        <record model="ir.message" id="msg_export_certificate">
+            <field name="text">The certificate of origin of the invoice "%(invoice)s" must have at least 6 characters.</field>
+        </record>
+        <record model="ir.message" id="msg_export_trusted">
+            <field name="text">The trusted exporter number of the invoice "%(invoice)s" is only for the European Union.</field>
+        </record>
+        <record model="ir.message" id="msg_export_rate">
+            <field name="text">Set the exchange rate between the peso and the dollar for the invoice "%(invoice)s".</field>
+        </record>
+        <record model="ir.message" id="msg_export_address">
+            <field name="text">The address "%(address)s" of "%(party)s" needs street, postal code and country (invoice "%(invoice)s").</field>
+        </record>
+        <record model="ir.message" id="msg_export_address_postal_code">
+            <field name="text">The postal code of the address "%(address)s" of "%(party)s" is not valid for its country (invoice "%(invoice)s").</field>
+        </record>
+        <record model="ir.message" id="msg_export_address_state">
+            <field name="text">Set the state of the address "%(address)s" of "%(party)s" as in the SAT catalog (invoice "%(invoice)s").</field>
+        </record>
+        <record model="ir.message" id="msg_export_line_code">
+            <field name="text">The product of line "%(line)s" of the invoice "%(invoice)s" needs a code.</field>
+        </record>
+        <record model="ir.message" id="msg_export_line_fraccion">
+            <field name="text">Set the tariff code on the product of line "%(line)s" of the invoice "%(invoice)s". The services use the unit E48.</field>
+        </record>
+        <record model="ir.message" id="msg_export_line_quantity">
+            <field name="text">Set the customs quantity on line "%(line)s" of the invoice "%(invoice)s", or on its product. The unit of the tariff code is: %(unit)s.</field>
+        </record>
+        <record model="ir.message" id="msg_export_line_zero">
+            <field name="text">The quantity and the value of line "%(line)s" of the invoice "%(invoice)s" must be greater than zero.</field>
+        </record>
+        <record model="ir.message" id="msg_report_title">
+            <field name="text">Foreign Trade Complement</field>
+        </record>
+        <record model="ir.message" id="msg_report_pedimento">
+            <field name="text">Pedimento Code</field>
+        </record>
+        <record model="ir.message" id="msg_report_incoterm">
+            <field name="text">Incoterm</field>
+        </record>
+        <record model="ir.message" id="msg_report_rate">
+            <field name="text">Pesos per Dollar</field>
+        </record>
+        <record model="ir.message" id="msg_report_total">
+            <field name="text">Total in Dollars</field>
+        </record>
+        <record model="ir.message" id="msg_report_origin">
+            <field name="text">Certificate of Origin</field>
+        </record>
+        <record model="ir.message" id="msg_report_trusted">
+            <field name="text">Trusted Exporter Number</field>
+        </record>
+        <record model="ir.message" id="msg_report_sender">
+            <field name="text">Address of the Issuer</field>
+        </record>
+        <record model="ir.message" id="msg_report_recipient">
+            <field name="text">Address of the Recipient</field>
+        </record>
+        <record model="ir.message" id="msg_report_consignee">
+            <field name="text">Consignee</field>
+        </record>
+        <record model="ir.message" id="msg_report_remarks">
+            <field name="text">Remarks</field>
+        </record>
+        <record model="ir.message" id="msg_report_product">
+            <field name="text">Product</field>
+        </record>
+        <record model="ir.message" id="msg_report_tariff">
+            <field name="text">Tariff Code</field>
+        </record>
+        <record model="ir.message" id="msg_report_quantity">
+            <field name="text">Customs Quantity</field>
+        </record>
+        <record model="ir.message" id="msg_report_unit">
+            <field name="text">Customs Unit</field>
+        </record>
+        <record model="ir.message" id="msg_report_unit_value">
+            <field name="text">Unit Value USD</field>
+        </record>
+        <record model="ir.message" id="msg_report_value">
+            <field name="text">Value USD</field>
+        </record>
+    </data>
+</tryton>

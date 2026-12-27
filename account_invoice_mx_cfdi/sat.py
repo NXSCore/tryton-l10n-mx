@@ -462,7 +462,7 @@ class UpdateCatalog(Wizard):
             gettext('account_invoice_mx_cfdi.msg_sat_catalog_source',
                 source=Configuration(1).catalog_source), ""]
         labels = {
-            m: pool.get(m).__names__()['model'] for _, m, _ in MODELS}
+            m: pool.get(m).__names__()['model'] for m in stats or {}}
         for model, (created, written, deactivated) in (stats or {}).items():
             lines.append(gettext(
                     'account_invoice_mx_cfdi.msg_sat_catalog_result',

@@ -1,0 +1,51 @@
+<?xml version="1.0"?>
+<!-- This file is part of account_invoice_mx_export.  The COPYRIGHT file at the top level of
+this repository contains the full copyright notices and license terms. -->
+<tryton>
+    <data>
+        <record model="ir.ui.view" id="sat_fraccion_view_form">
+            <field name="model">mx.sat.fraccion</field>
+            <field name="type">form</field>
+            <field name="name">sat_fraccion_form</field>
+        </record>
+        <record model="ir.ui.view" id="sat_fraccion_view_list">
+            <field name="model">mx.sat.fraccion</field>
+            <field name="type">tree</field>
+            <field name="name">sat_fraccion_list</field>
+        </record>
+        <record model="ir.action.act_window" id="act_sat_fraccion">
+            <field name="name">Tariff Codes</field>
+            <field name="res_model">mx.sat.fraccion</field>
+        </record>
+        <record model="ir.action.act_window.view" id="act_sat_fraccion_view1">
+            <field name="sequence" eval="10"/>
+            <field name="view" ref="sat_fraccion_view_list"/>
+            <field name="act_window" ref="act_sat_fraccion"/>
+        </record>
+        <record model="ir.action.act_window.view" id="act_sat_fraccion_view2">
+            <field name="sequence" eval="20"/>
+            <field name="view" ref="sat_fraccion_view_form"/>
+            <field name="act_window" ref="act_sat_fraccion"/>
+        </record>
+        <menuitem
+            parent="account_invoice_mx_cfdi.menu_sat"
+            action="act_sat_fraccion"
+            sequence="50"
+            id="menu_sat_fraccion"/>
+        <record model="ir.model.access" id="access_sat_fraccion">
+            <field name="model">mx.sat.fraccion</field>
+            <field name="perm_read" eval="True"/>
+            <field name="perm_write" eval="False"/>
+            <field name="perm_create" eval="False"/>
+            <field name="perm_delete" eval="False"/>
+        </record>
+        <record model="ir.model.access" id="access_sat_fraccion_account_admin">
+            <field name="model">mx.sat.fraccion</field>
+            <field name="group" ref="account.group_account_admin"/>
+            <field name="perm_read" eval="True"/>
+            <field name="perm_write" eval="True"/>
+            <field name="perm_create" eval="True"/>
+            <field name="perm_delete" eval="True"/>
+        </record>
+    </data>
+</tryton>

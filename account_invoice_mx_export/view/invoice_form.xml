@@ -1,0 +1,23 @@
+<?xml version="1.0"?>
+<!-- This file is part of account_invoice_mx_export.  The COPYRIGHT file at the top level of
+this repository contains the full copyright notices and license terms. -->
+<data>
+    <xpath expr="//field[@name='mx_forma_pago']" position="after">
+        <label name="mx_exportacion"/>
+        <field name="mx_exportacion"/>
+    </xpath>
+    <xpath expr="//page[@id='mx_cfdi']" position="before">
+        <page string="Foreign Trade" id="mx_comercio_exterior">
+            <label name="mx_incoterm"/>
+            <field name="mx_incoterm"/>
+            <label name="mx_destinatario"/>
+            <field name="mx_destinatario"/>
+            <label name="mx_certificado_origen"/>
+            <field name="mx_certificado_origen"/>
+            <label name="mx_exportador_confiable"/>
+            <field name="mx_exportador_confiable"/>
+            <label name="mx_observaciones"/>
+            <field name="mx_observaciones" colspan="3"/>
+        </page>
+    </xpath>
+</data>

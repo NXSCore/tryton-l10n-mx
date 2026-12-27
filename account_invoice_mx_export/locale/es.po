@@ -1,0 +1,481 @@
+#
+msgid ""
+msgstr "Content-Type: text/plain; charset=utf-8\n"
+
+msgctxt "field:account.invoice,mx_certificado_origen:"
+msgid "Certificate of Origin"
+msgstr "Certificado de origen"
+
+msgctxt "field:account.invoice,mx_comercio_exterior:"
+msgid "Foreign Trade"
+msgstr "Comercio exterior"
+
+msgctxt "field:account.invoice,mx_destinatario:"
+msgid "Consignee"
+msgstr "Destinatario"
+
+msgctxt "field:account.invoice,mx_exportacion:"
+msgid "Export"
+msgstr "Exportación"
+
+msgctxt "field:account.invoice,mx_exportador_confiable:"
+msgid "Trusted Exporter Number"
+msgstr "Número de exportador confiable"
+
+msgctxt "field:account.invoice,mx_incoterm:"
+msgid "Incoterm"
+msgstr "Incoterm"
+
+msgctxt "field:account.invoice,mx_observaciones:"
+msgid "Remarks"
+msgstr "Observaciones"
+
+msgctxt "field:account.invoice.line,mx_cantidad_aduana:"
+msgid "Customs Quantity"
+msgstr "Cantidad en aduana"
+
+msgctxt "field:account.invoice.line,mx_comercio_exterior:"
+msgid "Foreign Trade"
+msgstr "Comercio exterior"
+
+msgctxt "field:company.company,mx_curp:"
+msgid "CURP"
+msgstr "CURP"
+
+msgctxt "field:mx.sat.configuration,fraccion_source:"
+msgid "Tariff Codes Loaded"
+msgstr "Fracciones arancelarias cargadas"
+
+msgctxt "field:mx.sat.fraccion,code:"
+msgid "Code"
+msgstr "Clave"
+
+msgctxt "field:mx.sat.fraccion,name:"
+msgid "Description"
+msgstr "Descripción"
+
+msgctxt "field:mx.sat.fraccion,unidad:"
+msgid "Customs Unit"
+msgstr "Unidad de aduana"
+
+msgctxt "field:mx.sat.fraccion,valid_from:"
+msgid "Start of Validity"
+msgstr "Inicio de vigencia"
+
+msgctxt "field:mx.sat.fraccion,valid_to:"
+msgid "End of Validity"
+msgstr "Fin de vigencia"
+
+msgctxt "field:product.template,mx_factor_aduana:"
+msgid "Customs Quantity"
+msgstr "Cantidad en aduana"
+
+msgctxt "field:product.template,mx_fraccion:"
+msgid "Tariff Code"
+msgstr "Fracción arancelaria"
+
+msgctxt "help:account.invoice,mx_certificado_origen:"
+msgid ""
+"Its number, or the UUID of the CFDI with which it was paid.\n"
+"Leave empty if there is none."
+msgstr ""
+"Su número, o el UUID del CFDI con el que se pagó.\n"
+"Déjalo vacío si no hay."
+
+msgctxt "help:account.invoice,mx_destinatario:"
+msgid ""
+"The address where the goods are sent, if it is not the one of the invoice."
+msgstr ""
+"La dirección a la que se envía la mercancía, si no es la de la factura."
+
+msgctxt "help:account.invoice,mx_exportacion:"
+msgid ""
+"Use \"02\" to sell goods with a definitive export: the CFDI includes the "
+"foreign trade complement."
+msgstr ""
+"Usa «02» para vender mercancía con exportación definitiva: el CFDI incluye "
+"el complemento de comercio exterior."
+
+msgctxt "help:account.invoice,mx_exportador_confiable:"
+msgid "Only for the European Union."
+msgstr "Solo para la Unión Europea."
+
+msgctxt "help:account.invoice.line,mx_cantidad_aduana:"
+msgid ""
+"In the unit of the tariff code, e.g. the net weight in kilograms.\n"
+"Leave empty to compute it from the product."
+msgstr ""
+"En la unidad de la fracción arancelaria, por ejemplo el peso neto en kilogramos.\n"
+"Déjala vacía para calcularla con los datos del producto."
+
+msgctxt "help:company.company,mx_curp:"
+msgid "Required on the export invoices of a natural person."
+msgstr "Obligatoria en las facturas de exportación de una persona física."
+
+msgctxt "help:product.template,mx_factor_aduana:"
+msgid ""
+"How many customs units are in one default unit of the product, e.g. its net weight in kilograms.\n"
+"Leave empty if the unit can be converted."
+msgstr ""
+"Cuántas unidades de aduana hay en una unidad del producto, por ejemplo su peso neto en kilogramos.\n"
+"Déjala vacía si la unidad se puede convertir."
+
+msgctxt "help:product.template,mx_fraccion:"
+msgid "The tariff code with its NICO (10 digits) to export the product."
+msgstr ""
+"La fracción arancelaria con su NICO (10 dígitos) para exportar el producto."
+
+msgctxt "model:ir.action,name:act_sat_fraccion"
+msgid "Tariff Codes"
+msgstr "Fracciones arancelarias"
+
+#, python-format
+msgctxt "model:ir.message,text:msg_export_address"
+msgid ""
+"The address \"%(address)s\" of \"%(party)s\" needs street, postal code and "
+"country (invoice \"%(invoice)s\")."
+msgstr ""
+"La dirección «%(address)s» de «%(party)s» necesita calle, código postal y "
+"país (factura «%(invoice)s»)."
+
+#, python-format
+msgctxt "model:ir.message,text:msg_export_address_postal_code"
+msgid ""
+"The postal code of the address \"%(address)s\" of \"%(party)s\" is not "
+"valid for its country (invoice \"%(invoice)s\")."
+msgstr ""
+"El código postal de la dirección «%(address)s» de «%(party)s» no es válido "
+"para su país (factura «%(invoice)s»)."
+
+#, python-format
+msgctxt "model:ir.message,text:msg_export_address_state"
+msgid ""
+"Set the state of the address \"%(address)s\" of \"%(party)s\" as in the SAT "
+"catalog (invoice \"%(invoice)s\")."
+msgstr ""
+"Indica el estado de la dirección «%(address)s» de «%(party)s» como en el "
+"catálogo del SAT (factura «%(invoice)s»)."
+
+#, python-format
+msgctxt "model:ir.message,text:msg_export_certificate"
+msgid ""
+"The certificate of origin of the invoice \"%(invoice)s\" must have at least "
+"6 characters."
+msgstr ""
+"El certificado de origen de la factura «%(invoice)s» debe tener al menos 6 "
+"caracteres."
+
+#, python-format
+msgctxt "model:ir.message,text:msg_export_curp"
+msgid ""
+"Set the CURP of the company \"%(company)s\" to export with the invoice "
+"\"%(invoice)s\"."
+msgstr ""
+"Indica la CURP de la empresa «%(company)s» para exportar con la factura "
+"«%(invoice)s»."
+
+#, python-format
+msgctxt "model:ir.message,text:msg_export_incoterm"
+msgid "Set the Incoterm of the invoice \"%(invoice)s\"."
+msgstr "Indica el Incoterm de la factura «%(invoice)s»."
+
+#, python-format
+msgctxt "model:ir.message,text:msg_export_line_code"
+msgid ""
+"The product of line \"%(line)s\" of the invoice \"%(invoice)s\" needs a "
+"code."
+msgstr ""
+"El producto de la línea «%(line)s» de la factura «%(invoice)s» necesita un "
+"código."
+
+#, python-format
+msgctxt "model:ir.message,text:msg_export_line_fraccion"
+msgid ""
+"Set the tariff code on the product of line \"%(line)s\" of the invoice "
+"\"%(invoice)s\". The services use the unit E48."
+msgstr ""
+"Indica la fracción arancelaria en el producto de la línea «%(line)s» de la "
+"factura «%(invoice)s». Los servicios usan la unidad E48."
+
+#, python-format
+msgctxt "model:ir.message,text:msg_export_line_quantity"
+msgid ""
+"Set the customs quantity on line \"%(line)s\" of the invoice "
+"\"%(invoice)s\", or on its product. The unit of the tariff code is: "
+"%(unit)s."
+msgstr ""
+"Indica la cantidad en aduana en la línea «%(line)s» de la factura "
+"«%(invoice)s», o en su producto. La unidad de la fracción arancelaria es: "
+"%(unit)s."
+
+#, python-format
+msgctxt "model:ir.message,text:msg_export_line_zero"
+msgid ""
+"The quantity and the value of line \"%(line)s\" of the invoice "
+"\"%(invoice)s\" must be greater than zero."
+msgstr ""
+"La cantidad y el valor de la línea «%(line)s» de la factura «%(invoice)s» "
+"deben ser mayores que cero."
+
+#, python-format
+msgctxt "model:ir.message,text:msg_export_public"
+msgid ""
+"The invoice \"%(invoice)s\" is an export: it can not be issued to the "
+"general public."
+msgstr ""
+"La factura «%(invoice)s» es de exportación: no se puede emitir al público "
+"en general."
+
+#, python-format
+msgctxt "model:ir.message,text:msg_export_rate"
+msgid ""
+"Set the exchange rate between the peso and the dollar for the invoice "
+"\"%(invoice)s\"."
+msgstr ""
+"Captura el tipo de cambio entre el peso y el dólar para la factura "
+"«%(invoice)s»."
+
+#, python-format
+msgctxt "model:ir.message,text:msg_export_tax_identifier"
+msgid ""
+"To export with the invoice \"%(invoice)s\", add the tax identifier of the "
+"country of \"%(party)s\", choose it on the invoice, and set the country of "
+"its address."
+msgstr ""
+"Para exportar con la factura «%(invoice)s», agrega el identificador fiscal "
+"del país de «%(party)s», elígelo en la factura e indica el país de su "
+"dirección."
+
+#, python-format
+msgctxt "model:ir.message,text:msg_export_tax_identifier_format"
+msgid ""
+"The tax identifier \"%(code)s\" of \"%(party)s\" does not have the format "
+"of its country (invoice \"%(invoice)s\")."
+msgstr ""
+"El identificador fiscal «%(code)s» de «%(party)s» no tiene el formato de su "
+"país (factura «%(invoice)s»)."
+
+#, python-format
+msgctxt "model:ir.message,text:msg_export_trusted"
+msgid ""
+"The trusted exporter number of the invoice \"%(invoice)s\" is only for the "
+"European Union."
+msgstr ""
+"El número de exportador confiable de la factura «%(invoice)s» es solo para "
+"la Unión Europea."
+
+msgctxt "model:ir.message,text:msg_report_consignee"
+msgid "Consignee"
+msgstr "Destinatario"
+
+msgctxt "model:ir.message,text:msg_report_incoterm"
+msgid "Incoterm"
+msgstr "Incoterm"
+
+msgctxt "model:ir.message,text:msg_report_origin"
+msgid "Certificate of Origin"
+msgstr "Certificado de origen"
+
+msgctxt "model:ir.message,text:msg_report_pedimento"
+msgid "Pedimento Code"
+msgstr "Clave de pedimento"
+
+msgctxt "model:ir.message,text:msg_report_product"
+msgid "Product"
+msgstr "Producto"
+
+msgctxt "model:ir.message,text:msg_report_quantity"
+msgid "Customs Quantity"
+msgstr "Cantidad en aduana"
+
+msgctxt "model:ir.message,text:msg_report_rate"
+msgid "Pesos per Dollar"
+msgstr "Pesos por dólar"
+
+msgctxt "model:ir.message,text:msg_report_recipient"
+msgid "Address of the Recipient"
+msgstr "Domicilio del receptor"
+
+msgctxt "model:ir.message,text:msg_report_remarks"
+msgid "Remarks"
+msgstr "Observaciones"
+
+msgctxt "model:ir.message,text:msg_report_sender"
+msgid "Address of the Issuer"
+msgstr "Domicilio del emisor"
+
+msgctxt "model:ir.message,text:msg_report_tariff"
+msgid "Tariff Code"
+msgstr "Fracción arancelaria"
+
+msgctxt "model:ir.message,text:msg_report_title"
+msgid "Foreign Trade Complement"
+msgstr "Complemento de comercio exterior"
+
+msgctxt "model:ir.message,text:msg_report_total"
+msgid "Total in Dollars"
+msgstr "Total en dólares"
+
+msgctxt "model:ir.message,text:msg_report_trusted"
+msgid "Trusted Exporter Number"
+msgstr "Exportador confiable"
+
+msgctxt "model:ir.message,text:msg_report_unit"
+msgid "Customs Unit"
+msgstr "Unidad de aduana"
+
+msgctxt "model:ir.message,text:msg_report_unit_value"
+msgid "Unit Value USD"
+msgstr "Valor unitario USD"
+
+msgctxt "model:ir.message,text:msg_report_value"
+msgid "Value USD"
+msgstr "Valor USD"
+
+msgctxt "model:ir.ui.menu,name:menu_sat_fraccion"
+msgid "Tariff Codes"
+msgstr "Fracciones arancelarias"
+
+msgctxt "model:mx.sat.fraccion,string:"
+msgid "Tariff Code"
+msgstr "Fracción arancelaria"
+
+msgctxt "selection:account.invoice,mx_incoterm:"
+msgid "CFR - Cost and Freight"
+msgstr "CFR - Costo y flete"
+
+msgctxt "selection:account.invoice,mx_incoterm:"
+msgid "CIF - Cost, Insurance and Freight"
+msgstr "CIF - Costo, seguro y flete"
+
+msgctxt "selection:account.invoice,mx_incoterm:"
+msgid "CPT - Carriage Paid To"
+msgstr "CPT - Transporte pagado hasta"
+
+msgctxt "selection:account.invoice,mx_incoterm:"
+msgid "CIP - Carriage and Insurance Paid To"
+msgstr "CIP - Transporte y seguro pagados hasta"
+
+msgctxt "selection:account.invoice,mx_incoterm:"
+msgid "DAP - Delivered at Place"
+msgstr "DAP - Entregada en lugar"
+
+msgctxt "selection:account.invoice,mx_incoterm:"
+msgid "DDP - Delivered Duty Paid"
+msgstr "DDP - Entregada con derechos pagados"
+
+msgctxt "selection:account.invoice,mx_incoterm:"
+msgid "DPU - Delivered at Place Unloaded"
+msgstr "DPU - Entregada y descargada en lugar"
+
+msgctxt "selection:account.invoice,mx_incoterm:"
+msgid "EXW - Ex Works"
+msgstr "EXW - En fábrica"
+
+msgctxt "selection:account.invoice,mx_incoterm:"
+msgid "FCA - Free Carrier"
+msgstr "FCA - Franco transportista"
+
+msgctxt "selection:account.invoice,mx_incoterm:"
+msgid "FAS - Free Alongside Ship"
+msgstr "FAS - Franco al costado del buque"
+
+msgctxt "selection:account.invoice,mx_incoterm:"
+msgid "FOB - Free on Board"
+msgstr "FOB - Franco a bordo"
+
+msgctxt "selection:mx.sat.fraccion,unidad:"
+msgid "Kilogram"
+msgstr "Kilogramo"
+
+msgctxt "selection:mx.sat.fraccion,unidad:"
+msgid "Gram"
+msgstr "Gramo"
+
+msgctxt "selection:mx.sat.fraccion,unidad:"
+msgid "Linear Meter"
+msgstr "Metro lineal"
+
+msgctxt "selection:mx.sat.fraccion,unidad:"
+msgid "Square Meter"
+msgstr "Metro cuadrado"
+
+msgctxt "selection:mx.sat.fraccion,unidad:"
+msgid "Cubic Meter"
+msgstr "Metro cúbico"
+
+msgctxt "selection:mx.sat.fraccion,unidad:"
+msgid "Piece"
+msgstr "Pieza"
+
+msgctxt "selection:mx.sat.fraccion,unidad:"
+msgid "Head"
+msgstr "Cabeza"
+
+msgctxt "selection:mx.sat.fraccion,unidad:"
+msgid "Liter"
+msgstr "Litro"
+
+msgctxt "selection:mx.sat.fraccion,unidad:"
+msgid "Pair"
+msgstr "Par"
+
+msgctxt "selection:mx.sat.fraccion,unidad:"
+msgid "Kilowatt"
+msgstr "Kilowatt"
+
+msgctxt "selection:mx.sat.fraccion,unidad:"
+msgid "Thousand"
+msgstr "Millar"
+
+msgctxt "selection:mx.sat.fraccion,unidad:"
+msgid "Set"
+msgstr "Juego"
+
+msgctxt "selection:mx.sat.fraccion,unidad:"
+msgid "Kilowatt Hour"
+msgstr "Kilowatt hora"
+
+msgctxt "selection:mx.sat.fraccion,unidad:"
+msgid "Ton"
+msgstr "Tonelada"
+
+msgctxt "selection:mx.sat.fraccion,unidad:"
+msgid "Barrel"
+msgstr "Barril"
+
+msgctxt "selection:mx.sat.fraccion,unidad:"
+msgid "Net Gram"
+msgstr "Gramo neto"
+
+msgctxt "selection:mx.sat.fraccion,unidad:"
+msgid "Ten"
+msgstr "Decena"
+
+msgctxt "selection:mx.sat.fraccion,unidad:"
+msgid "Hundred"
+msgstr "Ciento"
+
+msgctxt "selection:mx.sat.fraccion,unidad:"
+msgid "Dozen"
+msgstr "Docena"
+
+msgctxt "selection:mx.sat.fraccion,unidad:"
+msgid "Box"
+msgstr "Caja"
+
+msgctxt "selection:mx.sat.fraccion,unidad:"
+msgid "Bottle"
+msgstr "Botella"
+
+msgctxt "selection:mx.sat.fraccion,unidad:"
+msgid "Carat"
+msgstr "Quilate"
+
+msgctxt "selection:mx.sat.fraccion,unidad:"
+msgid "Service"
+msgstr "Servicio"
+
+msgctxt "view:account.invoice:"
+msgid "Foreign Trade"
+msgstr "Comercio exterior"
