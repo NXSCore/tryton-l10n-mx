@@ -1,8 +1,11 @@
 # This file is part of account_mx_reports.  The COPYRIGHT file at the top
 # level of this repository contains the full copyright notices and license
 # terms.
+import datetime as dt
 import unittest
+from decimal import Decimal
 
+from trytond.modules.account_mx_reports.aged_balance import age
 from trytond.modules.account_mx_reports.statement import (
     parse_codes, parse_formula)
 from trytond.modules.company.tests import CompanyTestMixin
@@ -34,6 +37,34 @@ class ParseTestCase(unittest.TestCase):
         for formula in ['', None, 'A B', 'A + ', 'A * B', '1 + A']:
             with self.assertRaises(ValueError):
                 parse_formula(formula)
+
+
+class AgeTestCase(unittest.TestCase):
+    "Test the terms of the aged balance"
+
+    def test_age(self):
+        date = dt.date(2026, 6, 30)
+
+        def lines(*values):
+            return [
+                (date - dt.timedelta(days), Decimal(amount))
+                for days, amount in values]
+
+        for values, oldest, terms in [
+                ([], None, [0, 0, 0, 0, 0]),
+                ([(-5, 10), (0, 10)], 0, [20, 0, 0, 0, 0]),
+                ([(1, 1), (30, 2), (31, 4), (60, 8), (61, 16), (90, 32),
+                        (91, 64)], 91, [0, 3, 12, 48, 64]),
+                # The payment settles the oldest whatever its date
+                ([(10, 100), (40, 100), (0, -150)], 10, [0, 50, 0, 0, 0]),
+                ([(40, 100), (0, -150)], None, [-50, 0, 0, 0, 0]),
+                ]:
+            with self.subTest(values=values):
+                due, result = age(lines(*values), date)
+                self.assertEqual(result, terms)
+                self.assertEqual(
+                    due,
+                    None if oldest is None else date - dt.timedelta(oldest))
 
 
 class AccountMxReportsTestCase(CompanyTestMixin, ModuleTestCase):

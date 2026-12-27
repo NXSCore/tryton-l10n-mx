@@ -38,3 +38,16 @@ Trial Balance
 
 The *Trial Balance* displays the opening balance, the debit, the credit and the
 closing balance of the accounts, by major account or by subaccount.
+
+.. _model-account.mx.aged_balance:
+
+Aged Balance
+============
+
+The *Aged Balance* splits the balance of each document by days overdue: not
+due, 1 to 30, 31 to 60, 61 to 90 and more than 90.
+A partial payment settles first the oldest due date of its invoice.
+The amounts in another currency keep the rate of their moves, they are not
+revalued.
+The printed report compares the total with the balance of the receivable or
+payable accounts.

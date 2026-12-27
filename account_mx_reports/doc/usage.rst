@@ -54,3 +54,18 @@ Consulting the trial balance
 
 Open :menuselection:`Financial --> Reporting --> Mexican Trial Balance`.
 The balances have the sign of the nature of each account.
+
+.. _Consulting the aged balance:
+
+Consulting the aged balance
+===========================
+
+Open :menuselection:`Financial --> Reporting --> Mexican Aged Balance` and
+choose customers or suppliers and the date.
+Each line is an invoice, or a move line without invoice such as an advance.
+Open it to get the document.
+
+The payments made after the date are ignored, so the report of a past date can
+be compared with the accounts of that date.
+From the list, it can be printed or exported to a spreadsheet, with or without
+the :guilabel:`Detail Documents`.

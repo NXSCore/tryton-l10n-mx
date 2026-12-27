@@ -4,7 +4,7 @@ Mexican Account Reports Module
 
 The *Mexican Account Reports Module* provides the four basic financial
 statements
-used in Mexico and a trial balance.
+used in Mexico, a trial balance and an aged balance by document.
 The statements are defined by lines that can be modified or copied, and are
 displayed on screen, printed or exported to a spreadsheet.
 

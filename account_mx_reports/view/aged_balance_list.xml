@@ -1,0 +1,17 @@
+<?xml version="1.0"?>
+<!-- This file is part of account_mx_reports.  The COPYRIGHT file at the top level of
+this repository contains the full copyright notices and license terms. -->
+<tree keyword_open="1">
+    <field name="party" expand="2"/>
+    <field name="document" expand="1"/>
+    <field name="date" optional="0"/>
+    <field name="due_date"/>
+    <field name="days"/>
+    <field name="original_balance" optional="0"/>
+    <field name="not_due" sum="1"/>
+    <field name="term1" sum="1"/>
+    <field name="term2" sum="1"/>
+    <field name="term3" sum="1"/>
+    <field name="term4" sum="1"/>
+    <field name="balance" sum="1"/>
+</tree>

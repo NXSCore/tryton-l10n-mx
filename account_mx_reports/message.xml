@@ -63,5 +63,62 @@ this repository contains the full copyright notices and license terms. -->
         <record model="ir.message" id="msg_trial_balance_total">
             <field name="text">Total of the Period</field>
         </record>
+        <record model="ir.message" id="msg_aged_balance_customer">
+            <field name="text">Aged Balance of Customers</field>
+        </record>
+        <record model="ir.message" id="msg_aged_balance_supplier">
+            <field name="text">Aged Balance of Suppliers</field>
+        </record>
+        <record model="ir.message" id="msg_aged_balance_party">
+            <field name="text">Party</field>
+        </record>
+        <record model="ir.message" id="msg_aged_balance_document">
+            <field name="text">Document</field>
+        </record>
+        <record model="ir.message" id="msg_aged_balance_date">
+            <field name="text">Date</field>
+        </record>
+        <record model="ir.message" id="msg_aged_balance_due_date">
+            <field name="text">Due Date</field>
+        </record>
+        <record model="ir.message" id="msg_aged_balance_days">
+            <field name="text">Days Overdue</field>
+        </record>
+        <record model="ir.message" id="msg_aged_balance_original">
+            <field name="text">Original Balance</field>
+        </record>
+        <record model="ir.message" id="msg_aged_balance_currency">
+            <field name="text">Currency</field>
+        </record>
+        <record model="ir.message" id="msg_aged_balance_not_due">
+            <field name="text">Not Due</field>
+        </record>
+        <record model="ir.message" id="msg_aged_balance_term1">
+            <field name="text">1 to 30 Days</field>
+        </record>
+        <record model="ir.message" id="msg_aged_balance_term2">
+            <field name="text">31 to 60 Days</field>
+        </record>
+        <record model="ir.message" id="msg_aged_balance_term3">
+            <field name="text">61 to 90 Days</field>
+        </record>
+        <record model="ir.message" id="msg_aged_balance_term4">
+            <field name="text">More than 90 Days</field>
+        </record>
+        <record model="ir.message" id="msg_aged_balance_balance">
+            <field name="text">Balance</field>
+        </record>
+        <record model="ir.message" id="msg_aged_balance_total">
+            <field name="text">Total</field>
+        </record>
+        <record model="ir.message" id="msg_aged_balance_no_party">
+            <field name="text">Without Party</field>
+        </record>
+        <record model="ir.message" id="msg_aged_balance_accounts">
+            <field name="text">Balance of the Accounts</field>
+        </record>
+        <record model="ir.message" id="msg_aged_balance_difference">
+            <field name="text">Difference</field>
+        </record>
     </data>
 </tryton>

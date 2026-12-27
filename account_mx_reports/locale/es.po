@@ -2,6 +2,98 @@
 msgid ""
 msgstr "Content-Type: text/plain; charset=utf-8\n"
 
+msgctxt "field:account.mx.aged_balance,balance:"
+msgid "Balance"
+msgstr "Saldo"
+
+msgctxt "field:account.mx.aged_balance,company:"
+msgid "Company"
+msgstr "Empresa"
+
+msgctxt "field:account.mx.aged_balance,currency:"
+msgid "Currency"
+msgstr "Moneda"
+
+msgctxt "field:account.mx.aged_balance,date:"
+msgid "Date"
+msgstr "Fecha"
+
+msgctxt "field:account.mx.aged_balance,days:"
+msgid "Days Overdue"
+msgstr "Días de atraso"
+
+msgctxt "field:account.mx.aged_balance,document:"
+msgid "Document"
+msgstr "Documento"
+
+msgctxt "field:account.mx.aged_balance,due_date:"
+msgid "Due Date"
+msgstr "Vencimiento"
+
+msgctxt "field:account.mx.aged_balance,invoice:"
+msgid "Invoice"
+msgstr "Factura"
+
+msgctxt "field:account.mx.aged_balance,move:"
+msgid "Move"
+msgstr "Asiento"
+
+msgctxt "field:account.mx.aged_balance,not_due:"
+msgid "Not Due"
+msgstr "Por vencer"
+
+msgctxt "field:account.mx.aged_balance,original_balance:"
+msgid "Original Balance"
+msgstr "Saldo original"
+
+msgctxt "field:account.mx.aged_balance,original_currency:"
+msgid "Original Currency"
+msgstr "Moneda original"
+
+msgctxt "field:account.mx.aged_balance,party:"
+msgid "Party"
+msgstr "Tercero"
+
+msgctxt "field:account.mx.aged_balance,term1:"
+msgid "1 to 30 Days"
+msgstr "1 a 30 días"
+
+msgctxt "field:account.mx.aged_balance,term2:"
+msgid "31 to 60 Days"
+msgstr "31 a 60 días"
+
+msgctxt "field:account.mx.aged_balance,term3:"
+msgid "61 to 90 Days"
+msgstr "61 a 90 días"
+
+msgctxt "field:account.mx.aged_balance,term4:"
+msgid "More than 90 Days"
+msgstr "Más de 90 días"
+
+msgctxt "field:account.mx.aged_balance.context,company:"
+msgid "Company"
+msgstr "Empresa"
+
+msgctxt "field:account.mx.aged_balance.context,detail:"
+msgid "Detail Documents"
+msgstr "Desglosar documentos"
+
+msgctxt "field:account.mx.aged_balance.context,party:"
+msgid "Party"
+msgstr "Tercero"
+
+msgctxt "field:account.mx.aged_balance.context,posted:"
+msgid "Posted Move"
+msgstr "Asiento contabilizado"
+
+msgctxt "field:account.mx.aged_balance.context,to_date:"
+msgid "Date"
+msgstr "Fecha"
+
+msgctxt "field:account.mx.aged_balance.context,type:"
+msgid "Type"
+msgstr "Tipo"
+
 msgctxt "field:account.mx.statement,at_date:"
 msgid "At Date"
 msgstr "A una fecha"
@@ -254,6 +346,18 @@ msgctxt "field:account.mx.trial_balance.context,to_date:"
 msgid "To Date"
 msgstr "Hasta"
 
+msgctxt "help:account.mx.aged_balance,due_date:"
+msgid "The oldest one that is not paid."
+msgstr "El más antiguo sin pagar."
+
+msgctxt "help:account.mx.aged_balance.context,detail:"
+msgid "Print the documents of each party."
+msgstr "Imprimir los documentos de cada tercero."
+
+msgctxt "help:account.mx.aged_balance.context,posted:"
+msgid "Only include posted moves."
+msgstr "Incluir solo asientos contabilizados."
+
 msgctxt "help:account.mx.statement,at_date:"
 msgid "Check to present the statement at a date instead of for a period."
 msgstr ""
@@ -344,6 +448,14 @@ msgstr "Incluye en el periodo los asientos que cierran el ejercicio."
 msgctxt "help:account.mx.trial_balance.context,posted:"
 msgid "Only include posted moves."
 msgstr "Incluye solo los asientos contabilizados."
+
+msgctxt "model:account.mx.aged_balance,string:"
+msgid "Aged Balance by Document"
+msgstr "Antigüedad de saldos por documento"
+
+msgctxt "model:account.mx.aged_balance.context,string:"
+msgid "Aged Balance Context"
+msgstr "Contexto de la antigüedad de saldos"
 
 msgctxt "model:account.mx.statement,name:statement_cash_flow"
 msgid "Statement of Cash Flows"
@@ -893,6 +1005,10 @@ msgctxt "model:account.mx.trial_balance.context,string:"
 msgid "Trial Balance Context"
 msgstr "Contexto de balanza de comprobación"
 
+msgctxt "model:ir.action,name:act_aged_balance"
+msgid "Mexican Aged Balance"
+msgstr "Antigüedad de saldos (México)"
+
 msgctxt "model:ir.action,name:act_statement"
 msgid "Financial Statements"
 msgstr "Estados financieros"
@@ -921,6 +1037,14 @@ msgctxt "model:ir.action,name:act_trial_balance"
 msgid "Mexican Trial Balance"
 msgstr "Balanza de comprobación (México)"
 
+msgctxt "model:ir.action,name:report_aged_balance"
+msgid "Aged Balance"
+msgstr "Antigüedad de saldos"
+
+msgctxt "model:ir.action,name:report_aged_balance_xlsx"
+msgid "Aged Balance (Spreadsheet)"
+msgstr "Antigüedad de saldos (hoja de cálculo)"
+
 msgctxt "model:ir.action,name:report_statement"
 msgid "Financial Statement"
 msgstr "Estado financiero"
@@ -937,9 +1061,89 @@ msgctxt "model:ir.action,name:report_trial_balance_xlsx"
 msgid "Trial Balance (Spreadsheet)"
 msgstr "Balanza de comprobación (hoja de cálculo)"
 
+msgctxt "model:ir.action,name:wizard_aged_balance_open"
+msgid "Open Document"
+msgstr "Abrir documento"
+
 msgctxt "model:ir.action,name:wizard_statement_line_open"
 msgid "Open Moves"
 msgstr "Abrir apuntes"
+
+msgctxt "model:ir.message,text:msg_aged_balance_accounts"
+msgid "Balance of the Accounts"
+msgstr "Saldo de las cuentas"
+
+msgctxt "model:ir.message,text:msg_aged_balance_balance"
+msgid "Balance"
+msgstr "Saldo"
+
+msgctxt "model:ir.message,text:msg_aged_balance_currency"
+msgid "Currency"
+msgstr "Moneda"
+
+msgctxt "model:ir.message,text:msg_aged_balance_customer"
+msgid "Aged Balance of Customers"
+msgstr "Antigüedad de saldos de clientes"
+
+msgctxt "model:ir.message,text:msg_aged_balance_date"
+msgid "Date"
+msgstr "Fecha"
+
+msgctxt "model:ir.message,text:msg_aged_balance_days"
+msgid "Days Overdue"
+msgstr "Días de atraso"
+
+msgctxt "model:ir.message,text:msg_aged_balance_difference"
+msgid "Difference"
+msgstr "Diferencia"
+
+msgctxt "model:ir.message,text:msg_aged_balance_document"
+msgid "Document"
+msgstr "Documento"
+
+msgctxt "model:ir.message,text:msg_aged_balance_due_date"
+msgid "Due Date"
+msgstr "Vencimiento"
+
+msgctxt "model:ir.message,text:msg_aged_balance_no_party"
+msgid "Without Party"
+msgstr "Sin tercero"
+
+msgctxt "model:ir.message,text:msg_aged_balance_not_due"
+msgid "Not Due"
+msgstr "Por vencer"
+
+msgctxt "model:ir.message,text:msg_aged_balance_original"
+msgid "Original Balance"
+msgstr "Saldo original"
+
+msgctxt "model:ir.message,text:msg_aged_balance_party"
+msgid "Party"
+msgstr "Tercero"
+
+msgctxt "model:ir.message,text:msg_aged_balance_supplier"
+msgid "Aged Balance of Suppliers"
+msgstr "Antigüedad de saldos de proveedores"
+
+msgctxt "model:ir.message,text:msg_aged_balance_term1"
+msgid "1 to 30 Days"
+msgstr "1 a 30 días"
+
+msgctxt "model:ir.message,text:msg_aged_balance_term2"
+msgid "31 to 60 Days"
+msgstr "31 a 60 días"
+
+msgctxt "model:ir.message,text:msg_aged_balance_term3"
+msgid "61 to 90 Days"
+msgstr "61 a 90 días"
+
+msgctxt "model:ir.message,text:msg_aged_balance_term4"
+msgid "More than 90 Days"
+msgstr "Más de 90 días"
+
+msgctxt "model:ir.message,text:msg_aged_balance_total"
+msgid "Total"
+msgstr "Total"
 
 #, python-format
 msgctxt "model:ir.message,text:msg_statement_at_date"
@@ -1040,6 +1244,10 @@ msgctxt "model:ir.message,text:msg_trial_balance_total"
 msgid "Total of the Period"
 msgstr "Total del periodo"
 
+msgctxt "model:ir.rule.group,name:rule_group_aged_balance_companies"
+msgid "User in companies"
+msgstr "Usuario en las empresas"
+
 msgctxt "model:ir.rule.group,name:rule_group_statement_companies"
 msgid "User in companies"
 msgstr "Usuario en las empresas"
@@ -1047,6 +1255,10 @@ msgstr "Usuario en las empresas"
 msgctxt "model:ir.rule.group,name:rule_group_trial_balance_companies"
 msgid "User in companies"
 msgstr "Usuario en las empresas"
+
+msgctxt "model:ir.ui.menu,name:menu_aged_balance"
+msgid "Mexican Aged Balance"
+msgstr "Antigüedad de saldos (México)"
 
 msgctxt "model:ir.ui.menu,name:menu_statement_cash_flow"
 msgid "Statement of Cash Flows"
@@ -1079,6 +1291,14 @@ msgstr "Estados financieros"
 msgctxt "model:ir.ui.menu,name:menu_trial_balance"
 msgid "Mexican Trial Balance"
 msgstr "Balanza de comprobación (México)"
+
+msgctxt "selection:account.mx.aged_balance.context,type:"
+msgid "Customers"
+msgstr "Clientes"
+
+msgctxt "selection:account.mx.aged_balance.context,type:"
+msgid "Suppliers"
+msgstr "Proveedores"
 
 msgctxt "selection:account.mx.statement,kind:"
 msgid "Cash Flows"

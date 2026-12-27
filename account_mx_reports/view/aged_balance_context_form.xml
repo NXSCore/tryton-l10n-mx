@@ -1,0 +1,17 @@
+<?xml version="1.0"?>
+<!-- This file is part of account_mx_reports.  The COPYRIGHT file at the top level of
+this repository contains the full copyright notices and license terms. -->
+<form>
+    <label name="company"/>
+    <field name="company"/>
+    <label name="type"/>
+    <field name="type"/>
+    <label name="to_date"/>
+    <field name="to_date"/>
+    <label name="party"/>
+    <field name="party"/>
+    <label name="posted"/>
+    <field name="posted"/>
+    <label name="detail"/>
+    <field name="detail"/>
+</form>
