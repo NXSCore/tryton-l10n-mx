@@ -10,7 +10,7 @@ VENV="$ENV_DIR/.venv"
 echo "==> Entorno virtual"
 [ -x "$VENV/bin/python" ] || uv venv -q -p 3.12 "$VENV"
 uv pip install -q -p "$VENV/bin/python" \
-    "trytond~=8.2.0" "trytond_account_invoice~=8.2.0" "proteus~=8.2.0" \
+    "trytond~=8.2.0" "trytond_account_invoice~=8.2.0" "trytond_bank~=8.2.0" "proteus~=8.2.0" \
     lxml cryptography xlrd segno weasyprint openpyxl
 
 echo "==> Enlazando los módulos"

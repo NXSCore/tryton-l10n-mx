@@ -7,7 +7,7 @@
 | Módulo | Qué hace |
 |---|---|
 | `account_invoice_mx_cfdi` | Genera, sella, timbra, cancela e imprime el CFDI 4.0 de las facturas de cliente, con descuentos y factura global, y sus complementos de pago 2.0 (REP). Timbra con **Finkok** o con un PAC simulado para demostraciones. |
-| `account_mx_electronic` | Contabilidad electrónica del SAT (Anexo 24, versión 1.3): catálogo de cuentas, balanza, pólizas y auxiliar de cuentas. Necesita el anterior. |
+| `account_mx_electronic` | Contabilidad electrónica del SAT (Anexo 24, versión 1.3): catálogo de cuentas, balanza, pólizas con datos bancarios, y auxiliares de cuentas y de folios. Necesita el anterior. |
 | `account_mx` | Plan de cuentas basado en el código agrupador del SAT, con catálogo de impuestos (IVA, ISR, IEPS y locales), traspaso del IVA al cobrar o pagar y archivo de la DIOT. Necesita los dos anteriores. |
 | `account_mx_reports` | Estados financieros básicos (situación financiera, resultado integral, cambios en el capital contable y flujos de efectivo) y balanza de comprobación, en pantalla, PDF y Excel. Cada estado se puede modificar o copiar. Necesita `account_mx_electronic`. |
 
@@ -225,8 +225,14 @@ Ten en cuenta:
 - Solo cuentan los asientos contabilizados; si hay borradores en el mes, sale un aviso.
 - El mes 13 usa los periodos de tipo «Ajuste» del año. Cierra cada ejercicio para que las cuentas de
   resultados empiecen el siguiente en cero.
-- Las pólizas llevan los CFDI, pero no los datos bancarios de cheques y transferencias. Tampoco se
-  genera el auxiliar de folios.
+- Las pólizas informan cómo se pagó en los apuntes de caja y bancos (códigos 101 y 102). Captura las cuentas
+  bancarias de tu empresa y de los terceros con su CLABE como número de tipo «Otro»: de ahí sale el banco. En
+  los métodos de pago indica la forma de pago del SAT y la cuenta de la empresa.
+- El asistente de pago pide la cuenta del tercero y el número de cheque. En los demás asientos, o si falta un
+  dato, se completan en la pestaña «Pago (SAT)» del asiento, aunque ya esté contabilizado. Un aviso lista los
+  asientos incompletos.
+- Los bancos que no están en el catálogo del Anexo 24 se informan como 999, y las formas de pago que no
+  están en él, como la tarjeta de débito, como 99 «Otros».
 
 ### Estados financieros y balanza
 
@@ -290,7 +296,6 @@ done
 ## Pendientes
 
 - Complemento de comercio exterior
-- Datos bancarios en las pólizas y auxiliar de folios
 - Antigüedad de saldos con formato de México
 - IEPS de importación, crédito fiscal de empresas certificadas y retenciones a residentes en el extranjero
 

@@ -1195,3 +1195,7 @@ msgstr "Cuentas de mayor"
 msgctxt "selection:account.mx.trial_balance.context,accounts:"
 msgid "Subaccounts"
 msgstr "Subcuentas"
+
+msgctxt "view:account.mx.statement.line:"
+msgid "%"
+msgstr "%"

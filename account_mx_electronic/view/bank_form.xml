@@ -1,0 +1,7 @@
+<?xml version="1.0"?>
+<data>
+    <xpath expr="//field[@name='bic']" position="after">
+        <label name="mx_codigo"/>
+        <field name="mx_codigo"/>
+    </xpath>
+</data>

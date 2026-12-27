@@ -249,3 +249,18 @@ Summary to declare the taxes of April::
     (Decimal('1000.00'), Decimal('160.00'))
     >>> summary['out', 'IVA 0% ventas']
     (Decimal('50.00'), Decimal('0.00'))
+
+The journal of the taxes can be written again with its same type, as an update
+does, but not with another::
+
+    >>> tax_journal, = Journal.find([('code', '=', 'IMP')])
+    >>> tax_journal.type = 'cash'
+    >>> tax_journal.save()  # doctest: +IGNORE_EXCEPTION_DETAIL
+    Traceback (most recent call last):
+        ...
+    AccessError: ...
+    >>> tax_journal.type = 'general'
+    >>> tax_journal.name = 'Impuestos'
+    >>> tax_journal.save()
+    >>> tax_journal.name
+    'Impuestos'

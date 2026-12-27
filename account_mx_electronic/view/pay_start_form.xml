@@ -1,0 +1,9 @@
+<?xml version="1.0"?>
+<data>
+    <xpath expr="//field[@name='date']" position="after">
+        <label name="mx_cuenta_tercero"/>
+        <field name="mx_cuenta_tercero"/>
+        <label name="mx_num_cheque"/>
+        <field name="mx_num_cheque"/>
+    </xpath>
+</data>

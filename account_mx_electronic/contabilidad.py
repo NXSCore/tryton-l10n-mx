@@ -23,11 +23,25 @@ SCHEMAS = {
     'balanza': ('BalanzaComprobacion', 'BCE', 'Balanza'),
     'polizas': ('PolizasPeriodo', 'PLZ', 'Polizas'),
     'auxiliar': ('AuxiliarCtas', 'AuxiliarCtas', 'AuxiliarCtas'),
+    'folios': ('AuxiliarFolios', 'RepAux', 'RepAuxFol'),
     }
 SUFFIXES = {
     'catalogo': 'CT', 'polizas': 'PL', 'auxiliar': 'XC',
+    'folios': 'XF',
     ('balanza', 'N'): 'BN', ('balanza', 'C'): 'BC',
     }
+# Catalogs of the Anexo 24, they are not updated with those of the CFDI
+METODOS_PAGO = {*('%02d' % i for i in range(1, 18)), '98', '99'}
+OTRO_METODO = '99'
+OTRO_BANCO = '999'
+BANCOS = set("""
+    002 006 009 012 014 019 021 030 032 036 037 042 044 058 059 060 062 072
+    102 103 106 108 110 112 113 116 124 126 127 128 129 130 131 132 133 134
+    135 136 137 138 139 140 141 143 145 156 166 168 600 601 602 605 606 607
+    608 610 614 615 616 617 618 619 620 621 622 623 626 627 628 629 630 631
+    632 633 634 636 637 638 640 642 646 647 648 649 651 652 653 655 656 659
+    670 901 902 999
+    """.split())
 
 
 class SchemaError(ValueError):
@@ -80,12 +94,59 @@ class Comprobante:
 
 
 @dataclass
+class CuentaBancaria:
+    numero: str = None
+    banco: str = None        # Code of the SAT
+    banco_extranjero: str = None
+
+    @property
+    def banco_sat(self):
+        "The newer banks are not on the catalog of the Anexo 24"
+        if self.banco:
+            return self.banco if self.banco in BANCOS else OTRO_BANCO
+
+
+@dataclass
+class Pago:
+    "How the money of a transaction was received or paid"
+    metodo: str              # c_FormaPago of the CFDI
+    fecha: object            # datetime.date
+    monto: Decimal
+    beneficiario: str
+    rfc: str
+    origen: CuentaBancaria = field(default_factory=CuentaBancaria)
+    destino: CuentaBancaria = field(default_factory=CuentaBancaria)
+    num_cheque: str = None
+    moneda: str = 'MXN'
+    tipo_cambio: Decimal = None
+
+    @property
+    def metodo_sat(self):
+        return self.metodo if self.metodo in METODOS_PAGO else OTRO_METODO
+
+    @property
+    def completo(self):
+        "Whether it has the data required by the schema"
+        if not (self.beneficiario and self.rfc):
+            return False
+        if self.metodo == '02':
+            return bool(
+                self.num_cheque and self.origen.numero and self.origen.banco)
+        elif self.metodo == '03':
+            return bool(
+                self.origen.banco
+                and self.destino.numero and self.destino.banco)
+        return True
+
+
+@dataclass
 class Transaccion:
     cuenta: Cuenta
     concepto: str
     debe: Decimal
     haber: Decimal
     comprobantes: list = field(default_factory=list)
+    pago: Pago = None
 
 
 @dataclass
@@ -94,6 +155,17 @@ class Poliza:
     fecha: object            # datetime.date
     concepto: str
     transacciones: list = field(default_factory=list)
+    metodo_pago: str = None  # Of the Anexo 24
+
+    @property
+    def comprobantes(self):
+        "Those of its transactions, only once"
+        result = []
+        for transaccion in self.transacciones:
+            for comprobante in transaccion.comprobantes:
+                if comprobante not in result:
+                    result.append(comprobante)
+        return result
 
 
 def _amount(value):
@@ -108,6 +180,15 @@ def _text(value, size):
 def _set(node, name, value):
     if value is not None and value != '':
         node.set(name, str(value))
+
+
+def _currency(value):
+    if value.moneda == 'MXN':
+        return {}
+    return {
+        'Moneda': value.moneda,
+        'TipCamb': Decimal(value.tipo_cambio).quantize(Decimal('0.00001')),
+        }
 
 
 class _Document:
@@ -204,19 +285,72 @@ def polizas(rfc, anio, mes, polizas, tipo_solicitud, num_orden=None,
                 Haber=_amount(t.haber))
             # The schema requires the national ones first
             for c in sorted(t.comprobantes, key=lambda c: not c.uuid):
-                currency = {}
-                if c.moneda != 'MXN':
-                    currency['Moneda'] = c.moneda
-                    currency['TipCamb'] = Decimal(c.tipo_cambio).quantize(
-                        Decimal('0.00001'))
                 if c.uuid:
                     doc.add(n, 'CompNal', UUID_CFDI=c.uuid, RFC=c.rfc,
-                        MontoTotal=_amount(c.total), **currency)
+                        MontoTotal=_amount(c.total), **_currency(c))
                 else:
                     doc.add(n, 'CompExt',
                         NumFactExt=_text(c.folio_extranjero, 36),
                         TaxID=_text(c.tax_id, 30),
-                        MontoTotal=_amount(c.total), **currency)
+                        MontoTotal=_amount(c.total), **_currency(c))
+            if t.pago:
+                _pago(doc, n, t.pago)
+    return doc.to_bytes()
+
+
+def _pago(doc, node, pago):
+    values = {
+        'Fecha': pago.fecha.isoformat(),
+        'Benef': _text(pago.beneficiario, 300),
+        'RFC': pago.rfc,
+        'Monto': _amount(pago.monto),
+        **_currency(pago),
+        }
+    origen, destino = pago.origen, pago.destino
+    if pago.metodo == '02':
+        doc.add(node, 'Cheque',
+            Num=_text(pago.num_cheque, 20),
+            BanEmisNal=origen.banco_sat,
+            BanEmisExt=_text(origen.banco_extranjero, 150),
+            CtaOri=_text(origen.numero, 50), **values)
+    elif pago.metodo == '03':
+        doc.add(node, 'Transferencia',
+            CtaOri=_text(origen.numero, 50),
+            BancoOriNal=origen.banco_sat,
+            BancoOriExt=_text(origen.banco_extranjero, 150),
+            CtaDest=_text(destino.numero, 50),
+            BancoDestNal=destino.banco_sat,
+            BancoDestExt=_text(destino.banco_extranjero, 150), **values)
+    else:
+        doc.add(node, 'OtrMetodoPago', MetPagoPol=pago.metodo_sat, **values)
+
+
+def folios(rfc, anio, mes, polizas, tipo_solicitud, num_orden=None,
+        num_tramite=None):
+    "Vouchers of each journal entry"
+    doc = _Document('folios', rfc, anio, mes,
+        TipoSolicitud=tipo_solicitud, NumOrden=num_orden,
+        NumTramite=num_tramite)
+    for p in polizas:
+        comprobantes = p.comprobantes
+        if not comprobantes:
+            continue
+        node = doc.add(doc.root, 'DetAuxFol',
+            NumUnIdenPol=_text(p.numero, 50),
+            Fecha=p.fecha.isoformat())
+        for c in sorted(comprobantes, key=lambda c: not c.uuid):
+            values = {
+                'MontoTotal': _amount(c.total),
+                'MetPagoAux': p.metodo_pago,
+                **_currency(c),
+                }
+            if c.uuid:
+                doc.add(node, 'ComprNal',
+                    UUID_CFDI=c.uuid, RFC=c.rfc, **values)
+            else:
+                doc.add(node, 'ComprExt',
+                    NumFactExt=_text(c.folio_extranjero, 36),
+                    TaxID=_text(c.tax_id, 30), **values)
     return doc.to_bytes()
 
 

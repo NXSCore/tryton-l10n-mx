@@ -1,0 +1,28 @@
+<?xml version="1.0"?>
+<!-- This file is part of account_mx_electronic.  The COPYRIGHT file at the top
+level of this repository contains the full copyright notices and license
+terms. -->
+<tryton>
+    <data>
+        <record model="ir.ui.view" id="bank_view_form">
+            <field name="model">bank</field>
+            <field name="inherit" ref="bank.bank_view_form"/>
+            <field name="name">bank_form</field>
+        </record>
+        <record model="ir.ui.view" id="payment_method_view_form">
+            <field name="model">account.invoice.payment.method</field>
+            <field name="inherit" ref="account_invoice.payment_method_view_form"/>
+            <field name="name">payment_method_form</field>
+        </record>
+        <record model="ir.ui.view" id="move_view_form">
+            <field name="model">account.move</field>
+            <field name="inherit" ref="account.move_view_form"/>
+            <field name="name">move_form</field>
+        </record>
+        <record model="ir.ui.view" id="pay_start_view_form">
+            <field name="model">account.invoice.pay.start</field>
+            <field name="inherit" ref="account_invoice.pay_start_view_form"/>
+            <field name="name">pay_start_form</field>
+        </record>
+    </data>
+</tryton>

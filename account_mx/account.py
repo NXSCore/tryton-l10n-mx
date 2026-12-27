@@ -78,6 +78,20 @@ class Tax(metaclass=PoolMeta):
         cls.save(taxes)
 
 
+class Journal(metaclass=PoolMeta):
+    __name__ = 'account.journal'
+
+    @classmethod
+    def check_modification(cls, mode, journals, values=None, external=False):
+        # When a new dependency is activated, the journal of the taxes is
+        # written again with its same type, but it already has moves
+        if (mode == 'write' and 'type' in values
+                and all(j.type == values['type'] for j in journals)):
+            values = {k: v for k, v in values.items() if k != 'type'}
+        super().check_modification(
+            mode, journals, values=values, external=external)
+
+
 class CreateChart(metaclass=PoolMeta):
     __name__ = 'account.create_chart'
 

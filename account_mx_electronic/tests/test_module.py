@@ -12,6 +12,7 @@ from lxml import etree
 
 from trytond.modules.account_mx_electronic import contabilidad as ce
 from trytond.modules.account_mx_electronic.account import naturaleza
+from trytond.modules.account_mx_electronic.banco import clabe_banco
 from trytond.modules.company.tests import CompanyTestMixin
 from trytond.pool import Pool
 from trytond.tests.test_tryton import ModuleTestCase, with_transaction
@@ -88,6 +89,91 @@ class ContabilidadTestCase(unittest.TestCase):
         self.assertEqual(
             [n.get('NumCta') for n in root], ['102.01', '401'])
         self.assertEqual(root[0][0].get('Debe'), '80.00')
+
+    def test_pagos(self):
+        "The bank data goes after the vouchers"
+        moneda = {'moneda': 'USD', 'tipo_cambio': Decimal('18.5')}
+        values = {
+            'fecha': dt.date(2026, 11, 5), 'monto': Decimal(10),
+            'beneficiario': 'Uno', 'rfc': RFC}
+        propia = ce.CuentaBancaria('123', '012')
+        nueva = ce.CuentaBancaria('638180000118359715', '638')
+        extranjera = ce.CuentaBancaria('9', '999', 'Foreign Bank')
+        for pago, name, expected in [
+                (ce.Pago('02', origen=propia, num_cheque='7', **values),
+                    'Cheque', {'Num': '7', 'BanEmisNal': '012'}),
+                (ce.Pago(
+                        '03', origen=propia, destino=extranjera, **values,
+                        **moneda),
+                    'Transferencia', {
+                        'BancoDestNal': '999', 'BancoDestExt': 'Foreign Bank',
+                        'Moneda': 'USD', 'TipCamb': '18.50000'}),
+                (ce.Pago('03', origen=nueva, destino=propia, **values),
+                    'Transferencia', {
+                        'BancoOriNal': '638', 'BancoOriExt': None}),
+                (ce.Pago('28', **values),
+                    'OtrMetodoPago', {'MetPagoPol': '99'}),
+                (ce.Pago('01', **values),
+                    'OtrMetodoPago', {'MetPagoPol': '01', 'Moneda': None}),
+                ]:
+            with self.subTest(name=name, expected=expected):
+                self.assertTrue(pago.completo)
+                polizas = self.polizas()
+                polizas[0].transacciones[0].pago = pago
+                root = etree.fromstring(ce.polizas(
+                        RFC, 2026, 11, polizas, 'AF',
+                        num_orden='ABC1234567/26'))
+                node = root[0][0][-1]
+                self.assertEqual(etree.QName(node).localname, name)
+                self.assertEqual(
+                    {k: node.get(k) for k in expected}, expected)
+
+    def test_pago_incompleto(self):
+        values = {
+            'fecha': dt.date(2026, 11, 5), 'monto': Decimal(10),
+            'beneficiario': 'Uno', 'rfc': RFC}
+        cuenta = ce.CuentaBancaria('123', '012')
+        sin_banco = ce.CuentaBancaria('123')
+        for pago in [
+                ce.Pago('02', origen=cuenta, **values),
+                ce.Pago('03', origen=cuenta, **values),
+                ce.Pago('03', origen=sin_banco, destino=cuenta, **values),
+                ce.Pago('01', **{**values, 'beneficiario': None}),
+                ]:
+            with self.subTest(pago=pago):
+                self.assertFalse(pago.completo)
+
+    def test_banco_sat(self):
+        "The banks out of the catalog of the Anexo 24 use 999"
+        self.assertEqual(ce.CuentaBancaria('1', '012').banco_sat, '012')
+        self.assertEqual(ce.CuentaBancaria('1', '722').banco_sat, '999')
+        self.assertIsNone(ce.CuentaBancaria('1').banco_sat)
+
+    def test_clabe(self):
+        for number, expected in [
+                ('002010077777777771', '002'),
+                ('0321 8000 0118 3597 19', '032'),
+                ('032180000118359718', None),
+                ('12345', None), (None, None)]:
+            with self.subTest(number=number):
+                self.assertEqual(clabe_banco(number), expected)
+
+    def test_folios(self):
+        "Each voucher only once"
+        polizas = self.polizas()
+        polizas[0].metodo_pago = '03'
+        first, second = polizas[0].transacciones
+        second.comprobantes = first.comprobantes
+        polizas.append(ce.Poliza('DIA-1', dt.date(2026, 11, 6), 'Otra'))
+        root = etree.fromstring(ce.folios(
+                RFC, 2026, 11, polizas, 'DE', num_tramite='AB123456789012'))
+        self.assertEqual(len(root), 1)
+        self.assertEqual(
+            [etree.QName(n).localname for n in root[0]],
+            ['ComprNal', 'ComprExt'])
+        self.assertEqual(root[0][0].get('MetPagoAux'), '03')
+        self.assertEqual(
+            ce.nombre('folios', RFC, 2026, 11), 'EKU9003173C9202611XF')
 
     def test_schema_error(self):
         wrong = cuentas()

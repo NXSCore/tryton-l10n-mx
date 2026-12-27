@@ -22,6 +22,50 @@ msgctxt "field:account.invoice,mx_uuid_recibido:"
 msgid "Supplier Fiscal Folio"
 msgstr "Folio fiscal del proveedor"
 
+msgctxt "field:account.invoice.pay.start,mx_cuenta_tercero:"
+msgid "Bank Account of the Payee"
+msgstr "Cuenta bancaria del tercero"
+
+msgctxt "field:account.invoice.pay.start,mx_forma_pago_codigo:"
+msgid "Payment Form Code"
+msgstr "Clave de la forma de pago"
+
+msgctxt "field:account.invoice.pay.start,mx_num_cheque:"
+msgid "Check Number"
+msgstr "Número de cheque"
+
+msgctxt "field:account.invoice.payment.method,mx_company_party:"
+msgid "Company Party"
+msgstr "Tercero de la empresa"
+
+msgctxt "field:account.invoice.payment.method,mx_cuenta_bancaria:"
+msgid "Company Bank Account"
+msgstr "Cuenta bancaria de la empresa"
+
+msgctxt "field:account.move,mx_company_party:"
+msgid "Company Party"
+msgstr "Tercero de la empresa"
+
+msgctxt "field:account.move,mx_cuenta_empresa:"
+msgid "Company Bank Account"
+msgstr "Cuenta bancaria de la empresa"
+
+msgctxt "field:account.move,mx_cuenta_tercero:"
+msgid "Other Bank Account"
+msgstr "Otra cuenta bancaria"
+
+msgctxt "field:account.move,mx_forma_pago:"
+msgid "SAT Payment Form"
+msgstr "Forma de pago (SAT)"
+
+msgctxt "field:account.move,mx_forma_pago_codigo:"
+msgid "Payment Form Code"
+msgstr "Clave de la forma de pago"
+
+msgctxt "field:account.move,mx_num_cheque:"
+msgid "Check Number"
+msgstr "Número de cheque"
+
 msgctxt "field:account.mx.electronic.result,archivo:"
 msgid "File"
 msgstr "Archivo"
@@ -70,6 +114,10 @@ msgctxt "field:account.mx.electronic.start,tipo_solicitud:"
 msgid "Request Type"
 msgstr "Tipo de solicitud"
 
+msgctxt "field:bank,mx_codigo:"
+msgid "SAT Bank Code"
+msgstr "Clave del banco (SAT)"
+
 msgctxt "field:mx.sat.codigo_agrupador,code:"
 msgid "Code"
 msgstr "Código"
@@ -90,6 +138,22 @@ msgctxt "help:account.invoice,mx_uuid_recibido:"
 msgid "The UUID of the received CFDI. It is reported on the journal entries."
 msgstr "UUID del CFDI recibido. Se informa en las pólizas."
 
+msgctxt "help:account.invoice.pay.start,mx_cuenta_tercero:"
+msgid "It is reported on the journal entries of the electronic accounting."
+msgstr "Se informa en las pólizas de la contabilidad electrónica."
+
+msgctxt "help:account.invoice.payment.method,mx_cuenta_bancaria:"
+msgid "It is reported on the journal entries of the electronic accounting."
+msgstr "Se informa en las pólizas de la contabilidad electrónica."
+
+msgctxt "help:account.move,mx_cuenta_tercero:"
+msgid ""
+"The account of the customer or supplier, or the destination account of a "
+"transfer between accounts of the company."
+msgstr ""
+"La cuenta del cliente o proveedor, o la cuenta destino de un traspaso entre "
+"cuentas de la empresa."
+
 msgctxt "help:account.mx.electronic.start,mes:"
 msgid ""
 "Month 13 is only for the trial balance and includes the moves of the "
@@ -105,6 +169,14 @@ msgstr "Por ejemplo ABC1234567/26"
 msgctxt "help:account.mx.electronic.start,num_tramite:"
 msgid "For example AB123456789012"
 msgstr "Por ejemplo AB123456789012"
+
+msgctxt "help:bank,mx_codigo:"
+msgid ""
+"The 3 digits of the catalog of banks of the SAT. It is not needed for the "
+"accounts with a CLABE. Use 999 for foreign banks."
+msgstr ""
+"Los 3 dígitos del catálogo de bancos del SAT. No hace falta para las "
+"cuentas con CLABE. Usa 999 para los bancos extranjeros."
 
 msgctxt "model:account.mx.electronic.result,string:"
 msgid "Electronic Accounting"
@@ -135,6 +207,12 @@ msgid ""
 msgstr ""
 "%(count)s cuentas con movimientos no tienen código o código agrupador del SAT:\n"
 "%(accounts)s"
+
+#, python-format
+msgctxt "model:ir.message,text:msg_bank_code_invalid"
+msgid "The SAT code \"%(code)s\" of the bank \"%(bank)s\" must have 3 digits."
+msgstr ""
+"La clave del SAT «%(code)s» del banco «%(bank)s» debe tener 3 dígitos."
 
 msgctxt "model:ir.message,text:msg_codigo_unique"
 msgid "The grouping code must be unique."
@@ -170,6 +248,15 @@ msgstr ""
 msgctxt "model:ir.message,text:msg_month_13"
 msgid "Month 13 is only used on the trial balance."
 msgstr "El mes 13 solo se usa en la balanza de comprobación."
+
+#, python-format
+msgctxt "model:ir.message,text:msg_moves_without_bank"
+msgid ""
+"%(count)s moves of cash or banks do not have all the data of the payment, "
+"complete it on their \"Payment (SAT)\" tab: %(moves)s"
+msgstr ""
+"%(count)s asientos de caja o bancos no tienen completos los datos del pago; "
+"complétalos en su pestaña «Pago (SAT)»: %(moves)s"
 
 #, python-format
 msgctxt "model:ir.message,text:msg_schema"
@@ -275,6 +362,10 @@ msgctxt "selection:account.mx.electronic.start,tipo:"
 msgid "Trial Balance"
 msgstr "Balanza de comprobación"
 
+msgctxt "selection:account.mx.electronic.start,tipo:"
+msgid "Folio Ledger"
+msgstr "Auxiliar de folios"
+
 msgctxt "selection:account.mx.electronic.start,tipo_envio:"
 msgid "Complementary"
 msgstr "Complementaria"
@@ -298,6 +389,10 @@ msgstr "Compensación"
 msgctxt "selection:account.mx.electronic.start,tipo_solicitud:"
 msgid "Refund"
 msgstr "Devolución"
+
+msgctxt "view:account.move:"
+msgid "Payment (SAT)"
+msgstr "Pago (SAT)"
 
 msgctxt "wizard_button:account.mx.electronic,result,end:"
 msgid "Close"

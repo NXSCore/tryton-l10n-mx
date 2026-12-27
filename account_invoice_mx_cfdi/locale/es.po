@@ -1641,6 +1641,56 @@ msgctxt "selection:party.party,mx_tipo_receptor:"
 msgid "National with RFC"
 msgstr "Nacional con RFC"
 
+msgctxt "view:account.invoice.line:"
+msgid "%"
+msgstr "%"
+
+msgctxt "view:account.invoice:"
+msgid "CFDI"
+msgstr "CFDI"
+
+msgctxt "view:account.invoice:"
+msgid "Cancellation"
+msgstr "Cancelación"
+
+msgctxt "view:company.company:"
+msgid "CFDI Mexico"
+msgstr "CFDI México"
+
+msgctxt "view:company.company:"
+msgid "Digital Seal Certificate"
+msgstr "Certificado de sello digital"
+
+msgctxt "view:company.company:"
+msgid "PAC"
+msgstr "PAC"
+
+msgctxt "view:mx.cfdi.global:"
+msgid "CFDI"
+msgstr "CFDI"
+
+msgctxt "view:mx.cfdi.global:"
+msgid "Other Info"
+msgstr "Información adicional"
+
+msgctxt "view:mx.cfdi.pago:"
+msgid "CFDI"
+msgstr "CFDI"
+
+msgctxt "view:mx.cfdi.pago:"
+msgid "Other Info"
+msgstr "Información adicional"
+
+msgctxt "view:mx.sat.catalog.update.start:"
+msgid ""
+"Import the catalogs of the Anexo 20 (CFDI 4.0) published by the SAT: "
+"product/service codes, units, postal codes, tax regimes, CFDI uses, payment "
+"forms, currencies, countries..."
+msgstr ""
+"Importa los catálogos del Anexo 20 (CFDI 4.0) publicados por el SAT: claves "
+"de producto o servicio, unidades, códigos postales, regímenes fiscales, "
+"usos del CFDI, formas de pago, monedas, países..."
+
 msgctxt "wizard_button:mx.cfdi.global.create,start,create_:"
 msgid "Create"
 msgstr "Crear"

@@ -33,5 +33,11 @@
         <record model="ir.message" id="msg_invoices_without_uuid">
             <field name="text">%(count)s invoices do not have a fiscal folio and are sent without voucher: %(invoices)s</field>
         </record>
+        <record model="ir.message" id="msg_bank_code_invalid">
+            <field name="text">The SAT code "%(code)s" of the bank "%(bank)s" must have 3 digits.</field>
+        </record>
+        <record model="ir.message" id="msg_moves_without_bank">
+            <field name="text">%(count)s moves of cash or banks do not have all the data of the payment, complete it on their "Payment (SAT)" tab: %(moves)s</field>
+        </record>
     </data>
 </tryton>

@@ -21,6 +21,9 @@ from trytond.wizard import Button, StateTransition, StateView, Wizard
 from . import contabilidad
 
 CIERRE = 13
+SOLICITADOS = ['polizas', 'auxiliar', 'folios']
+# Grouping codes of the cash and the banks
+CAJA, BANCOS = '101', '102'
 MESES = (
     "January February March April May June July August September October "
     "November December").split()
@@ -40,6 +43,7 @@ class ExportStart(ModelView):
             ('balanza', "Trial Balance"),
             ('polizas', "Journal Entries of the Period"),
             ('auxiliar', "Account Ledger"),
+            ('folios', "Folio Ledger"),
             ], "File", required=True, sort=False)
     anio = fields.Integer(
         "Year", required=True,
@@ -63,7 +67,7 @@ class ExportStart(ModelView):
             'invisible': ~_balanza | (Eval('tipo_envio') != 'C'),
             'required': _balanza & (Eval('tipo_envio') == 'C'),
             })
-    _solicitud = Eval('tipo').in_(['polizas', 'auxiliar'])
+    _solicitud = Eval('tipo').in_(SOLICITADOS)
     tipo_solicitud = fields.Selection([
             (None, ""),
             ('AF', "Audit"),
@@ -153,7 +157,7 @@ class Export(Wizard):
         avisos = []
         cuentas = self._cuentas(company, anio, mes, avisos)
         header = rfc, anio, mes
-        if tipo in {'polizas', 'auxiliar'}:
+        if tipo in SOLICITADOS:
             polizas = self._polizas(company, anio, mes, cuentas, avisos)
             solicitud = {
                 'tipo_solicitud': self.start.tipo_solicitud,
@@ -165,7 +169,9 @@ class Export(Wizard):
         if tipo == 'balanza':
             lista = [c for c in lista if c.activa]
         if not lista or (
-                tipo in {'polizas', 'auxiliar'} and not polizas):
+                tipo in SOLICITADOS and not polizas) or (
+                tipo == 'folios'
+                and not any(p.comprobantes for p in polizas)):
             raise ExportError(gettext('account_mx_electronic.msg_empty'))
         try:
             if tipo == 'catalogo':
@@ -177,6 +183,8 @@ class Export(Wizard):
                     fecha_modificacion=fecha.isoformat() if fecha else None)
             elif tipo == 'polizas':
                 xml = contabilidad.polizas(*header, polizas, **solicitud)
+            elif tipo == 'folios':
+                xml = contabilidad.folios(*header, polizas, **solicitud)
             else:
                 xml = contabilidad.auxiliar(
                     *header, lista, polizas, **solicitud)
@@ -344,10 +352,15 @@ class Export(Wizard):
             domain, order=[('date', 'ASC'), ('id', 'ASC')], count=count)
 
     def _polizas(self, company, anio, mes, cuentas, avisos):
-        polizas, without = [], set()
+        polizas, without, incomplete = [], set(), []
         for move in self._moves(company, anio, mes, 'posted'):
             comprobantes = self._comprobantes(move, without)
             concepto = move.description or self._concepto(move)
+            metodo, pagos = self._pagos(move)
+            if metodo is None or (
+                    self.start.tipo == 'polizas'
+                    and not all(p.completo for p in pagos.values())):
+                incomplete.append(move)
             polizas.append(contabilidad.Poliza(
                     numero='%s-%s' % (
                         move.journal.code or move.journal.id, move.number),
@@ -358,14 +371,85 @@ class Export(Wizard):
                             concepto=line.description,
                             debe=line.debit,
                             haber=line.credit,
-                            comprobantes=comprobantes)
-                        for line in move.lines]))
+                            comprobantes=comprobantes,
+                            pago=(pagos[line] if line in pagos
+                                and pagos[line].completo else None))
+                        for line in move.lines],
+                    metodo_pago=metodo or None))
         if without:
             names = sorted(i.rec_name for i in without)
             avisos.append(gettext(
                     'account_mx_electronic.msg_invoices_without_uuid',
                     count=len(names), invoices=', '.join(names[:20])))
+        if incomplete and self.start.tipo in {'polizas', 'folios'}:
+            avisos.append(gettext(
+                    'account_mx_electronic.msg_moves_without_bank',
+                    count=len(incomplete),
+                    moves=', '.join(
+                        m.number or m.rec_name for m in incomplete[:20])))
         return polizas
+
+    def _pagos(self, move):
+        """Return the payment method, and the payment of each line of money
+
+        The method is None if it is missing and '' if no money was moved.
+        """
+        def codigo(line):
+            return line.account.mx_codigo_agrupador.code[:3]
+
+        dinero = [
+            line for line in move.lines
+            if line.debit != line.credit and codigo(line) in {CAJA, BANCOS}]
+        if not dinero:
+            return '', {}
+        if move.mx_forma_pago:
+            forma = move.mx_forma_pago.code
+        elif all(codigo(line) == CAJA for line in dinero):
+            forma = '01'
+        else:
+            return None, {}
+        salidas = [line for line in dinero if line.credit > line.debit]
+        company = move.company
+        # Between accounts of the company it is reported once
+        interno = 0 < len(salidas) < len(dinero)
+        party = company.party if interno else self._tercero(move)
+        propia, otra = (
+            c.mx_cuenta if c else contabilidad.CuentaBancaria()
+            for c in (move.mx_cuenta_empresa, move.mx_cuenta_tercero))
+        pagos = {}
+        for line in (salidas if interno else dinero):
+            salida = line in salidas
+            monto, moneda = abs(line.debit - line.credit), {}
+            if line.second_currency and line.amount_second_currency:
+                pesos, monto = monto, abs(line.amount_second_currency)
+                moneda = {
+                    'moneda': line.second_currency.code,
+                    'tipo_cambio': pesos / monto,
+                    }
+            beneficiario = party if salida else company.party
+            pagos[line] = contabilidad.Pago(
+                metodo=forma,
+                fecha=move.date,
+                monto=monto,
+                beneficiario=beneficiario.name if beneficiario else None,
+                rfc=self._rfc(party) if party else None,
+                origen=propia if salida else otra,
+                destino=otra if salida else propia,
+                num_cheque=move.mx_num_cheque,
+                **moneda)
+        return next(iter(pagos.values())).metodo_sat, pagos
+
+    @classmethod
+    def _tercero(cls, move):
+        "The other party of a payment, None if it is not clear"
+        parties = {line.party for line in move.lines if line.party}
+        if not parties and getattr(move.origin, 'party', None):
+            parties = {move.origin.party}
+        if not parties and move.mx_cuenta_tercero:
+            parties = set(move.mx_cuenta_tercero.owners)
+        if len(parties) == 1:
+            party, = parties
+            return party
 
     @classmethod
     def _concepto(cls, move):

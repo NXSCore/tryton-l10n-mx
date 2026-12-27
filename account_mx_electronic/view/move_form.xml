@@ -1,0 +1,15 @@
+<?xml version="1.0"?>
+<data>
+    <xpath expr="//page[@name='lines']" position="after">
+        <page string="Payment (SAT)" id="mx_pago">
+            <label name="mx_forma_pago"/>
+            <field name="mx_forma_pago"/>
+            <label name="mx_num_cheque"/>
+            <field name="mx_num_cheque"/>
+            <label name="mx_cuenta_empresa"/>
+            <field name="mx_cuenta_empresa"/>
+            <label name="mx_cuenta_tercero"/>
+            <field name="mx_cuenta_tercero"/>
+        </page>
+    </xpath>
+</data>
