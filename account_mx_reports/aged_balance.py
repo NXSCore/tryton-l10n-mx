@@ -9,7 +9,7 @@ from itertools import groupby
 from openpyxl.styles import Font
 from openpyxl.utils import get_column_letter
 from sql import Null
-from sql.aggregate import Min, Sum
+from sql.aggregate import Max, Min, Sum
 from sql.conditionals import Case, Coalesce
 from sql.functions import Round
 
@@ -126,7 +126,8 @@ class AgedBalance(ModelSQL, ModelView):
         type_ = AccountType.__table__()
         debit_type = AccountType.__table__()
         credit_type = AccountType.__table__()
-        reconciliation = pool.get('account.move.reconciliation').__table__()
+        reconciled_line = pool.get('account.move.line').__table__()
+        reconciled_move = pool.get('account.move').__table__()
         invoice = pool.get('account.invoice').__table__()
         payment = pool.get('account.invoice-account.move.line').__table__()
         additional = pool.get(
@@ -145,6 +146,16 @@ class AgedBalance(ModelSQL, ModelView):
             where &= move.state == 'posted'
         if context.get('party'):
             where &= line.party == context['party']
+        # The date of the reconciliation is the last maturity date, so it can
+        # be later than that of the moves that settle the debt
+        reconciliation = (reconciled_line
+            .join(reconciled_move,
+                condition=reconciled_line.move == reconciled_move.id)
+            .select(
+                reconciled_line.reconciliation.as_('id'),
+                Max(reconciled_move.date).as_('date'),
+                where=reconciled_line.reconciliation != Null,
+                group_by=reconciled_line.reconciliation))
         if open_only:
             where &= (
                 (line.reconciliation == Null) | (reconciliation.date > date))

@@ -219,6 +219,21 @@ An advance without invoice is a credit that is not overdue::
     >>> aged(date, party=north.id)
     [('Norte', None, [-300, 0, 0, 0, 0, -300])]
 
+A cancelled invoice is not shown, even before its due date::
+
+    >>> company.cancel_invoice_out = True
+    >>> company.save()
+    >>> invoice = create_invoice('out', south, '50', days(100), two_terms)
+    >>> len(aged(date))
+    3
+    >>> invoice.click('cancel')
+    >>> invoice.state
+    'cancelled'
+    >>> aged(date) == [
+    ...     ('Norte', None, [-300, 0, 0, 0, 0, -300]),
+    ...     ('Sur', 10, [0, 2000, 0, 0, 0, 2000])]
+    True
+
 The debts to suppliers are positive::
 
     >>> _ = create_invoice('in', supplier, '800', january)
