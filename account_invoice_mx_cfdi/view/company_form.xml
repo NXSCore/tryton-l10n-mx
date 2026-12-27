@@ -8,6 +8,8 @@
             <field name="mx_regimen_fiscal"/>
             <label name="mx_lugar_expedicion"/>
             <field name="mx_lugar_expedicion"/>
+            <label name="mx_global_periodicidad"/>
+            <field name="mx_global_periodicidad"/>
             <separator string="Digital Seal Certificate" id="csd" colspan="4"/>
             <label name="mx_csd_certificate"/>
             <field name="mx_csd_certificate"/>

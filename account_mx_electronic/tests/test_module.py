@@ -6,13 +6,15 @@ import io
 import unittest
 import zipfile
 from decimal import Decimal
+from types import SimpleNamespace
 
 from lxml import etree
 
 from trytond.modules.account_mx_electronic import contabilidad as ce
 from trytond.modules.account_mx_electronic.account import naturaleza
 from trytond.modules.company.tests import CompanyTestMixin
-from trytond.tests.test_tryton import ModuleTestCase
+from trytond.pool import Pool
+from trytond.tests.test_tryton import ModuleTestCase, with_transaction
 
 RFC = 'EKU9003173C9'
 UUID = '5803EB8D-81CD-4557-8719-26632D2FA434'
@@ -118,6 +120,24 @@ class ContabilidadTestCase(unittest.TestCase):
 class AccountMxElectronicTestCase(CompanyTestMixin, ModuleTestCase):
     "Test Account MX Electronic module"
     module = 'account_mx_electronic'
+
+    @with_transaction()
+    def test_comprobante_global(self):
+        "The sales on a global invoice use its fiscal folio and total"
+        Export = Pool().get('account.mx.electronic', type='wizard')
+        party = SimpleNamespace(mx_rfc=None, mx_receptor='publico')
+        invoice = SimpleNamespace(
+            type='out', party=party, total_amount=Decimal('116'),
+            currency=SimpleNamespace(code='MXN'), currency_date=None,
+            mx_cfdi_uuid=None, mx_uuid_vigente=UUID.lower(),
+            mx_global=SimpleNamespace(amount=Decimal('580')))
+        comprobante = Export._comprobante(invoice)
+        self.assertEqual(comprobante.uuid, UUID)
+        self.assertEqual(comprobante.rfc, 'XAXX010101000')
+        self.assertEqual(comprobante.total, Decimal('580'))
+
+        invoice.mx_uuid_vigente = None  # Still not reported
+        self.assertIsNone(Export._comprobante(invoice))
 
 
 del ModuleTestCase

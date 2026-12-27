@@ -92,9 +92,10 @@ td, th { vertical-align: top; text-align: left; padding: 0; }
 <td class="n">${numero(c.get('Cantidad'), 0)}</td>
 <td>${c.get('ClaveUnidad')}<br/><span class="small">${c.get('Unidad') or ''}</span></td>
 <td class="n">${numero(c.get('ValorUnitario'))}</td>
-<td class="n">${numero(c.get('Importe'))}</td></tr></tbody></table>
+<td class="n">${numero(c.get('Importe'))}<py:if test="c.get('Descuento')"><br/><span class="small">Descuento: -${numero(c.get('Descuento'))}</span></py:if></td></tr></tbody></table>
 <table class="totals" py:if="not pagos">
 <tr><td>Subtotal</td><td class="n">${numero(cfdi.get('SubTotal'))}</td></tr>
+<tr py:if="cfdi.get('Descuento')"><td>Descuento</td><td class="n">-${numero(cfdi.get('Descuento'))}</td></tr>
 <tr py:for="t in traslados"><td>${tax_name(t)}</td><td class="n">${numero(t.get('Importe'))}</td></tr>
 <tr py:for="t in retenciones"><td>Retención ${tax_name(t)}</td><td class="n">-${numero(t.get('Importe'))}</td></tr>
 <tr py:for="t in locales"><td>${t.get('ImpLocTrasladado') or 'Retención ' + t.get('ImpLocRetenido')} ${numero(t.get('TasadeTraslado') or t.get('TasadeRetencion'), 0)} %</td><td class="n">${'-' if t.get('ImpLocRetenido') else ''}${numero(t.get('Importe'))}</td></tr>

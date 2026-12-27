@@ -299,7 +299,11 @@ A customer without RFC must be declared as such::
     CFDIError: ...
     >>> walk_in.mx_tipo_receptor = 'publico'
     >>> walk_in.save()
+    >>> _ = category.customer_taxes.pop()
+    >>> category.save()
     >>> sale = new_invoice(walk_in)
+    >>> [t.name for t in sale.lines[0].taxes]
+    ['IVA 16%']
     >>> sale.click('post')
     >>> sale.reload()
     >>> root = etree.fromstring(sale.mx_cfdi_xml)

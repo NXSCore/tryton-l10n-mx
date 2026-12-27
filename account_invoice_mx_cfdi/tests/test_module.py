@@ -12,6 +12,8 @@ from cryptography.hazmat.primitives.asymmetric import padding
 from lxml import etree
 
 from trytond.modules.account_invoice_mx_cfdi import cfdi, pac
+from trytond.modules.account_invoice_mx_cfdi.globales import (
+    get_period, informacion_global)
 from trytond.modules.account_invoice_mx_cfdi.pac import get_pac
 from trytond.modules.account_invoice_mx_cfdi.report import importe_en_letra
 from trytond.modules.account_invoice_mx_cfdi.sat_catalog import (
@@ -74,6 +76,122 @@ class CFDITestCase(unittest.TestCase):
             '01010101|1.000000|H87|Sin impuestos|50.000000|50.00|01|'
             '001|100.00|100.00|'
             '1000.00|002|Tasa|0.160000|160.00|160.00||')
+
+    def test_discount(self):
+        comprobante = sample_comprobante()
+        concepto = comprobante.conceptos[0]
+        concepto.valor_unitario = Decimal('600')
+        concepto.descuento = Decimal('200')
+        root = cfdi.build(comprobante, self.csd)
+        self.assertEqual(root.get('SubTotal'), '1250.00')
+        self.assertEqual(root.get('Descuento'), '200.00')
+        self.assertEqual(root.get('Total'), '1110.00')
+        cadena = cfdi.cadena_original(root)
+        self.assertIn('|1250.00|200.00|MXN|1110.00|', cadena)
+        self.assertIn('|600.000000|1200.00|200.00|02|', cadena)
+        self.assertIn('|50.000000|50.00|01|', cadena)
+
+    def concepto(self, amount, rate='0.16', name='x', **values):
+        amount = Decimal(amount)
+        base = amount - values.get('descuento', 0)
+        return cfdi.Concepto('01010101', Decimal(1), 'H87', name, amount,
+            impuestos=[cfdi.Tax('002', 'Tasa', Decimal(rate), base,
+                    cfdi.money(base * Decimal(rate)))], **values)
+
+    def test_distribute_discounts(self):
+        lines = ['33.33', '33.33', '33.34', '0.07', '19.99']
+        for discount in ['0.01', '10', '77.77', '119']:
+            with self.subTest(discount=discount):
+                conceptos = [self.concepto(x) for x in lines]
+                conceptos.append(self.concepto('50', rate='0'))
+                conceptos.append(self.concepto('-' + discount))
+                comprobante = sample_comprobante()
+                comprobante.conceptos = conceptos
+                total = cfdi.totals(comprobante)['total']
+                comprobante.conceptos = cfdi.distribute_discounts(conceptos)
+                totals = cfdi.totals(comprobante)
+                self.assertEqual(totals['total'], total)
+                self.assertEqual(totals['descuento'], Decimal(discount))
+                for concepto in comprobante.conceptos:
+                    self.assertGreaterEqual(concepto.neto, 0)
+                    for x in concepto.impuestos:
+                        self.assertEqual(x.base, concepto.neto)
+                        self.assertGreater(x.base, 0)
+                        lower, upper = cfdi._limits(x.base, x.tasa)
+                        self.assertLessEqual(lower, x.importe)
+                        self.assertLessEqual(x.importe, upper)
+                self.assertEqual(comprobante.conceptos[-1].descuento, 0)
+
+    def test_distribute_discounts_error(self):
+        for conceptos in [
+                [self.concepto('10'), self.concepto('-11')],
+                [self.concepto('10', rate='0'), self.concepto('-1')],
+                ]:
+            with self.assertRaises(cfdi.NegativeError):
+                cfdi.distribute_discounts(conceptos)
+
+    def test_ticket(self):
+        sale = [
+            [self.concepto('100', descuento=Decimal('10'))],
+            [self.concepto('50'), self.concepto('-20')],
+            [self.concepto('30', rate='0')]]
+        concepto, = cfdi.ticket('T1', sale)
+        self.assertEqual(concepto.no_identificacion, 'T1')
+        self.assertEqual(concepto.importe, Decimal('160.00'))
+        self.assertEqual(concepto.descuento, Decimal('10.00'))
+        self.assertEqual(
+            [(x.tasa, x.base, x.importe) for x in concepto.impuestos], [
+                (Decimal('0.16'), Decimal('120.00'), Decimal('19.20')),
+                (Decimal('0'), Decimal('30.00'), Decimal('0.00'))])
+
+    def test_ticket_returned(self):
+        self.assertEqual(cfdi.ticket('T1', [
+                    [self.concepto('50'), self.concepto('-50')]]), [])
+        with self.assertRaises(cfdi.NegativeError):
+            cfdi.ticket('T1', [[self.concepto('50'), self.concepto('-51')]])
+
+    def test_ticket_rounding(self):
+        # 10 lines of 0.03 have a tax of 0.00 but their total one of 0.05
+        conceptos = cfdi.ticket(
+            'T1', [[self.concepto('0.03')] for _ in range(10)])
+        self.assertEqual(len(conceptos), 10)
+        self.assertEqual(
+            sum(c.impuestos[0].importe for c in conceptos), 0)
+
+    def test_get_period(self):
+        date = dt.date
+        for code, day, start, end in [
+                ('01', date(2026, 2, 3), date(2026, 2, 3), date(2026, 2, 3)),
+                ('02', date(2026, 2, 11), date(2026, 2, 9),
+                    date(2026, 2, 15)),
+                # The week does not mix two months
+                ('02', date(2026, 4, 1), date(2026, 4, 1), date(2026, 4, 5)),
+                ('02', date(2026, 3, 31), date(2026, 3, 30),
+                    date(2026, 3, 31)),
+                ('03', date(2026, 2, 15), date(2026, 2, 1),
+                    date(2026, 2, 15)),
+                ('03', date(2026, 2, 16), date(2026, 2, 16),
+                    date(2026, 2, 28)),
+                ('04', date(2026, 2, 16), date(2026, 2, 1),
+                    date(2026, 2, 28)),
+                ('05', date(2026, 11, 30), date(2026, 11, 1),
+                    date(2026, 12, 31)),
+                ('05', date(2028, 2, 29), date(2028, 1, 1),
+                    date(2028, 2, 29)),
+                ]:
+            with self.subTest(code=code, day=day):
+                self.assertEqual(get_period(code, day), (start, end))
+
+    def test_informacion_global(self):
+        self.assertEqual(
+            informacion_global('05', dt.date(2026, 12, 31))['global_meses'],
+            '18')
+        self.assertEqual(
+            informacion_global('04', dt.date(2026, 1, 31)), {
+                'global_periodicidad': '04',
+                'global_meses': '01',
+                'global_anio': 2026,
+                })
 
     def test_locales(self):
         comprobante = sample_comprobante()
@@ -357,6 +475,7 @@ class SATSnapshotTestCase(unittest.TestCase):
 class AccountInvoiceMxCfdiTestCase(CompanyTestMixin, ModuleTestCase):
     "Test Account Invoice MX CFDI module"
     module = 'account_invoice_mx_cfdi'
+    extras = ['sale_discount']
 
 
 del ModuleTestCase

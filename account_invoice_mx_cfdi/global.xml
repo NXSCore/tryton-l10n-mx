@@ -1,0 +1,130 @@
+<?xml version="1.0"?>
+<tryton>
+    <data>
+        <record model="ir.ui.view" id="global_view_form">
+            <field name="model">mx.cfdi.global</field>
+            <field name="type">form</field>
+            <field name="name">global_form</field>
+        </record>
+        <record model="ir.ui.view" id="global_view_list">
+            <field name="model">mx.cfdi.global</field>
+            <field name="type">tree</field>
+            <field name="name">global_list</field>
+        </record>
+        <record model="ir.ui.view" id="global_create_start_view_form">
+            <field name="model">mx.cfdi.global.create.start</field>
+            <field name="type">form</field>
+            <field name="name">global_create_start_form</field>
+        </record>
+
+        <record model="ir.model.button" id="global_mx_stamp_button">
+            <field name="model">mx.cfdi.global</field>
+            <field name="name">mx_stamp</field>
+            <field name="string">Stamp</field>
+        </record>
+        <record model="ir.model.button" id="global_mx_cancel_button">
+            <field name="model">mx.cfdi.global</field>
+            <field name="name">mx_cancel</field>
+            <field name="string">Cancel CFDI</field>
+        </record>
+        <record model="ir.model.button" id="global_mx_check_cancel_button">
+            <field name="model">mx.cfdi.global</field>
+            <field name="name">mx_check_cancel</field>
+            <field name="string">Check Cancellation</field>
+        </record>
+
+        <record model="ir.action.act_window" id="act_global">
+            <field name="name">Global Invoices</field>
+            <field name="res_model">mx.cfdi.global</field>
+        </record>
+        <record model="ir.action.act_window.view" id="act_global_view1">
+            <field name="sequence" eval="10"/>
+            <field name="view" ref="global_view_list"/>
+            <field name="act_window" ref="act_global"/>
+        </record>
+        <record model="ir.action.act_window.view" id="act_global_view2">
+            <field name="sequence" eval="20"/>
+            <field name="view" ref="global_view_form"/>
+            <field name="act_window" ref="act_global"/>
+        </record>
+        <record model="ir.action.act_window.domain" id="act_global_domain1">
+            <field name="name">To Stamp</field>
+            <field name="sequence" eval="10"/>
+            <field name="domain" eval="[('mx_cfdi_state', 'in', [None, 'to_stamp', 'error'])]" pyson="1"/>
+            <field name="count" eval="True"/>
+            <field name="act_window" ref="act_global"/>
+        </record>
+        <record model="ir.action.act_window.domain" id="act_global_domain2">
+            <field name="name">Stamped</field>
+            <field name="sequence" eval="20"/>
+            <field name="domain" eval="[('mx_cfdi_state', 'in', ['stamped', 'cancel_pending'])]" pyson="1"/>
+            <field name="act_window" ref="act_global"/>
+        </record>
+        <record model="ir.action.act_window.domain" id="act_global_domain3">
+            <field name="name">All</field>
+            <field name="sequence" eval="30"/>
+            <field name="domain"></field>
+            <field name="act_window" ref="act_global"/>
+        </record>
+        <menuitem
+            parent="account_invoice.menu_invoices"
+            action="act_global"
+            sequence="16"
+            id="menu_global"/>
+
+        <record model="ir.model.access" id="access_global">
+            <field name="model">mx.cfdi.global</field>
+            <field name="perm_read" eval="False"/>
+            <field name="perm_write" eval="False"/>
+            <field name="perm_create" eval="False"/>
+            <field name="perm_delete" eval="False"/>
+        </record>
+        <record model="ir.model.access" id="access_global_account">
+            <field name="model">mx.cfdi.global</field>
+            <field name="group" ref="account.group_account"/>
+            <field name="perm_read" eval="True"/>
+            <field name="perm_write" eval="True"/>
+            <field name="perm_create" eval="False"/>
+            <field name="perm_delete" eval="True"/>
+        </record>
+        <record model="ir.action.wizard" id="wizard_global_create">
+            <field name="name">Create Global Invoice</field>
+            <field name="wiz_name">mx.cfdi.global.create</field>
+        </record>
+        <record model="ir.action-res.group" id="wizard_global_create_group_account">
+            <field name="action" ref="wizard_global_create"/>
+            <field name="group" ref="account.group_account"/>
+        </record>
+        <menuitem
+            parent="menu_global"
+            action="wizard_global_create"
+            sequence="10"
+            id="menu_global_create"/>
+
+        <record model="ir.rule.group" id="rule_group_global_companies">
+            <field name="name">User in companies</field>
+            <field name="model">mx.cfdi.global</field>
+            <field name="global_p" eval="True"/>
+        </record>
+        <record model="ir.rule" id="rule_global_companies">
+            <field name="domain" eval="[('company', 'in', Eval('companies', []))]" pyson="1"/>
+            <field name="rule_group" ref="rule_group_global_companies"/>
+        </record>
+
+        <record model="ir.action.report" id="report_global">
+            <field name="name">CFDI</field>
+            <field name="model">mx.cfdi.global</field>
+            <field name="report_name">mx.cfdi.global</field>
+            <field name="report">account_invoice_mx_cfdi/cfdi.html</field>
+            <field name="template_extension">html</field>
+            <field name="extension">pdf</field>
+            <field name="translatable" eval="False"/>
+            <field name="single" eval="True"/>
+        </record>
+        <record model="ir.action.keyword" id="report_global_keyword">
+            <field name="keyword">form_print</field>
+            <field name="model">mx.cfdi.global,-1</field>
+            <field name="action" ref="report_global"/>
+        </record>
+    </data>
+</tryton>

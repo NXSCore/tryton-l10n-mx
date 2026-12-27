@@ -10,7 +10,7 @@ import base64
 import datetime as dt
 from collections import OrderedDict
 from dataclasses import dataclass, field
-from decimal import ROUND_HALF_UP, Decimal
+from decimal import ROUND_CEILING, ROUND_FLOOR, ROUND_HALF_UP, Decimal
 
 from cryptography import x509
 from cryptography.hazmat.primitives import hashes, serialization
@@ -99,11 +99,16 @@ class Concepto:
     no_identificacion: str = None
     unidad: str = None
     objeto_imp: str = '02'
+    descuento: Decimal = Decimal(0)  # before taxes, already out of their bases
     impuestos: list = field(default_factory=list)
 
     @property
     def importe(self):
         return money(self.cantidad * self.valor_unitario)
+
+    @property
+    def neto(self):
+        return self.importe - self.descuento
 
 
 @dataclass
@@ -270,6 +275,139 @@ class CSD:
 
 
 # ---------------------------------------------------------------------------
+# Discounts and sales to the general public
+# ---------------------------------------------------------------------------
+class NegativeError(ValueError):
+    "The CFDI does not allow negative amounts"
+
+
+def _tax_key(tax):
+    return tax.impuesto, tax.tipo_factor, tax.tasa, tax.retencion
+
+
+def _apportion(total, weights):
+    "Split `total` in proportion to `weights`, without losing cents"
+    parts, whole = [], sum(weights)
+    accumulated = previous = Decimal(0)
+    for weight in weights:
+        accumulated += weight
+        current = money(total * accumulated / whole)
+        parts.append(current - previous)
+        previous = current
+    return parts
+
+
+def _limits(base, tasa):
+    "The amounts of tax that the SAT accepts for a base of two decimals"
+    half = TWO / 2
+    return (
+        ((base - half) * tasa).quantize(TWO, rounding=ROUND_FLOOR),
+        ((base + half - Decimal('1e-12')) * tasa).quantize(
+            TWO, rounding=ROUND_CEILING))
+
+
+def distribute_discounts(conceptos):
+    """Turn the lines with a negative amount into discounts of the others.
+
+    Each one is shared, in proportion to their amounts, between the lines with
+    the same taxes. The totals of the voucher do not change.
+    """
+    positives = [c for c in conceptos if c.neto >= 0]
+    for negative in conceptos:
+        if negative.neto >= 0:
+            continue
+        keys = {_tax_key(x) for x in negative.impuestos}
+        targets = [
+            c for c in positives
+            if c.neto and {_tax_key(x) for x in c.impuestos} == keys]
+        amount = -negative.neto
+        if (sum(c.neto for c in targets) < amount
+                or any(x.tipo_factor == 'Cuota' for x in negative.impuestos)):
+            raise NegativeError(negative.descripcion)
+        shares = _apportion(amount, [c.neto for c in targets])
+        for tax in negative.impuestos:
+            taxes = [
+                next(x for x in c.impuestos if _tax_key(x) == _tax_key(tax))
+                for c in targets]
+            missing = (
+                sum(money(x.importe) for x in taxes) + money(tax.importe))
+            bases = _apportion(-money(tax.base), shares)
+            for x, base in zip(taxes, bases):
+                x.base = money(x.base) - base
+                x.importe = money(x.base * x.tasa)
+                missing -= x.importe
+            # The cents of the rounding, where the SAT tolerates them
+            cent = TWO.copy_sign(missing)
+            for x in taxes:
+                if not missing:
+                    break
+                lower, upper = _limits(x.base, x.tasa)
+                if lower <= x.importe + cent <= upper:
+                    x.importe += cent
+                    missing -= cent
+        for concepto, share in zip(targets, shares):
+            concepto.descuento += share
+    for concepto in positives:
+        _drop_empty_taxes(concepto)
+    return positives
+
+
+def _drop_empty_taxes(concepto):
+    # The SAT requires a base greater than zero
+    concepto.impuestos = [x for x in concepto.impuestos if money(x.base)]
+    if not concepto.impuestos:
+        concepto.objeto_imp = '01'
+
+
+def ticket(folio, partidas, clave='01010101', descripcion='Venta'):
+    """Lines that report a sale to the general public.
+
+    `partidas` has a list for each line of the sale: the line and what was
+    returned of it, in negative. The guide of the SAT asks for one line for
+    each sale. If the taxes, rounded per line, are out of the tolerance of the
+    SAT for their total base, there is one for each line of the sale.
+    """
+    def add(conceptos):
+        importe = sum((c.importe for c in conceptos), Decimal(0))
+        descuento = sum((c.descuento for c in conceptos), Decimal(0))
+        taxes = OrderedDict()
+        for concepto in conceptos:
+            for x in concepto.impuestos:
+                tax = taxes.setdefault(_tax_key(x), Tax(
+                        x.impuesto, x.tipo_factor, x.tasa, Decimal(0),
+                        Decimal(0), retencion=x.retencion))
+                tax.base += money(x.base)
+                tax.importe += money(x.importe)
+        if (importe < 0 or not 0 <= descuento <= importe
+                or any(x.base < 0 or x.importe < 0 for x in taxes.values())):
+            raise NegativeError(folio)
+        concepto = Concepto(
+            clave, Decimal(1), 'ACT', descripcion, importe,
+            no_identificacion=folio, descuento=descuento,
+            impuestos=list(taxes.values()))
+        _drop_empty_taxes(concepto)
+        return concepto
+
+    def is_valid(concepto):
+        return all(
+            lower <= x.importe <= upper
+            for x in concepto.impuestos
+            for lower, upper in [_limits(x.base, x.tasa)])
+
+    concepto = add([c for partida in partidas for c in partida])
+    if not concepto.importe:
+        return []
+    if not is_valid(concepto):
+        try:
+            conceptos = [add(partida) for partida in partidas]
+        except NegativeError:
+            pass
+        else:
+            return [c for c in conceptos if c.importe]
+    return [concepto]
+
+
+# ---------------------------------------------------------------------------
 # Generation of the XML
 # ---------------------------------------------------------------------------
 def _set(node, name, value):
@@ -284,6 +422,7 @@ def _c(tag):
 def totals(comprobante):
     "Group the taxes at voucher level (rule of the Anexo 20)"
     subtotal = sum((c.importe for c in comprobante.conceptos), Decimal(0))
+    descuento = sum((c.descuento for c in comprobante.conceptos), Decimal(0))
     traslados = OrderedDict()
     retenciones = OrderedDict()
     for concepto in comprobante.conceptos:
@@ -310,12 +449,13 @@ def totals(comprobante):
     total_locales = {
         k: sum(v.values(), Decimal(0)) for k, v in locales.items()}
     total = (
-        subtotal + total_trasladados - total_retenidos
+        subtotal - descuento + total_trasladados - total_retenidos
         + total_locales[False] - total_locales[True])
     return {
         'locales': locales,
         'total_locales': total_locales,
         'subtotal': subtotal,
+        'descuento': descuento,
         'traslados': traslados,
         'retenciones': retenciones,
         'total_trasladados': total_trasladados,
@@ -524,6 +664,8 @@ def build(comprobante, csd=None):
     _set(root, 'CondicionesDePago',
         clean(comprobante.condiciones_pago, 1000))
     _set(root, 'SubTotal', fmt(t['subtotal'], exp))
+    if t['descuento']:
+        _set(root, 'Descuento', fmt(t['descuento']))
     _set(root, 'Moneda', comprobante.moneda)
     if comprobante.moneda not in ('MXN', 'XXX'):
         _set(root, 'TipoCambio', fmt(comprobante.tipo_cambio or 1, SIX))
@@ -571,6 +713,8 @@ def build(comprobante, csd=None):
         _set(node, 'Descripcion', clean(c.descripcion, 1000))
         _set(node, 'ValorUnitario', fmt(c.valor_unitario, exp_unit))
         _set(node, 'Importe', fmt(c.importe, exp))
+        if c.descuento:
+            _set(node, 'Descuento', fmt(c.descuento))
         _set(node, 'ObjetoImp', c.objeto_imp)
         trasl = [x for x in c.impuestos if not x.retencion]
         ret = [x for x in c.impuestos if x.retencion]

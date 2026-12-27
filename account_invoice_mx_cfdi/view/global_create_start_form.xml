@@ -1,0 +1,13 @@
+<?xml version="1.0"?>
+<form>
+    <label name="company"/>
+    <field name="company" colspan="3"/>
+    <label name="periodicidad"/>
+    <field name="periodicidad"/>
+    <label name="date"/>
+    <field name="date"/>
+    <label name="start_date"/>
+    <field name="start_date"/>
+    <label name="end_date"/>
+    <field name="end_date"/>
+</form>

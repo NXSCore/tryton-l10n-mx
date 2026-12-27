@@ -6,7 +6,7 @@
 
 | Module | What it does |
 |---|---|
-| [`account_invoice_mx_cfdi`](account_invoice_mx_cfdi) | Electronic invoices (CFDI 4.0) and payment complements 2.0: generates, seals, stamps, cancels and prints them. Stamps with **Finkok**, or with a simulated PAC for demonstrations. |
+| [`account_invoice_mx_cfdi`](account_invoice_mx_cfdi) | Electronic invoices (CFDI 4.0), with discounts and global invoices, and payment complements 2.0: generates, seals, stamps, cancels and prints them. Stamps with **Finkok**, or with a simulated PAC for demonstrations. |
 | [`account_mx_electronic`](account_mx_electronic) | Electronic accounting of the SAT (Anexo 24 version 1.3): chart of accounts, trial balance, journal entries and account ledger. |
 | [`account_mx`](account_mx) | Chart of accounts based on the grouping codes of the SAT, catalog of taxes (VAT, income tax, excise and local taxes), transfer of the VAT when the invoices are paid, and the DIOT file. |
 | [`account_mx_reports`](account_mx_reports) | Customizable financial statements (financial position, comprehensive income, changes in equity and cash flows) and trial balance, on screen, PDF and spreadsheet. |
@@ -59,7 +59,7 @@ cd env
 
 ## Tests
 
-From outside of the repository, with `proteus~=8.2.0` installed:
+From outside of the repository, with `proteus~=8.2.0` and `trytond_sale_discount~=8.2.0` installed:
 
 ```bash
 for m in account_invoice_mx_cfdi account_mx_electronic account_mx account_mx_reports; do
@@ -69,8 +69,7 @@ done
 
 ## Not supported yet
 
-- Global invoice of several sales
-- Discounts and foreign trade complement
+- Foreign trade complement
 - VAT on imports
 - Bank data on the journal entries of the electronic accounting
 - Folio ledger of the electronic accounting

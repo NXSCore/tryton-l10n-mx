@@ -70,6 +70,36 @@
         <record model="ir.message" id="msg_global_ppd">
             <field name="text">Invoice "%(invoice)s" is for the general public and must use the payment method PUE.</field>
         </record>
+        <record model="ir.message" id="msg_line_negative">
+            <field name="text">Invoice "%(invoice)s" has no other line with the same taxes and enough amount to subtract "%(line)s" as a discount.</field>
+        </record>
+        <record model="ir.message" id="msg_global_negative">
+            <field name="text">The returns of the sale "%(invoice)s" are greater than its amount.</field>
+        </record>
+        <record model="ir.message" id="msg_global_retencion">
+            <field name="text">Invoice "%(invoice)s" is for the general public and can not have withheld taxes.</field>
+        </record>
+        <record model="ir.message" id="msg_global_bimestral">
+            <field name="text">The bimonthly periodicity of "%(globale)s" is only for the regime 621.</field>
+        </record>
+        <record model="ir.message" id="msg_global_empty">
+            <field name="text">There are no sales to the general public pending to report in the period.</field>
+        </record>
+        <record model="ir.message" id="msg_global_future">
+            <field name="text">The period of "%(globale)s" has not started yet.</field>
+        </record>
+        <record model="ir.message" id="msg_global_delete">
+            <field name="text">"%(globale)s" has already been sent to the SAT and can not be deleted.</field>
+        </record>
+        <record model="ir.message" id="msg_global_modify">
+            <field name="text">The sales of "%(globale)s" can not be changed: it has already been sent to the SAT.</field>
+        </record>
+        <record model="ir.message" id="msg_global_copy">
+            <field name="text">Global invoices can not be copied: they are created from the sales to the general public.</field>
+        </record>
+        <record model="ir.message" id="msg_cancel_global">
+            <field name="text">Invoice "%(invoice)s" is reported on the global invoice "%(globale)s". Credit it, or cancel first the global invoice.</field>
+        </record>
         <record model="ir.message" id="msg_origin_not_stamped">
             <field name="text">Invoice "%(origin)s" is not stamped yet: stamp it before posting the credit note "%(invoice)s".</field>
         </record>

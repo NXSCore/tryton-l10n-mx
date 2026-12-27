@@ -1,0 +1,46 @@
+<?xml version="1.0"?>
+<form>
+    <label name="periodicidad"/>
+    <field name="periodicidad"/>
+    <label name="mx_cfdi_state"/>
+    <field name="mx_cfdi_state"/>
+    <label name="start_date"/>
+    <field name="start_date"/>
+    <label name="end_date"/>
+    <field name="end_date"/>
+    <label name="forma_pago"/>
+    <field name="forma_pago"/>
+    <label name="amount"/>
+    <field name="amount"/>
+    <label name="sustituye"/>
+    <field name="sustituye"/>
+    <newline/>
+    <field name="invoices" colspan="4" widget="many2many"/>
+    <notebook colspan="4">
+        <page string="CFDI" id="cfdi">
+            <label name="mx_cfdi_uuid"/>
+            <field name="mx_cfdi_uuid"/>
+            <label name="mx_cfdi_date"/>
+            <field name="mx_cfdi_date"/>
+            <label name="mx_cfdi_xml"/>
+            <field name="mx_cfdi_xml"/>
+            <field name="mx_cfdi_filename" invisible="1"/>
+            <newline/>
+            <label name="mx_cfdi_error"/>
+            <field name="mx_cfdi_error" colspan="3"/>
+            <label name="mx_cancel_motivo"/>
+            <field name="mx_cancel_motivo"/>
+        </page>
+        <page string="Other Info" id="info">
+            <label name="company"/>
+            <field name="company"/>
+            <label name="currency"/>
+            <field name="currency"/>
+        </page>
+    </notebook>
+    <group id="buttons" colspan="4" col="-1">
+        <button name="mx_check_cancel"/>
+        <button name="mx_cancel" icon="tryton-cancel"/>
+        <button name="mx_stamp" icon="tryton-ok"/>
+    </group>
+</form>

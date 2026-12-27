@@ -6,7 +6,7 @@
 
 | Módulo | Qué hace |
 |---|---|
-| `account_invoice_mx_cfdi` | Genera, sella, timbra, cancela e imprime el CFDI 4.0 de las facturas de cliente y sus complementos de pago 2.0 (REP). Timbra con **Finkok** o con un PAC simulado para demostraciones. |
+| `account_invoice_mx_cfdi` | Genera, sella, timbra, cancela e imprime el CFDI 4.0 de las facturas de cliente, con descuentos y factura global, y sus complementos de pago 2.0 (REP). Timbra con **Finkok** o con un PAC simulado para demostraciones. |
 | `account_mx_electronic` | Contabilidad electrónica del SAT (Anexo 24, versión 1.3): catálogo de cuentas, balanza, pólizas y auxiliar de cuentas. Necesita el anterior. |
 | `account_mx` | Plan de cuentas basado en el código agrupador del SAT, con catálogo de impuestos (IVA, ISR, IEPS y locales), traspaso del IVA al cobrar o pagar y archivo de la DIOT. Necesita los dos anteriores. |
 | `account_mx_reports` | Estados financieros básicos (situación financiera, resultado integral, cambios en el capital contable y flujos de efectivo) y balanza de comprobación, en pantalla, PDF y Excel. Cada estado se puede modificar o copiar. Necesita `account_mx_electronic`. |
@@ -125,6 +125,34 @@ Es para una empresa que todavía no tiene plan de cuentas: no sustituye ni convi
 - Para cancelar, elige el motivo del SAT y cancela la factura. Si falta la aceptación del receptor,
   queda en «Cancelación pendiente» hasta que el SAT confirme.
 - El PDF con código QR sale del menú de impresión, reporte «CFDI».
+
+### Descuentos
+
+- En la línea de la factura captura el «Precio antes de descuento» y el «Descuento»; el precio unitario se
+  calcula solo. El CFDI y el PDF muestran el descuento. En la contabilidad queda el importe neto.
+- Una línea con importe negativo también se informa como descuento, repartido entre las demás líneas con los
+  mismos impuestos.
+- Si usas el módulo `sale_discount` de Tryton, la factura toma el descuento de la venta.
+
+### Factura global
+
+1. En la empresa, pestaña «CFDI México», elige la «Periodicidad de la factura global». Si la dejas vacía, cada
+   venta a público en general lleva su propio CFDI.
+2. Las facturas a público en general se contabilizan como siempre, pero no se timbran: quedan «En factura
+   global». Para timbrar una por separado, desmarca «Incluir en la factura global».
+3. Al cerrar el periodo usa Contabilidad → Facturación → Facturas globales → Crear factura global, revisa el
+   borrador y usa «Timbrar». El SAT pide emitirla dentro de las 24 horas siguientes al cierre.
+
+Ten en cuenta:
+
+- Lleva un renglón por venta con el número de la factura, y la forma de pago de la venta de mayor importe.
+- Las devoluciones de ventas aún no informadas se restan de ellas. Si la global ya se timbró, la nota de
+  crédito lleva su propio CFDI relacionado con ella.
+- Si un cliente pide su factura después, haz la nota de crédito de esa venta y una factura nueva a su nombre.
+  También puedes cancelar la global con el motivo 04, cancelar la venta y volver a crear la global: la nueva
+  sustituye a la cancelada.
+- Las semanas se cortan a fin de mes. La periodicidad bimestral es solo para el régimen 621.
+- No admite retenciones ni impuestos locales.
 
 ### IVA cobrado y pagado
 
@@ -246,7 +274,7 @@ cd env
 
 ## Pruebas
 
-Desde fuera del repositorio, con el entorno virtual activo y `proteus~=8.2.0` instalado:
+Desde fuera del repositorio, con el entorno virtual activo y `proteus~=8.2.0` y `trytond_sale_discount~=8.2.0` instalados:
 
 ```bash
 for m in account_invoice_mx_cfdi account_mx_electronic account_mx account_mx_reports; do
@@ -256,8 +284,7 @@ done
 
 ## Pendientes
 
-- Factura global que agrupe varias ventas (hoy cada factura a público en general lleva su propio CFDI)
-- Descuentos y comercio exterior
+- Complemento de comercio exterior
 - IVA de importación en el plan de cuentas
 - Datos bancarios en las pólizas y auxiliar de folios
 - Antigüedad de saldos con formato de México

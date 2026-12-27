@@ -77,7 +77,7 @@ class Pago(ComprobanteMixin, ModelSQL, ModelView):
         cls._order = [('date', 'DESC'), ('id', 'DESC')]
         cls.mx_cfdi_state.selection = [
             (None, "Draft") if key is None else (key, name)
-            for key, name in CFDI_STATE]
+            for key, name in CFDI_STATE if key != 'to_global']
         # 01 requires a replacement voucher and 04 is for global invoices
         cls.mx_cancel_motivo.selection = [
             (key, name) for key, name in MOTIVO_CANCELACION

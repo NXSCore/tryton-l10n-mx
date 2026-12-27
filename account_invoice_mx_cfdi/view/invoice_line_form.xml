@@ -1,0 +1,12 @@
+<?xml version="1.0"?>
+<data>
+    <xpath expr="//field[@name='amount']" position="after">
+        <label name="mx_precio_lista"/>
+        <field name="mx_precio_lista"/>
+        <label name="mx_descuento"/>
+        <group id="mx_descuento" col="2">
+            <field name="mx_descuento" factor="100" xexpand="0"/>
+            <label name="mx_descuento" string="%" xalign="0.0" xexpand="1"/>
+        </group>
+    </xpath>
+</data>

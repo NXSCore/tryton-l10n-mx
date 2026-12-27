@@ -31,6 +31,11 @@ class Company(metaclass=PoolMeta):
         'mx.sat.codigo_postal', "Place of Issue", ondelete='RESTRICT',
         states=_mx_states,
         help="The postal code of the address of issue.")
+    mx_global_periodicidad = fields.Many2One(
+        'mx.sat.code', "Global Invoice Periodicity", ondelete='RESTRICT',
+        domain=[('catalog', '=', 'c_Periodicidad')],
+        help="Group the sales to the general public in a global invoice of "
+        "this period.\nLeave empty to stamp a CFDI for each sale.")
     mx_csd_certificate = fields.Binary(
         "CSD Certificate (.cer)", states=_mx_states)
     # The secrets are write only: they are stored encrypted and never sent back

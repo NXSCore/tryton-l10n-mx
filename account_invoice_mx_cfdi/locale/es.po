@@ -2,6 +2,10 @@
 msgid ""
 msgstr "Content-Type: text/plain; charset=utf-8\n"
 
+msgctxt "field:account.invoice,mx_agrupar:"
+msgid "Include in Global Invoice"
+msgstr "Incluir en la factura global"
+
 msgctxt "field:account.invoice,mx_cancel_motivo:"
 msgid "Cancellation Reason"
 msgstr "Motivo de Cancelación"
@@ -42,6 +46,10 @@ msgctxt "field:account.invoice,mx_forma_pago:"
 msgid "Payment Form"
 msgstr "Forma de Pago"
 
+msgctxt "field:account.invoice,mx_global:"
+msgid "Global Invoice"
+msgstr "Factura global"
+
 msgctxt "field:account.invoice,mx_is_cfdi:"
 msgid "Is CFDI"
 msgstr "Es CFDI"
@@ -69,6 +77,14 @@ msgstr "Público en general"
 msgctxt "field:account.invoice,mx_uso_cfdi:"
 msgid "CFDI Use"
 msgstr "Uso CFDI"
+
+msgctxt "field:account.invoice.line,mx_descuento:"
+msgid "Discount"
+msgstr "Descuento"
+
+msgctxt "field:account.invoice.line,mx_precio_lista:"
+msgid "Price before Discount"
+msgstr "Precio antes de descuento"
 
 msgctxt "field:account.invoice.payment.method,mx_forma_pago:"
 msgid "SAT Payment Form"
@@ -142,6 +158,10 @@ msgctxt "field:company.company,mx_csd_valid_until:"
 msgid "Certificate Expiration"
 msgstr "Vigencia del certificado"
 
+msgctxt "field:company.company,mx_global_periodicidad:"
+msgid "Global Invoice Periodicity"
+msgstr "Periodicidad de la factura global"
+
 msgctxt "field:company.company,mx_lugar_expedicion:"
 msgid "Place of Issue"
 msgstr "Lugar de Expedición"
@@ -169,6 +189,94 @@ msgstr "Usuario PAC"
 msgctxt "field:company.company,mx_regimen_fiscal:"
 msgid "Tax Regime"
 msgstr "Régimen Fiscal"
+
+msgctxt "field:mx.cfdi.global,amount:"
+msgid "Amount"
+msgstr "Importe"
+
+msgctxt "field:mx.cfdi.global,company:"
+msgid "Company"
+msgstr "Empresa"
+
+msgctxt "field:mx.cfdi.global,currency:"
+msgid "Currency"
+msgstr "Moneda"
+
+msgctxt "field:mx.cfdi.global,end_date:"
+msgid "End Date"
+msgstr "Fecha final"
+
+msgctxt "field:mx.cfdi.global,forma_pago:"
+msgid "Payment Form"
+msgstr "Forma de Pago"
+
+msgctxt "field:mx.cfdi.global,invoices:"
+msgid "Sales"
+msgstr "Ventas"
+
+msgctxt "field:mx.cfdi.global,mx_cancel_motivo:"
+msgid "Cancellation Reason"
+msgstr "Motivo de Cancelación"
+
+msgctxt "field:mx.cfdi.global,mx_cfdi_date:"
+msgid "Stamping Date"
+msgstr "Fecha de Timbrado"
+
+msgctxt "field:mx.cfdi.global,mx_cfdi_error:"
+msgid "PAC Message"
+msgstr "Mensaje del PAC"
+
+msgctxt "field:mx.cfdi.global,mx_cfdi_filename:"
+msgid "XML Name"
+msgstr "Nombre XML"
+
+msgctxt "field:mx.cfdi.global,mx_cfdi_signed:"
+msgid "Sealed XML not Stamped"
+msgstr "XML sellado sin timbrar"
+
+msgctxt "field:mx.cfdi.global,mx_cfdi_state:"
+msgid "CFDI State"
+msgstr "Estado CFDI"
+
+msgctxt "field:mx.cfdi.global,mx_cfdi_uuid:"
+msgid "Fiscal Folio (UUID)"
+msgstr "Folio Fiscal (UUID)"
+
+msgctxt "field:mx.cfdi.global,mx_cfdi_xml:"
+msgid "CFDI XML"
+msgstr "XML CFDI"
+
+msgctxt "field:mx.cfdi.global,periodicidad:"
+msgid "Periodicity"
+msgstr "Periodicidad"
+
+msgctxt "field:mx.cfdi.global,start_date:"
+msgid "Start Date"
+msgstr "Fecha inicial"
+
+msgctxt "field:mx.cfdi.global,sustituye:"
+msgid "Replaces"
+msgstr "Sustituye a"
+
+msgctxt "field:mx.cfdi.global.create.start,company:"
+msgid "Company"
+msgstr "Empresa"
+
+msgctxt "field:mx.cfdi.global.create.start,date:"
+msgid "Date"
+msgstr "Fecha"
+
+msgctxt "field:mx.cfdi.global.create.start,end_date:"
+msgid "End Date"
+msgstr "Fecha final"
+
+msgctxt "field:mx.cfdi.global.create.start,periodicidad:"
+msgid "Periodicity"
+msgstr "Periodicidad"
+
+msgctxt "field:mx.cfdi.global.create.start,start_date:"
+msgid "Start Date"
+msgstr "Fecha inicial"
 
 msgctxt "field:mx.cfdi.pago,amount:"
 msgid "Amount"
@@ -486,9 +594,25 @@ msgctxt "field:product.uom,mx_clave_unidad:"
 msgid "SAT Unit Code"
 msgstr "Clave Unidad SAT"
 
+msgctxt "help:account.invoice,mx_agrupar:"
+msgid ""
+"Report the sale on the global invoice of the period, instead of on its own "
+"CFDI."
+msgstr ""
+"Informar la venta en la factura global del periodo, en lugar de en su "
+"propio CFDI."
+
 msgctxt "help:account.invoice,mx_periodicidad:"
 msgid "Period covered by the global invoice. Use Daily for a single sale."
 msgstr "Periodo que ampara la factura global. Para una sola venta use Diario."
+
+msgctxt "help:account.invoice.line,mx_precio_lista:"
+msgid ""
+"The CFDI shows as discount the difference with the unit price.\n"
+"Leave empty if there is no discount."
+msgstr ""
+"El CFDI muestra como descuento la diferencia con el precio unitario.\n"
+"Déjalo vacío si no hay descuento."
 
 msgctxt "help:account.invoice.payment.method,mx_forma_pago:"
 msgid "Proposed on the payment complements."
@@ -537,6 +661,14 @@ msgctxt "help:company.company,mx_csd_password:"
 msgid "For security it is not displayed once saved."
 msgstr "Por seguridad no se muestra después de guardarla."
 
+msgctxt "help:company.company,mx_global_periodicidad:"
+msgid ""
+"Group the sales to the general public in a global invoice of this period.\n"
+"Leave empty to stamp a CFDI for each sale."
+msgstr ""
+"Agrupar las ventas a público en general en una factura global de este periodo.\n"
+"Déjalo vacío para timbrar un CFDI por cada venta."
+
 msgctxt "help:company.company,mx_lugar_expedicion:"
 msgid "The postal code of the address of issue."
 msgstr "Código postal del domicilio de expedición."
@@ -544,6 +676,25 @@ msgstr "Código postal del domicilio de expedición."
 msgctxt "help:company.company,mx_pac_password:"
 msgid "For security it is not displayed once saved."
 msgstr "Por seguridad no se muestra después de guardarla."
+
+msgctxt "help:mx.cfdi.global,forma_pago:"
+msgid "That of the sale with the greatest amount."
+msgstr "La de la venta de mayor importe."
+
+msgctxt "help:mx.cfdi.global,invoices:"
+msgid "The sales to the general public and their returns."
+msgstr "Las ventas a público en general y sus devoluciones."
+
+msgctxt "help:mx.cfdi.global,sustituye:"
+msgid "The cancelled global invoice that this one replaces."
+msgstr "La factura global cancelada a la que sustituye."
+
+msgctxt "help:mx.cfdi.global.create.start,date:"
+msgid ""
+"Any day of the period. By default, that of the oldest sale that is pending."
+msgstr ""
+"Cualquier día del periodo. Por omisión, el de la venta pendiente más "
+"antigua."
 
 msgctxt "help:mx.cfdi.pago,currency:"
 msgid ""
@@ -609,6 +760,10 @@ msgstr ""
 "Clave del catálogo c_ClaveUnidad (p. ej. H87 pieza, E48 servicio, KGM "
 "kilogramo)."
 
+msgctxt "model:ir.action,name:act_global"
+msgid "Global Invoices"
+msgstr "Facturas globales"
+
 msgctxt "model:ir.action,name:act_pago"
 msgid "Payment Complements"
 msgstr "Complementos de pago"
@@ -633,6 +788,10 @@ msgctxt "model:ir.action,name:act_sat_unidad"
 msgid "Unit Codes"
 msgstr "Claves de Unidad"
 
+msgctxt "model:ir.action,name:report_global"
+msgid "CFDI"
+msgstr "CFDI"
+
 msgctxt "model:ir.action,name:report_invoice_mx_cfdi"
 msgid "CFDI"
 msgstr "CFDI"
@@ -641,9 +800,25 @@ msgctxt "model:ir.action,name:report_pago"
 msgid "CFDI"
 msgstr "CFDI"
 
+msgctxt "model:ir.action,name:wizard_global_create"
+msgid "Create Global Invoice"
+msgstr "Crear factura global"
+
 msgctxt "model:ir.action,name:wizard_sat_catalog_update"
 msgid "Update SAT Catalogs"
 msgstr "Actualizar catálogos SAT"
+
+msgctxt "model:ir.action.act_window.domain,name:act_global_domain1"
+msgid "To Stamp"
+msgstr "Por timbrar"
+
+msgctxt "model:ir.action.act_window.domain,name:act_global_domain2"
+msgid "Stamped"
+msgstr "Timbradas"
+
+msgctxt "model:ir.action.act_window.domain,name:act_global_domain3"
+msgid "All"
+msgstr "Todas"
 
 msgctxt "model:ir.action.act_window.domain,name:act_pago_domain1"
 msgid "To Stamp"
@@ -656,6 +831,15 @@ msgstr "Timbrados"
 msgctxt "model:ir.action.act_window.domain,name:act_pago_domain3"
 msgid "All"
 msgstr "Todos"
+
+#, python-format
+msgctxt "model:ir.message,text:msg_cancel_global"
+msgid ""
+"Invoice \"%(invoice)s\" is reported on the global invoice \"%(globale)s\". "
+"Credit it, or cancel first the global invoice."
+msgstr ""
+"La factura «%(invoice)s» está informada en la factura global «%(globale)s». "
+"Haz una nota de crédito, o cancela primero la factura global."
 
 #, python-format
 msgctxt "model:ir.message,text:msg_cancel_motivo"
@@ -761,6 +945,49 @@ msgstr ""
 "trytond.conf no es la que se usó para guardarlos."
 
 #, python-format
+msgctxt "model:ir.message,text:msg_global_bimestral"
+msgid "The bimonthly periodicity of \"%(globale)s\" is only for the regime 621."
+msgstr ""
+"La periodicidad bimestral de «%(globale)s» es solo para el régimen 621."
+
+msgctxt "model:ir.message,text:msg_global_copy"
+msgid ""
+"Global invoices can not be copied: they are created from the sales to the "
+"general public."
+msgstr ""
+"Las facturas globales no se pueden copiar: se crean a partir de las ventas "
+"a público en general."
+
+#, python-format
+msgctxt "model:ir.message,text:msg_global_delete"
+msgid "\"%(globale)s\" has already been sent to the SAT and can not be deleted."
+msgstr "«%(globale)s» ya se envió al SAT y no se puede eliminar."
+
+msgctxt "model:ir.message,text:msg_global_empty"
+msgid ""
+"There are no sales to the general public pending to report in the period."
+msgstr ""
+"No hay ventas a público en general pendientes de informar en el periodo."
+
+#, python-format
+msgctxt "model:ir.message,text:msg_global_future"
+msgid "The period of \"%(globale)s\" has not started yet."
+msgstr "El periodo de «%(globale)s» todavía no empieza."
+
+#, python-format
+msgctxt "model:ir.message,text:msg_global_modify"
+msgid ""
+"The sales of \"%(globale)s\" can not be changed: it has already been sent "
+"to the SAT."
+msgstr "Las ventas de «%(globale)s» no se pueden cambiar: ya se envió al SAT."
+
+#, python-format
+msgctxt "model:ir.message,text:msg_global_negative"
+msgid "The returns of the sale \"%(invoice)s\" are greater than its amount."
+msgstr ""
+"Las devoluciones de la venta «%(invoice)s» son mayores que su importe."
+
+#, python-format
 msgctxt "model:ir.message,text:msg_global_ppd"
 msgid ""
 "Invoice \"%(invoice)s\" is for the general public and must use the payment "
@@ -768,6 +995,24 @@ msgid ""
 msgstr ""
 "La factura \"%(invoice)s\" es a público en general y debe usar el método de "
 "pago PUE."
+
+#, python-format
+msgctxt "model:ir.message,text:msg_global_retencion"
+msgid ""
+"Invoice \"%(invoice)s\" is for the general public and can not have withheld "
+"taxes."
+msgstr ""
+"La factura «%(invoice)s» es a público en general y no puede llevar "
+"retenciones."
+
+#, python-format
+msgctxt "model:ir.message,text:msg_line_negative"
+msgid ""
+"Invoice \"%(invoice)s\" has no other line with the same taxes and enough "
+"amount to subtract \"%(line)s\" as a discount."
+msgstr ""
+"La factura «%(invoice)s» no tiene otra línea con los mismos impuestos e "
+"importe suficiente para restarle «%(line)s» como descuento."
 
 #, python-format
 msgctxt "model:ir.message,text:msg_line_prodserv"
@@ -1020,6 +1265,18 @@ msgstr ""
 "En la factura \"%(invoice)s\" el uso CFDI \"%(uso)s\" no está permitido para"
 " el régimen \"%(regimen)s\" del receptor."
 
+msgctxt "model:ir.model.button,string:global_mx_cancel_button"
+msgid "Cancel CFDI"
+msgstr "Cancelar CFDI"
+
+msgctxt "model:ir.model.button,string:global_mx_check_cancel_button"
+msgid "Check Cancellation"
+msgstr "Consultar cancelación"
+
+msgctxt "model:ir.model.button,string:global_mx_stamp_button"
+msgid "Stamp"
+msgstr "Timbrar"
+
 msgctxt "model:ir.model.button,string:invoice_mx_check_cancel_button"
 msgid "Check Cancellation"
 msgstr "Consultar cancelación"
@@ -1044,9 +1301,21 @@ msgctxt "model:ir.model.button,string:pago_mx_stamp_button"
 msgid "Stamp"
 msgstr "Timbrar"
 
+msgctxt "model:ir.rule.group,name:rule_group_global_companies"
+msgid "User in companies"
+msgstr "Usuario en las empresas"
+
 msgctxt "model:ir.rule.group,name:rule_group_pago_companies"
 msgid "User in companies"
 msgstr "User in companies"
+
+msgctxt "model:ir.ui.menu,name:menu_global"
+msgid "Global Invoices"
+msgstr "Facturas globales"
+
+msgctxt "model:ir.ui.menu,name:menu_global_create"
+msgid "Create Global Invoice"
+msgstr "Crear factura global"
 
 msgctxt "model:ir.ui.menu,name:menu_pago"
 msgid "Payment Complements"
@@ -1079,6 +1348,14 @@ msgstr "Claves de Producto/Servicio"
 msgctxt "model:ir.ui.menu,name:menu_sat_unidad"
 msgid "Unit Codes"
 msgstr "Claves de Unidad"
+
+msgctxt "model:mx.cfdi.global,string:"
+msgid "Global Invoice"
+msgstr "Factura global"
+
+msgctxt "model:mx.cfdi.global.create.start,string:"
+msgid "Mx Cfdi Global Create Start"
+msgstr "Crear factura global"
 
 msgctxt "model:mx.cfdi.pago,string:"
 msgid "Payment Complement"
@@ -1156,6 +1433,10 @@ msgctxt "selection:account.invoice,mx_cfdi_state:"
 msgid "To Stamp"
 msgstr "Por timbrar"
 
+msgctxt "selection:account.invoice,mx_cfdi_state:"
+msgid "In Global Invoice"
+msgstr "En factura global"
+
 msgctxt "selection:account.tax,mx_tipo_factor:"
 msgid "Exempt"
 msgstr "Exento"
@@ -1211,6 +1492,42 @@ msgstr "Timbrado y cancelación de CFDI"
 msgctxt "selection:ir.cron,method:"
 msgid "Update SAT Catalogs"
 msgstr "Actualizar catálogos SAT"
+
+msgctxt "selection:mx.cfdi.global,mx_cancel_motivo:"
+msgid "02 - Voucher issued with errors, without relation"
+msgstr "02 - Comprobante emitido con errores sin relación"
+
+msgctxt "selection:mx.cfdi.global,mx_cancel_motivo:"
+msgid "03 - The operation did not take place"
+msgstr "03 - No se llevó a cabo la operación"
+
+msgctxt "selection:mx.cfdi.global,mx_cancel_motivo:"
+msgid "04 - Nominative operation related to a global invoice"
+msgstr "04 - Operación nominativa relacionada en factura global"
+
+msgctxt "selection:mx.cfdi.global,mx_cfdi_state:"
+msgid "Draft"
+msgstr "Borrador"
+
+msgctxt "selection:mx.cfdi.global,mx_cfdi_state:"
+msgid "To Stamp"
+msgstr "Por timbrar"
+
+msgctxt "selection:mx.cfdi.global,mx_cfdi_state:"
+msgid "Rejected by the PAC"
+msgstr "Rechazada por el PAC"
+
+msgctxt "selection:mx.cfdi.global,mx_cfdi_state:"
+msgid "Stamped"
+msgstr "Timbrada"
+
+msgctxt "selection:mx.cfdi.global,mx_cfdi_state:"
+msgid "Cancellation Pending"
+msgstr "Cancelación pendiente"
+
+msgctxt "selection:mx.cfdi.global,mx_cfdi_state:"
+msgid "Cancelled"
+msgstr "Cancelada"
 
 msgctxt "selection:mx.cfdi.pago,mx_cancel_motivo:"
 msgid "02 - Voucher issued with errors, without relation"
@@ -1323,6 +1640,14 @@ msgstr "Público en general"
 msgctxt "selection:party.party,mx_tipo_receptor:"
 msgid "National with RFC"
 msgstr "Nacional con RFC"
+
+msgctxt "wizard_button:mx.cfdi.global.create,start,create_:"
+msgid "Create"
+msgstr "Crear"
+
+msgctxt "wizard_button:mx.cfdi.global.create,start,end:"
+msgid "Cancel"
+msgstr "Cancelar"
 
 msgctxt "wizard_button:mx.sat.catalog.update,result,end:"
 msgid "Close"

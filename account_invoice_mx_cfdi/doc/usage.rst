@@ -18,6 +18,49 @@ The result is in the :guilabel:`CFDI` tab of the invoice:
 * If the PAC rejects it, fix the data and use the :guilabel:`Stamp CFDI`
   button.
 
+.. _Giving a discount:
+
+Giving a discount
+=================
+
+On the line of the invoice, fill in the :guilabel:`Price before Discount` and
+the :guilabel:`Discount`: the unit price is computed.
+The CFDI shows the price before the discount and the discount, and the taxes
+are computed on the net amount, like on the invoice.
+The accounting only has the net amount.
+
+A line with a negative amount is also reported as a discount, shared between
+the other lines with the same taxes.
+
+If the module *Sale Discount* is activated, the invoices take the discount of
+the sales.
+
+.. _Issuing a global invoice:
+
+Issuing a global invoice
+========================
+
+By default each sale to the general public has its own CFDI.
+To report them together, set the :guilabel:`Global Invoice Periodicity` on the
+company.
+From then on, their invoices are posted without being stamped and wait *In
+Global Invoice*.
+Uncheck :guilabel:`Include in Global Invoice` on an invoice to stamp it alone.
+
+At the end of the period, use
+:menuselection:`Financial --> Invoices --> Global Invoices --> Create Global
+Invoice`, review the draft and use the :guilabel:`Stamp` button.
+The SAT asks to issue it within 24 hours after the end of the period.
+There is one for each currency.
+
+* A return of a sale that is not reported yet is subtracted from it.
+  Afterwards, the credit note has its own CFDI related to the global invoice.
+* If a customer asks for the CFDI of a sale that is already reported, credit it
+  and create a new invoice for the customer.
+  Or cancel the global invoice with the reason 04, cancel the invoice of the
+  sale, and create the global invoice again: it replaces the cancelled one.
+* The bimonthly periodicity is only for the regime 621.
+
 .. _Printing a CFDI:
 
 Printing a CFDI

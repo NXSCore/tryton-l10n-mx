@@ -187,3 +187,7 @@ class InvoiceCFDI(CFDIReport):
 
 class PagoCFDI(CFDIReport):
     __name__ = 'mx.cfdi.pago'
+
+
+class GlobalCFDI(CFDIReport):
+    __name__ = 'mx.cfdi.global'

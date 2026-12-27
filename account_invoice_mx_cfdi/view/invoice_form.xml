@@ -7,6 +7,8 @@
         <field name="mx_metodo_pago"/>
         <label name="mx_forma_pago"/>
         <field name="mx_forma_pago"/>
+        <label name="mx_agrupar"/>
+        <field name="mx_agrupar"/>
         <label name="mx_periodicidad"/>
         <field name="mx_periodicidad"/>
     </xpath>
@@ -16,6 +18,8 @@
             <field name="mx_cfdi_state"/>
             <label name="mx_cfdi_uuid"/>
             <field name="mx_cfdi_uuid"/>
+            <label name="mx_global"/>
+            <field name="mx_global" colspan="3" readonly="1"/>
             <label name="mx_cfdi_date"/>
             <field name="mx_cfdi_date"/>
             <label name="mx_cfdi_xml"/>

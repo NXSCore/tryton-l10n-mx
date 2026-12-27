@@ -23,6 +23,7 @@ MOTIVO_CANCELACION = [
 
 CFDI_STATE = [
     (None, ''),
+    ('to_global', "In Global Invoice"),
     ('to_stamp', "To Stamp"),
     ('error', "Rejected by the PAC"),
     ('stamped', "Stamped"),

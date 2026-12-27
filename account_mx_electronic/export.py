@@ -394,7 +394,9 @@ class Export(Wizard):
         for invoice in dict.fromkeys(invoices):
             comprobante = self._comprobante(invoice)
             if comprobante:
-                comprobantes.append(comprobante)
+                # Several sales can be on the same global invoice
+                if comprobante not in comprobantes:
+                    comprobantes.append(comprobante)
             else:
                 without.add(invoice)
         for pago in Pago.search([
@@ -419,9 +421,12 @@ class Export(Wizard):
         party = invoice.party
         uuid = (
             invoice.mx_uuid_recibido if invoice.type == 'in'
-            else invoice.mx_cfdi_uuid)
+            else invoice.mx_uuid_vigente)
+        total = abs(invoice.total_amount)
+        if invoice.type == 'out' and uuid and not invoice.mx_cfdi_uuid:
+            total = invoice.mx_global.amount
         values = {
-            'total': abs(invoice.total_amount),
+            'total': total,
             **cls._currency(invoice.currency, invoice.currency_date),
             }
         if uuid:
