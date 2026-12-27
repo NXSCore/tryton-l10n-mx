@@ -103,16 +103,21 @@ class AccountMxTestCase(CompanyTestMixin, ModuleTestCase):
                                     'Retención ISR 10% honorarios',
                                     'Retención IVA 2/3 a proveedores',
                                     ])])))
-            self.assertEqual(TaxRule.search([], count=True), 3)
+            self.assertEqual(TaxRule.search([], count=True), 5)
             self.assertTrue(TaxCode.search([]))
             count = Account.search([], count=True)
 
             # Without the SAT catalogs the taxes have no code; it is completed
             # when the chart is updated
             taxes = Tax.search([('active', 'in', [True, False])])
-            self.assertEqual(len(taxes), 145)
-            self.assertEqual(len([t for t in taxes if t.active]), 17)
+            self.assertEqual(len(taxes), 150)
+            self.assertEqual(len([t for t in taxes if t.active]), 22)
             for tax in taxes:
+                if tax.childs:
+                    # It only groups the taxes of the imported services
+                    self.assertEqual(tax.type, 'none')
+                    self.assertEqual(sum(t.rate for t in tax.childs), 0)
+                    continue
                 self.assertEqual(
                     tax.mx_cash_account.template,
                     tax.template.mx_cash_account)
@@ -137,7 +142,7 @@ class AccountMxTestCase(CompanyTestMixin, ModuleTestCase):
             update.start.account, = Account.search([('parent', '=', None)])
             update.transition_update()
             taxes = Tax.search([('active', 'in', [True, False])])
-            self.assertEqual(len(taxes), 145)
+            self.assertEqual(len(taxes), 150)
             for tax in taxes:
                 code = tax.template.mx_impuesto
                 if code == 'local':

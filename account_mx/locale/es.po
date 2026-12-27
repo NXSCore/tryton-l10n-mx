@@ -6,6 +6,18 @@ msgctxt "field:account.invoice,mx_diot_operacion:"
 msgid "Operation Type (DIOT)"
 msgstr "Tipo de operación (DIOT)"
 
+msgctxt "field:account.invoice.tax,mx_importacion:"
+msgid "Import"
+msgstr "Importación"
+
+msgctxt "field:account.invoice.tax,mx_pedimento:"
+msgid "Customs Declaration"
+msgstr "Pedimento"
+
+msgctxt "field:account.invoice.tax,mx_tercero:"
+msgid "Supplier of the Import"
+msgstr "Proveedor de la importación"
+
 msgctxt "field:account.mx.diot.result,archivo:"
 msgid "File"
 msgstr "Archivo"
@@ -202,6 +214,18 @@ msgctxt "help:account.invoice,mx_diot_operacion:"
 msgid "Leave empty to use that of the supplier."
 msgstr "Vacío: se usa el del proveedor."
 
+msgctxt "help:account.invoice.tax,mx_pedimento:"
+msgid "The 15 digits of the number of the pedimento."
+msgstr "Los 15 dígitos del número de pedimento."
+
+msgctxt "help:account.invoice.tax,mx_tercero:"
+msgid ""
+"Who sold the goods, if the invoice is from the customs or the customs "
+"broker. It is reported on the DIOT."
+msgstr ""
+"Quien vendió la mercancía, si la factura es de la aduana o del agente "
+"aduanal. Se informa en la DIOT."
+
 msgctxt "help:account.mx.diot.start,proporcion:"
 msgid ""
 "From 0 to 1. It is only required if the period has taxes creditable in "
@@ -315,6 +339,15 @@ msgctxt "model:ir.message,text:msg_diot_global"
 msgid "Global Operations"
 msgstr "Operaciones globales"
 
+#, python-format
+msgctxt "model:ir.message,text:msg_diot_import_supplier"
+msgid ""
+"The tax \"%(tax)s\" of the invoice \"%(invoice)s\" is of an import and its supplier is not foreign.\n"
+"Set the supplier of the import on the tax line, or \"Foreign without RFC\" as the recipient type of the party. For a virtual transfer between companies in Mexico use the operation type 08."
+msgstr ""
+"El impuesto «%(tax)s» de la factura «%(invoice)s» es de una importación y su proveedor no es extranjero.\n"
+"Indica el proveedor de la importación en el renglón del impuesto, o «Extranjero sin RFC» como tipo de receptor del tercero. Para una transferencia virtual entre empresas en México usa el tipo de operación 08."
+
 msgctxt "model:ir.message,text:msg_diot_no_country"
 msgid "the address of the invoice has no foreign country"
 msgstr "la dirección de la factura no tiene un país extranjero"
@@ -361,6 +394,12 @@ msgid ""
 msgstr ""
 "Indica la proporción de acreditamiento: el impuesto «%(tax)s» es "
 "acreditable en proporción."
+
+#, python-format
+msgctxt "model:ir.message,text:msg_pedimento_invalid"
+msgid ""
+"The number of the customs declaration \"%(number)s\" must have 15 digits."
+msgstr "El número de pedimento «%(number)s» debe tener 15 dígitos."
 
 msgctxt "model:ir.message,text:msg_tax_cash_copy"
 msgid "The taxes collected or paid can not be copied."

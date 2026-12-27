@@ -39,6 +39,19 @@ number of times.
    does
    not post the transfer between accounts used in Mexico.
 
+Invoice Tax
+===========
+
+The `Invoice Tax <account_invoice:model-account.invoice.tax>` of an import has
+the *Supplier of the Import* and the *Customs Declaration*, because the goods
+are cleared by the customs or a customs broker and the DIOT reports who sold
+them.
+An invoice with a tax of an import can not be posted if neither its party nor
+the *Supplier of the Import* is foreign, except for the virtual transfers.
+
+The VAT on services is a tax without amount with two children, the creditable
+and the due, which offset each other.
+
 .. _wizard-account.mx.diot:
 
 DIOT

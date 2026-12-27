@@ -8,7 +8,7 @@
 |---|---|
 | [`account_invoice_mx_cfdi`](account_invoice_mx_cfdi) | Electronic invoices (CFDI 4.0), with discounts and global invoices, and payment complements 2.0: generates, seals, stamps, cancels and prints them. Stamps with **Finkok**, or with a simulated PAC for demonstrations. |
 | [`account_mx_electronic`](account_mx_electronic) | Electronic accounting of the SAT (Anexo 24 version 1.3): chart of accounts, trial balance, journal entries and account ledger. |
-| [`account_mx`](account_mx) | Chart of accounts based on the grouping codes of the SAT, catalog of taxes (VAT, income tax, excise and local taxes), transfer of the VAT when the invoices are paid, and the DIOT file. |
+| [`account_mx`](account_mx) | Chart of accounts based on the grouping codes of the SAT, catalog of taxes (VAT, also on imports, income tax, excise and local taxes), transfer of the VAT when the invoices are paid, and the DIOT file. |
 | [`account_mx_reports`](account_mx_reports) | Customizable financial statements (financial position, comprehensive income, changes in equity and cash flows) and trial balance, on screen, PDF and spreadsheet. |
 
 The interface is in English and Spanish. The accounts and taxes are in Spanish, as named by the SAT.
@@ -70,7 +70,8 @@ done
 ## Not supported yet
 
 - Foreign trade complement
-- VAT on imports
+- Excise tax (IEPS) on imports, and tax credit of certified companies
+- Income tax withheld from residents abroad
 - Bank data on the journal entries of the electronic accounting
 - Folio ledger of the electronic accounting
 - Aged balances with the Mexican format

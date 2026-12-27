@@ -569,6 +569,75 @@ this repository contains the full copyright notices and license terms. -->
             <field name="mx_impuesto">002</field>
             <field name="mx_tipo_factor">Exento</field>
         </record>
+        <record model="account.tax.template" id="impuesto_iva16_imp_bienes">
+            <field name="name">IVA 16% importación de bienes (pedimento)</field>
+            <field name="description">IVA 16% importación</field>
+            <field name="sequence" eval="322"/>
+            <field name="group" ref="grupo_iva_compras"/>
+            <field name="type">percentage</field>
+            <field name="rate" eval="Decimal('0.16')"/>
+            <field name="account" ref="plan_sat"/>
+            <field name="invoice_account" ref="cuenta_119_02"/>
+            <field name="credit_note_account" ref="cuenta_119_02"/>
+            <field name="mx_cash_account" ref="cuenta_118_02"/>
+            <field name="mx_diot">importacion_bienes</field>
+            <field name="mx_impuesto">002</field>
+            <field name="mx_tipo_factor">Tasa</field>
+        </record>
+        <record model="account.tax.template" id="impuesto_iva16_imp_servicios">
+            <field name="name">IVA 16% importación de servicios e intangibles</field>
+            <field name="description">IVA 16% importación de servicios</field>
+            <field name="sequence" eval="324"/>
+            <field name="group" ref="grupo_iva_compras"/>
+            <field name="type">none</field>
+            <field name="account" ref="plan_sat"/>
+            <field name="mx_impuesto">002</field>
+            <field name="mx_tipo_factor">Tasa</field>
+        </record>
+        <record model="account.tax.template" id="impuesto_iva16_imp_servicios_acreditable">
+            <field name="name">IVA 16% importación de servicios (acreditable)</field>
+            <field name="description">IVA 16% importación acreditable</field>
+            <field name="sequence" eval="325"/>
+            <field name="parent" ref="impuesto_iva16_imp_servicios"/>
+            <field name="type">percentage</field>
+            <field name="rate" eval="Decimal('0.16')"/>
+            <field name="account" ref="plan_sat"/>
+            <field name="invoice_account" ref="cuenta_119_02"/>
+            <field name="credit_note_account" ref="cuenta_119_02"/>
+            <field name="mx_cash_account" ref="cuenta_118_02"/>
+            <field name="mx_diot">importacion_servicios</field>
+            <field name="mx_impuesto">002</field>
+            <field name="mx_tipo_factor">Tasa</field>
+        </record>
+        <record model="account.tax.template" id="impuesto_iva16_imp_servicios_causado">
+            <field name="name">IVA 16% importación de servicios (causado)</field>
+            <field name="description">IVA 16% importación causado</field>
+            <field name="sequence" eval="326"/>
+            <field name="parent" ref="impuesto_iva16_imp_servicios"/>
+            <field name="type">percentage</field>
+            <field name="rate" eval="Decimal('-0.16')"/>
+            <field name="account" ref="plan_sat"/>
+            <field name="invoice_account" ref="cuenta_213_01_002"/>
+            <field name="credit_note_account" ref="cuenta_213_01_002"/>
+            <field name="mx_cash_account" ref="cuenta_213_01_001"/>
+            <field name="mx_impuesto">002</field>
+            <field name="mx_tipo_factor">Tasa</field>
+        </record>
+        <record model="account.tax.template" id="impuesto_exento_importacion">
+            <field name="name">IVA exento importación</field>
+            <field name="description">IVA exento importación</field>
+            <field name="sequence" eval="328"/>
+            <field name="group" ref="grupo_iva_compras"/>
+            <field name="type">percentage</field>
+            <field name="rate" eval="Decimal('0')"/>
+            <field name="account" ref="plan_sat"/>
+            <field name="invoice_account" ref="cuenta_119_02"/>
+            <field name="credit_note_account" ref="cuenta_119_02"/>
+            <field name="mx_cash_account" ref="cuenta_118_02"/>
+            <field name="mx_diot">importacion_exenta</field>
+            <field name="mx_impuesto">002</field>
+            <field name="mx_tipo_factor">Exento</field>
+        </record>
         <record model="account.tax.template" id="impuesto_ret_isr10_ventas">
             <field name="name">Retención ISR 10% de clientes</field>
             <field name="description">Retención ISR 10%</field>
@@ -2463,6 +2532,45 @@ this repository contains the full copyright notices and license terms. -->
         <record model="account.tax.code.template" id="codigo_base_exento_compras">
             <field name="name">Base IVA exento compras</field>
             <field name="parent" ref="codigo_iva_compras"/>
+            <field name="account" ref="plan_sat"/>
+        </record>
+        <record model="account.tax.code.template" id="codigo_base_iva16_imp_bienes">
+            <field name="name">Base IVA 16% importación de bienes</field>
+            <field name="parent" ref="codigo_iva_compras"/>
+            <field name="account" ref="plan_sat"/>
+        </record>
+        <record model="account.tax.code.template" id="codigo_tax_iva16_imp_bienes">
+            <field name="name">Importe IVA 16% importación de bienes</field>
+            <field name="parent" ref="codigo_iva_compras"/>
+            <field name="account" ref="plan_sat"/>
+        </record>
+        <record model="account.tax.code.template" id="codigo_base_iva16_imp_servicios_acreditable">
+            <field name="name">Base IVA 16% importación de servicios</field>
+            <field name="parent" ref="codigo_iva_compras"/>
+            <field name="account" ref="plan_sat"/>
+        </record>
+        <record model="account.tax.code.template" id="codigo_tax_iva16_imp_servicios_acreditable">
+            <field name="name">Importe IVA 16% importación de servicios</field>
+            <field name="parent" ref="codigo_iva_compras"/>
+            <field name="account" ref="plan_sat"/>
+        </record>
+        <record model="account.tax.code.template" id="codigo_base_exento_importacion">
+            <field name="name">Base IVA exento importación</field>
+            <field name="parent" ref="codigo_iva_compras"/>
+            <field name="account" ref="plan_sat"/>
+        </record>
+        <record model="account.tax.code.template" id="codigo_iva_importacion_causado">
+            <field name="name">IVA causado por importación de servicios en facturas</field>
+            <field name="account" ref="plan_sat"/>
+        </record>
+        <record model="account.tax.code.template" id="codigo_base_iva16_imp_servicios_causado">
+            <field name="name">Base IVA causado 16% importación de servicios</field>
+            <field name="parent" ref="codigo_iva_importacion_causado"/>
+            <field name="account" ref="plan_sat"/>
+        </record>
+        <record model="account.tax.code.template" id="codigo_tax_iva16_imp_servicios_causado">
+            <field name="name">Importe IVA causado 16% importación de servicios</field>
+            <field name="parent" ref="codigo_iva_importacion_causado"/>
             <field name="account" ref="plan_sat"/>
         </record>
         <record model="account.tax.code.template" id="codigo_ret_compras">
@@ -5015,6 +5123,104 @@ this repository contains the full copyright notices and license terms. -->
             <field name="amount">base</field>
             <field name="type">credit</field>
         </record>
+        <record model="account.tax.code.line.template" id="linea_base_iva16_imp_bienes_invoice">
+            <field name="code" ref="codigo_base_iva16_imp_bienes"/>
+            <field name="operator">+</field>
+            <field name="tax" ref="impuesto_iva16_imp_bienes"/>
+            <field name="amount">base</field>
+            <field name="type">invoice</field>
+        </record>
+        <record model="account.tax.code.line.template" id="linea_base_iva16_imp_bienes_credit">
+            <field name="code" ref="codigo_base_iva16_imp_bienes"/>
+            <field name="operator">-</field>
+            <field name="tax" ref="impuesto_iva16_imp_bienes"/>
+            <field name="amount">base</field>
+            <field name="type">credit</field>
+        </record>
+        <record model="account.tax.code.line.template" id="linea_tax_iva16_imp_bienes_invoice">
+            <field name="code" ref="codigo_tax_iva16_imp_bienes"/>
+            <field name="operator">+</field>
+            <field name="tax" ref="impuesto_iva16_imp_bienes"/>
+            <field name="amount">tax</field>
+            <field name="type">invoice</field>
+        </record>
+        <record model="account.tax.code.line.template" id="linea_tax_iva16_imp_bienes_credit">
+            <field name="code" ref="codigo_tax_iva16_imp_bienes"/>
+            <field name="operator">-</field>
+            <field name="tax" ref="impuesto_iva16_imp_bienes"/>
+            <field name="amount">tax</field>
+            <field name="type">credit</field>
+        </record>
+        <record model="account.tax.code.line.template" id="linea_base_iva16_imp_servicios_acreditable_invoice">
+            <field name="code" ref="codigo_base_iva16_imp_servicios_acreditable"/>
+            <field name="operator">+</field>
+            <field name="tax" ref="impuesto_iva16_imp_servicios_acreditable"/>
+            <field name="amount">base</field>
+            <field name="type">invoice</field>
+        </record>
+        <record model="account.tax.code.line.template" id="linea_base_iva16_imp_servicios_acreditable_credit">
+            <field name="code" ref="codigo_base_iva16_imp_servicios_acreditable"/>
+            <field name="operator">-</field>
+            <field name="tax" ref="impuesto_iva16_imp_servicios_acreditable"/>
+            <field name="amount">base</field>
+            <field name="type">credit</field>
+        </record>
+        <record model="account.tax.code.line.template" id="linea_tax_iva16_imp_servicios_acreditable_invoice">
+            <field name="code" ref="codigo_tax_iva16_imp_servicios_acreditable"/>
+            <field name="operator">+</field>
+            <field name="tax" ref="impuesto_iva16_imp_servicios_acreditable"/>
+            <field name="amount">tax</field>
+            <field name="type">invoice</field>
+        </record>
+        <record model="account.tax.code.line.template" id="linea_tax_iva16_imp_servicios_acreditable_credit">
+            <field name="code" ref="codigo_tax_iva16_imp_servicios_acreditable"/>
+            <field name="operator">-</field>
+            <field name="tax" ref="impuesto_iva16_imp_servicios_acreditable"/>
+            <field name="amount">tax</field>
+            <field name="type">credit</field>
+        </record>
+        <record model="account.tax.code.line.template" id="linea_base_exento_importacion_invoice">
+            <field name="code" ref="codigo_base_exento_importacion"/>
+            <field name="operator">+</field>
+            <field name="tax" ref="impuesto_exento_importacion"/>
+            <field name="amount">base</field>
+            <field name="type">invoice</field>
+        </record>
+        <record model="account.tax.code.line.template" id="linea_base_exento_importacion_credit">
+            <field name="code" ref="codigo_base_exento_importacion"/>
+            <field name="operator">-</field>
+            <field name="tax" ref="impuesto_exento_importacion"/>
+            <field name="amount">base</field>
+            <field name="type">credit</field>
+        </record>
+        <record model="account.tax.code.line.template" id="linea_base_iva16_imp_servicios_causado_invoice">
+            <field name="code" ref="codigo_base_iva16_imp_servicios_causado"/>
+            <field name="operator">+</field>
+            <field name="tax" ref="impuesto_iva16_imp_servicios_causado"/>
+            <field name="amount">base</field>
+            <field name="type">invoice</field>
+        </record>
+        <record model="account.tax.code.line.template" id="linea_base_iva16_imp_servicios_causado_credit">
+            <field name="code" ref="codigo_base_iva16_imp_servicios_causado"/>
+            <field name="operator">-</field>
+            <field name="tax" ref="impuesto_iva16_imp_servicios_causado"/>
+            <field name="amount">base</field>
+            <field name="type">credit</field>
+        </record>
+        <record model="account.tax.code.line.template" id="linea_tax_iva16_imp_servicios_causado_invoice">
+            <field name="code" ref="codigo_tax_iva16_imp_servicios_causado"/>
+            <field name="operator">-</field>
+            <field name="tax" ref="impuesto_iva16_imp_servicios_causado"/>
+            <field name="amount">tax</field>
+            <field name="type">invoice</field>
+        </record>
+        <record model="account.tax.code.line.template" id="linea_tax_iva16_imp_servicios_causado_credit">
+            <field name="code" ref="codigo_tax_iva16_imp_servicios_causado"/>
+            <field name="operator">+</field>
+            <field name="tax" ref="impuesto_iva16_imp_servicios_causado"/>
+            <field name="amount">tax</field>
+            <field name="type">credit</field>
+        </record>
         <record model="account.tax.code.line.template" id="linea_base_ret_isr10_honorarios_invoice">
             <field name="code" ref="codigo_base_ret_isr10_honorarios"/>
             <field name="operator">+</field>
@@ -6617,6 +6823,35 @@ this repository contains the full copyright notices and license terms. -->
             <field name="group" ref="grupo_iva_compras"/>
             <field name="origin_tax" ref="impuesto_iva16_compras"/>
             <field name="tax" ref="impuesto_iva8_compras"/>
+        </record>
+        <record model="account.tax.rule.template" id="regla_importacion_bienes">
+            <field name="name">Importación de bienes (IVA en el pedimento)</field>
+            <field name="kind">purchase</field>
+            <field name="account" ref="plan_sat"/>
+        </record>
+        <record model="account.tax.rule.line.template" id="regla_importacion_bienes_linea">
+            <field name="rule" ref="regla_importacion_bienes"/>
+            <field name="group" ref="grupo_iva_compras"/>
+            <field name="origin_tax" ref="impuesto_iva16_compras"/>
+        </record>
+        <record model="account.tax.rule.line.template" id="regla_importacion_bienes_ret">
+            <field name="rule" ref="regla_importacion_bienes"/>
+            <field name="group" ref="grupo_ret_compras"/>
+        </record>
+        <record model="account.tax.rule.template" id="regla_importacion_servicios">
+            <field name="name">Importación de servicios e intangibles (IVA 16%)</field>
+            <field name="kind">purchase</field>
+            <field name="account" ref="plan_sat"/>
+        </record>
+        <record model="account.tax.rule.line.template" id="regla_importacion_servicios_linea">
+            <field name="rule" ref="regla_importacion_servicios"/>
+            <field name="group" ref="grupo_iva_compras"/>
+            <field name="origin_tax" ref="impuesto_iva16_compras"/>
+            <field name="tax" ref="impuesto_iva16_imp_servicios"/>
+        </record>
+        <record model="account.tax.rule.line.template" id="regla_importacion_servicios_ret">
+            <field name="rule" ref="regla_importacion_servicios"/>
+            <field name="group" ref="grupo_ret_compras"/>
         </record>
     </data>
     <data grouped="1">

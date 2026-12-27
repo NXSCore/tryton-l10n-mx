@@ -24,6 +24,13 @@ this repository contains the full copyright notices and license terms. -->
         <record model="ir.message" id="msg_diot_global">
             <field name="text">Global Operations</field>
         </record>
+        <record model="ir.message" id="msg_diot_import_supplier">
+            <field name="text">The tax "%(tax)s" of the invoice "%(invoice)s" is of an import and its supplier is not foreign.
+Set the supplier of the import on the tax line, or "Foreign without RFC" as the recipient type of the party. For a virtual transfer between companies in Mexico use the operation type 08.</field>
+        </record>
+        <record model="ir.message" id="msg_pedimento_invalid">
+            <field name="text">The number of the customs declaration "%(number)s" must have 15 digits.</field>
+        </record>
         <record model="ir.message" id="msg_diot_no_country">
             <field name="text">the address of the invoice has no foreign country</field>
         </record>

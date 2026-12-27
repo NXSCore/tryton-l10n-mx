@@ -7886,6 +7886,20 @@ this repository contains the full copyright notices and license terms. -->
             <field name="parent" ref="cuenta_113_08"/>
             <field name="mx_codigo_agrupador" ref="account_mx_electronic.cod_113_08"/>
         </record>
+        <record model="account.account.template" id="cuenta_213_01_001">
+            <field name="code">213.01.001</field>
+            <field name="name">IVA causado por importación de servicios</field>
+            <field name="type" ref="tipo_impuestos_pagar"/>
+            <field name="parent" ref="cuenta_213_01"/>
+            <field name="mx_codigo_agrupador" ref="account_mx_electronic.cod_213_01"/>
+        </record>
+        <record model="account.account.template" id="cuenta_213_01_002">
+            <field name="code">213.01.002</field>
+            <field name="name">IVA por causar en importación de servicios</field>
+            <field name="type" ref="tipo_impuestos_pagar"/>
+            <field name="parent" ref="cuenta_213_01"/>
+            <field name="mx_codigo_agrupador" ref="account_mx_electronic.cod_213_01"/>
+        </record>
         <record model="account.account.template" id="cuenta_213_07_02">
             <field name="code">213.07.002</field>
             <field name="name">Impuesto sobre hospedaje cobrado</field>

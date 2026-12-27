@@ -128,7 +128,7 @@ Export the chart and the trial balance to the SAT::
     ...         return etree.fromstring(archive.read(name))
     >>> root = export('catalogo')
     >>> len(root)
-    1076
+    1078
     >>> levels = {n.get('NumCta'): (
     ...         n.get('Nivel'), n.get('SubCtaDe'), n.get('Natur'))
     ...     for n in root}

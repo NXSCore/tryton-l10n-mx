@@ -103,7 +103,12 @@ Es para una empresa que todavía no tiene plan de cuentas: no sustituye ni convi
 - Si ya tenías el plan con la numeración anterior (102.01), «Actualizar plan de cuentas desde plantilla» cambia
   los números sin afectar los asientos. Hazlo antes de enviar tu primer catálogo al SAT, o vuelve a enviarlo.
 - **IVA:** ventas y compras al 16 %, 8 % (región fronteriza), 0 % y exento. **Retenciones:** ISR 10 % y
-  1.25 % (RESICO), IVA 2/3 y 4 % (autotransporte). No incluye IVA de importación.
+  1.25 % (RESICO), IVA 2/3 y 4 % (autotransporte).
+- **IVA de importación:** para servicios e intangibles del extranjero, un solo impuesto registra el IVA
+  acreditable y el causado sin cambiar lo que se paga al proveedor. Para bienes, el IVA del pedimento se
+  captura en la factura de la aduana o del agente aduanal, con el proveedor extranjero y el número de
+  pedimento en el renglón del impuesto. Ambos llegan a la DIOT al pagar. No incluye el IEPS de importación,
+  el crédito fiscal de empresas certificadas ni las retenciones de ISR a residentes en el extranjero.
 - **Impuestos archivados:** otros 128 vienen creados pero inactivos, para activar solo los que uses en
   Contabilidad → Configuración → Impuestos (busca con «Activo: No»): IEPS por tasa y bebidas
   saborizadas por litro, ISR 20 %, IVA 16 % (desperdicios) y 5.3333 % (frontera), 5 al millar,
@@ -111,7 +116,7 @@ Es para una empresa que todavía no tiene plan de cuentas: no sustituye ni convi
   Actualizar el plan respeta los que hayas activado o desactivado.
 - El IEPS forma parte de la base del IVA: ponlos juntos en la línea de la factura.
 - Honorarios, arrendamiento, fletes y otros gastos ya proponen sus impuestos y retenciones.
-- Reglas de impuestos para región fronteriza y exportación; se asignan en cada tercero.
+- Reglas de impuestos para región fronteriza, exportación e importación; se asignan en cada tercero.
 - Los códigos de impuestos suman lo facturado en el periodo, no lo cobrado o pagado. Sirven para
   conciliar; para la declaración usa el reporte de impuestos cobrados y pagados.
 - Pide a tu contador que revise las cuentas y tasas antes de usarlo en producción.
@@ -285,9 +290,9 @@ done
 ## Pendientes
 
 - Complemento de comercio exterior
-- IVA de importación en el plan de cuentas
 - Datos bancarios en las pólizas y auxiliar de folios
 - Antigüedad de saldos con formato de México
+- IEPS de importación, crédito fiscal de empresas certificadas y retenciones a residentes en el extranjero
 
 ## Licencia
 

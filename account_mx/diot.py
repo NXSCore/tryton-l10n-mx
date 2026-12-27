@@ -7,6 +7,7 @@ It is made from the taxes paid, which already have the date of each payment.
 """
 import calendar
 import datetime as dt
+import re
 from decimal import Decimal
 
 from trytond.i18n import gettext
@@ -54,6 +55,8 @@ OPERACIONES = [
     ('85', "85 - Others"),
     ('87', "87 - Global Operations"),
     ]
+# The SAT writes it with two spaces between the parts
+PEDIMENTO = re.compile(r'\d{2}  \d{2}  \d{4}  \d{7}')
 TERCEROS = [
     (diot_txt.NACIONAL, "National"),
     (diot_txt.EXTRANJERO, "Foreign"),
@@ -61,7 +64,15 @@ TERCEROS = [
     ]
 
 
+def es_importacion(concepto):
+    return (concepto or '').startswith('importacion_')
+
+
 class DiotError(ValidationError):
+    pass
+
+
+class PedimentoError(ValidationError):
     pass
 
 
@@ -116,6 +127,86 @@ class Invoice(metaclass=PoolMeta):
         super().__setup__()
         # It can be filled in after posting
         cls._check_modify_exclude.add('mx_diot_operacion')
+
+    @classmethod
+    def _post(cls, invoices):
+        # The taxes can not be modified later
+        for invoice in invoices:
+            if invoice.type != 'in' or invoice.state in {'posted', 'paid'}:
+                continue
+            for tax in invoice.taxes:
+                if tax.mx_importacion:
+                    tax.mx_diot_importacion()
+        super()._post(invoices)
+
+
+class InvoiceTax(metaclass=PoolMeta):
+    __name__ = 'account.invoice.tax'
+    _states = {
+        'readonly': Eval('invoice_state') != 'draft',
+        'invisible': ~Eval('mx_importacion', False),
+        }
+    mx_importacion = fields.Function(
+        fields.Boolean("Import"), 'on_change_with_mx_importacion')
+    mx_tercero = fields.Many2One(
+        'party.party', "Supplier of the Import", ondelete='RESTRICT',
+        states=_states,
+        help="Who sold the goods, if the invoice is from the customs or "
+        "the customs broker. It is reported on the DIOT.")
+    mx_pedimento = fields.Char(
+        "Customs Declaration", states=_states,
+        help="The 15 digits of the number of the pedimento.")
+    del _states
+
+    @fields.depends('tax')
+    def on_change_with_mx_importacion(self, name=None):
+        return bool(self.tax and es_importacion(self.tax.mx_diot))
+
+    @fields.depends('mx_pedimento')
+    def on_change_mx_pedimento(self):
+        digits = re.sub(r'[\s-]', '', self.mx_pedimento or '')
+        if re.fullmatch(r'[0-9]{15}', digits):
+            self.mx_pedimento = '  '.join(
+                [digits[:2], digits[2:4], digits[4:8], digits[8:]])
+
+    @classmethod
+    def validate_fields(cls, taxes, field_names):
+        super().validate_fields(taxes, field_names)
+        if field_names and 'mx_pedimento' not in field_names:
+            return
+        for tax in taxes:
+            if tax.mx_pedimento and not PEDIMENTO.fullmatch(
+                    tax.mx_pedimento):
+                raise PedimentoError(gettext(
+                        'account_mx.msg_pedimento_invalid',
+                        number=tax.mx_pedimento))
+
+    def _credit(self):
+        line = super()._credit()
+        line.mx_tercero = self.mx_tercero
+        line.mx_pedimento = self.mx_pedimento
+        return line
+
+    def mx_diot_importacion(self):
+        "Return the supplier and the operation type of an import"
+        invoice = self.invoice
+        party = self.mx_tercero or invoice.party
+        operacion = party.mx_diot_operacion
+        if not self.mx_tercero:
+            operacion = invoice.mx_diot_operacion or operacion
+        if party.mx_receptor == 'extranjero':
+            if (self.tax.mx_diot == 'importacion_bienes'
+                    or operacion in {None, '87'}):
+                operacion = '07'
+        elif (party.mx_receptor != 'publico'
+                and (self.mx_tercero or operacion == '08')):
+            # Goods delivered in Mexico with virtual customs declarations
+            operacion = '08'
+        else:
+            raise DiotError(gettext(
+                    'account_mx.msg_diot_import_supplier',
+                    tax=self.rec_name, invoice=invoice.rec_name))
+        return party, operacion
 
 
 class DiotStart(ModelView):
@@ -272,22 +363,29 @@ class Diot(Wizard):
         renglones, nombres = {}, {}
         problemas, sin_operacion = {}, {}
         for record in records:
-            invoice, tax = record.invoice, record.tax
+            tax, party = record.tax, record.invoice.party
             try:
-                datos = cls._tercero(invoice, sin_operacion)
+                if es_importacion(tax.mx_diot):
+                    party, operacion = (
+                        record.invoice_tax.mx_diot_importacion())
+                else:
+                    operacion = (record.invoice.mx_diot_operacion
+                        or party.mx_diot_operacion)
+                datos = cls._tercero(
+                    record.invoice, party, operacion, sin_operacion)
             except DiotError as error:
-                problemas[invoice.party, error.message] = None
+                problemas[party, error.message] = None
                 continue
             clave = (
                 datos['tipo_tercero'], datos['operacion'],
-                datos.get('rfc') or invoice.party.id)
+                datos.get('rfc') or party.id)
             renglon = renglones.get(clave)
             if renglon is None:
                 renglon = renglones[clave] = diot_txt.Renglon(**datos)
                 nombres[clave] = (
                     gettext('account_mx.msg_diot_global')
                     if datos['tipo_tercero'] == diot_txt.GLOBAL
-                    else invoice.party.rec_name)
+                    else party.rec_name)
             concepto = tax.mx_diot
             if concepto == 'retenido':
                 renglon.otros[concepto] -= record.amount
@@ -336,10 +434,8 @@ class Diot(Wizard):
         return '\n'.join(lines)
 
     @classmethod
-    def _tercero(cls, invoice, sin_operacion):
+    def _tercero(cls, invoice, party, operacion, sin_operacion):
         "Return the values that identify the supplier"
-        party = invoice.party
-        operacion = invoice.mx_diot_operacion or party.mx_diot_operacion
         if party.mx_receptor == 'publico' or operacion == '87':
             return {
                 'tipo_tercero': diot_txt.GLOBAL,
@@ -347,7 +443,7 @@ class Diot(Wizard):
                 'rfc': diot_txt.RFC_GLOBAL,
                 }
         if party.mx_receptor == 'extranjero':
-            datos = cls._extranjero(invoice)
+            datos = cls._extranjero(invoice, party)
         else:
             rfc = party.mx_rfc
             if not rfc:
@@ -361,8 +457,7 @@ class Diot(Wizard):
         return {'operacion': operacion, **datos}
 
     @classmethod
-    def _extranjero(cls, invoice):
-        party = invoice.party
+    def _extranjero(cls, invoice, party):
         identifiers = [
             i.code for i in party.identifiers
             if i.type not in {'mx_vat', 'mx_rfc'}]
@@ -370,7 +465,9 @@ class Diot(Wizard):
             identifiers.insert(0, party.tax_identifier.code)
         if not identifiers:
             raise DiotError(gettext('account_mx.msg_diot_no_identifier'))
-        address = invoice.invoice_address
+        address = (
+            invoice.invoice_address if party == invoice.party
+            else party.address_get(type='invoice'))
         country = address.country if address else None
         if not country or country.code == 'MX':
             raise DiotError(gettext('account_mx.msg_diot_no_country'))
