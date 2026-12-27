@@ -960,7 +960,8 @@ class XLSXReport(Report):
             cell.alignment = Alignment(
                 horizontal='right' if cell.column > 1 else None,
                 wrap_text=True)
-        sheet.freeze_panes = sheet.cell(sheet.max_row + 1, 1)
+        # Getting the cell would add an empty row
+        sheet.freeze_panes = 'A%s' % (sheet.max_row + 1)
 
     @classmethod
     def number_format(cls, currency):
