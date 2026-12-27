@@ -520,6 +520,7 @@ this repository contains the full copyright notices and license terms. -->
             <field name="invoice_account" ref="cuenta_119_01"/>
             <field name="credit_note_account" ref="cuenta_119_01"/>
             <field name="mx_cash_account" ref="cuenta_118_01"/>
+            <field name="mx_diot">iva16</field>
             <field name="mx_impuesto">002</field>
             <field name="mx_tipo_factor">Tasa</field>
         </record>
@@ -534,6 +535,7 @@ this repository contains the full copyright notices and license terms. -->
             <field name="invoice_account" ref="cuenta_119_01"/>
             <field name="credit_note_account" ref="cuenta_119_01"/>
             <field name="mx_cash_account" ref="cuenta_118_01"/>
+            <field name="mx_diot">norte</field>
             <field name="mx_impuesto">002</field>
             <field name="mx_tipo_factor">Tasa</field>
         </record>
@@ -548,6 +550,7 @@ this repository contains the full copyright notices and license terms. -->
             <field name="invoice_account" ref="cuenta_119_01"/>
             <field name="credit_note_account" ref="cuenta_119_01"/>
             <field name="mx_cash_account" ref="cuenta_118_01"/>
+            <field name="mx_diot">cero</field>
             <field name="mx_impuesto">002</field>
             <field name="mx_tipo_factor">Tasa</field>
         </record>
@@ -562,6 +565,7 @@ this repository contains the full copyright notices and license terms. -->
             <field name="invoice_account" ref="cuenta_119_01"/>
             <field name="credit_note_account" ref="cuenta_119_01"/>
             <field name="mx_cash_account" ref="cuenta_118_01"/>
+            <field name="mx_diot">exento</field>
             <field name="mx_impuesto">002</field>
             <field name="mx_tipo_factor">Exento</field>
         </record>
@@ -734,6 +738,7 @@ this repository contains the full copyright notices and license terms. -->
             <field name="invoice_account" ref="cuenta_216_10_02"/>
             <field name="credit_note_account" ref="cuenta_216_10_02"/>
             <field name="mx_cash_account" ref="cuenta_216_10_01"/>
+            <field name="mx_diot">retenido</field>
             <field name="mx_impuesto">002</field>
             <field name="mx_tipo_factor">Tasa</field>
         </record>
@@ -748,6 +753,7 @@ this repository contains the full copyright notices and license terms. -->
             <field name="invoice_account" ref="cuenta_216_10_02"/>
             <field name="credit_note_account" ref="cuenta_216_10_02"/>
             <field name="mx_cash_account" ref="cuenta_216_10_01"/>
+            <field name="mx_diot">retenido</field>
             <field name="mx_impuesto">002</field>
             <field name="mx_tipo_factor">Tasa</field>
         </record>
@@ -762,6 +768,7 @@ this repository contains the full copyright notices and license terms. -->
             <field name="invoice_account" ref="cuenta_216_10_02"/>
             <field name="credit_note_account" ref="cuenta_216_10_02"/>
             <field name="mx_cash_account" ref="cuenta_216_10_01"/>
+            <field name="mx_diot">retenido</field>
             <field name="mx_impuesto">002</field>
             <field name="mx_tipo_factor">Tasa</field>
             <field name="mx_archived" eval="True"/>
@@ -777,6 +784,7 @@ this repository contains the full copyright notices and license terms. -->
             <field name="invoice_account" ref="cuenta_216_10_02"/>
             <field name="credit_note_account" ref="cuenta_216_10_02"/>
             <field name="mx_cash_account" ref="cuenta_216_10_01"/>
+            <field name="mx_diot">retenido</field>
             <field name="mx_impuesto">002</field>
             <field name="mx_tipo_factor">Tasa</field>
             <field name="mx_archived" eval="True"/>

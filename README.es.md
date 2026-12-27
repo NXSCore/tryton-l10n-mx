@@ -2,13 +2,13 @@
 
 [English](README.md)
 
-**Versión de Tryton: 8.2** · Estado: **en desarrollo** (probado solo con el ambiente de pruebas de Finkok)
+**Versión de Tryton: 8.2** · Estado: **beta** (probado solo con el ambiente de pruebas de Finkok)
 
 | Módulo | Qué hace |
 |---|---|
 | `account_invoice_mx_cfdi` | Genera, sella, timbra, cancela e imprime el CFDI 4.0 de las facturas de cliente y sus complementos de pago 2.0 (REP). Timbra con **Finkok** o con un PAC simulado para demostraciones. |
 | `account_mx_electronic` | Contabilidad electrónica del SAT (Anexo 24, versión 1.3): catálogo de cuentas, balanza, pólizas y auxiliar de cuentas. Necesita el anterior. |
-| `account_mx` | Plan de cuentas basado en el código agrupador del SAT, con catálogo de impuestos (IVA, ISR, IEPS y locales), traspaso del IVA al cobrar o pagar y estados financieros. Necesita los dos anteriores. |
+| `account_mx` | Plan de cuentas basado en el código agrupador del SAT, con catálogo de impuestos (IVA, ISR, IEPS y locales), traspaso del IVA al cobrar o pagar y archivo de la DIOT. Necesita los dos anteriores. |
 | `account_mx_reports` | Estados financieros básicos (situación financiera, resultado integral, cambios en el capital contable y flujos de efectivo) y balanza de comprobación, en pantalla, PDF y Excel. Cada estado se puede modificar o copiar. Necesita `account_mx_electronic`. |
 
 ## Requisitos
@@ -207,6 +207,25 @@ Ten en cuenta:
 - Usa un diario de tipo «Situación» para el cierre del ejercicio: así el resultado del año cerrado se conserva.
 - Si una cuenta falta en un estado, su importe sale en un renglón aparte en lugar de perderse.
 
+## DIOT
+
+Contabilidad → Informes → DIOT (SAT) genera el archivo de carga masiva de 54 campos, para periodos
+desde enero de 2025, a partir del IVA pagado en el mes.
+
+- **Proveedores:** indica su «Tipo de operación (DIOT)», en la misma pestaña que el RFC. Si una factura es
+  distinta, cámbialo en ella. Sin ese dato, un proveedor nacional se informa como «85 - Otros».
+- **Extranjeros:** elige «Extranjero sin RFC» en «Tipo de receptor CFDI», agrega su número de
+  identificación fiscal y pon el país en la dirección de la factura.
+- **Impuestos:** cada uno tiene su «Concepto en la DIOT» y su acreditamiento. Si tus compras son de la
+  frontera sur, cambia el concepto del IVA 8%. Si ya tenías el plan de cuentas, actualízalo desde su
+  plantilla para llenar los conceptos.
+- **Actividades mixtas:** marca el IVA como «Acreditable en proporción» e indica la proporción al generar.
+- Las notas de crédito van como devoluciones. Si superan lo pagado en el mes, el excedente no va en el
+  archivo y se avisa.
+- El manifiesto de efectos fiscales siempre va como «01 Sí». Cámbialo en el archivo si no aplica.
+- Las compras sin ningún impuesto no se informan; usa «IVA 0%» o «IVA exento».
+- No se ha probado todavía en el portal del SAT: revisa el resultado con tu contador.
+
 ## Ambiente de demostración
 
 Requiere `uv` y `npm`. Crea una base SQLite con empresa, clientes y facturas de ejemplo.
@@ -236,7 +255,7 @@ done
 - IVA de importación en el plan de cuentas
 - IVA de facturas en moneda extranjera al tipo de cambio del pago
 - Datos bancarios en las pólizas y auxiliar de folios
-- DIOT y antigüedad de saldos con formato de México
+- Antigüedad de saldos con formato de México
 
 ## Licencia
 

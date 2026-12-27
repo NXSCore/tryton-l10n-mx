@@ -5,5 +5,10 @@
         <label name="mx_cash_account"/>
         <field name="mx_cash_account"/>
         <newline/>
+        <label name="mx_diot"/>
+        <field name="mx_diot"/>
+        <label name="mx_diot_acreditamiento"/>
+        <field name="mx_diot_acreditamiento"/>
+        <newline/>
     </xpath>
 </data>

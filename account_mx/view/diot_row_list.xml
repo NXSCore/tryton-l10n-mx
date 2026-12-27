@@ -1,0 +1,15 @@
+<?xml version="1.0"?>
+<tree>
+    <field name="tercero" expand="1"/>
+    <field name="identificador"/>
+    <field name="tipo_tercero"/>
+    <field name="operacion"/>
+    <field name="valor"/>
+    <field name="devoluciones"/>
+    <field name="acreditable"/>
+    <field name="no_acreditable"/>
+    <field name="retenido"/>
+    <field name="exento"/>
+    <field name="cero"/>
+    <field name="no_objeto"/>
+</tree>

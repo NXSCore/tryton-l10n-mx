@@ -1,0 +1,12 @@
+<?xml version="1.0"?>
+<form>
+    <label name="company"/>
+    <field name="company"/>
+    <newline/>
+    <label name="anio"/>
+    <field name="anio" grouping="0"/>
+    <label name="mes"/>
+    <field name="mes"/>
+    <label name="proporcion"/>
+    <field name="proporcion"/>
+</form>

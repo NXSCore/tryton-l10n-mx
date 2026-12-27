@@ -12,5 +12,40 @@ this repository contains the full copyright notices and license terms. -->
         <record model="ir.message" id="msg_tax_cash_paid">
             <field name="text">Taxes paid, invoice %(invoice)s - %(party)s</field>
         </record>
+        <record model="ir.message" id="msg_diot_currency">
+            <field name="text">The DIOT is submitted in pesos and the currency of "%(company)s" is not MXN.</field>
+        </record>
+        <record model="ir.message" id="msg_diot_empty">
+            <field name="text">There are no payments to suppliers to report for that period.</field>
+        </record>
+        <record model="ir.message" id="msg_diot_excess">
+            <field name="text">The returns of "%(party)s" exceed the payments of the period by %(amount)s: the excess is not in the file.</field>
+        </record>
+        <record model="ir.message" id="msg_diot_global">
+            <field name="text">Global Operations</field>
+        </record>
+        <record model="ir.message" id="msg_diot_no_country">
+            <field name="text">the address of the invoice has no foreign country</field>
+        </record>
+        <record model="ir.message" id="msg_diot_no_identifier">
+            <field name="text">has no foreign tax identifier</field>
+        </record>
+        <record model="ir.message" id="msg_diot_no_operation">
+            <field name="text">These suppliers have no operation type and are reported as "85 - Others":
+%(parties)s</field>
+        </record>
+        <record model="ir.message" id="msg_diot_no_rfc">
+            <field name="text">has no RFC</field>
+        </record>
+        <record model="ir.message" id="msg_diot_operation">
+            <field name="text">the operation type is missing or not valid for a national or foreign supplier</field>
+        </record>
+        <record model="ir.message" id="msg_diot_parties">
+            <field name="text">Complete the data of these suppliers to generate the DIOT:
+%(parties)s</field>
+        </record>
+        <record model="ir.message" id="msg_diot_proportion">
+            <field name="text">Enter the crediting proportion: the tax "%(tax)s" is creditable in proportion.</field>
+        </record>
     </data>
 </tryton>

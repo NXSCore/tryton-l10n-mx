@@ -35,3 +35,17 @@ number of times.
    The *Account Tax Cash Module* reports the tax codes on a cash basis, but
    does
    not post the transfer between accounts used in Mexico.
+
+.. _wizard-account.mx.diot:
+
+DIOT
+====
+
+The *DIOT* wizard generates the batch file of the informative return of
+operations with third parties, from the taxes paid to suppliers.
+The layout is in :file:`diot_txt.py`, which does not depend on the database.
+
+* The *DIOT Concept* of each tax sets the field where it is reported, and the
+  *VAT Crediting* the section of its amount.
+* The taxes of the credit notes are returns, and the VAT is net of them.
+* The *Operation Type* comes from the invoice, or from its supplier.

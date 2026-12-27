@@ -2,6 +2,90 @@
 msgid ""
 msgstr "Content-Type: text/plain; charset=utf-8\n"
 
+msgctxt "field:account.invoice,mx_diot_operacion:"
+msgid "Operation Type (DIOT)"
+msgstr "Tipo de operación (DIOT)"
+
+msgctxt "field:account.mx.diot.result,archivo:"
+msgid "File"
+msgstr "Archivo"
+
+msgctxt "field:account.mx.diot.result,avisos:"
+msgid "Warnings"
+msgstr "Avisos"
+
+msgctxt "field:account.mx.diot.result,nombre:"
+msgid "Name"
+msgstr "Nombre"
+
+msgctxt "field:account.mx.diot.result,renglones:"
+msgid "Suppliers"
+msgstr "Proveedores"
+
+msgctxt "field:account.mx.diot.row,acreditable:"
+msgid "Creditable VAT"
+msgstr "IVA acreditable"
+
+msgctxt "field:account.mx.diot.row,cero:"
+msgid "VAT 0%"
+msgstr "IVA 0%"
+
+msgctxt "field:account.mx.diot.row,devoluciones:"
+msgid "Returns and Discounts"
+msgstr "Devoluciones y descuentos"
+
+msgctxt "field:account.mx.diot.row,exento:"
+msgid "Exempt"
+msgstr "Exento"
+
+msgctxt "field:account.mx.diot.row,identificador:"
+msgid "Tax Identifier"
+msgstr "Identificación fiscal"
+
+msgctxt "field:account.mx.diot.row,no_acreditable:"
+msgid "Not Creditable VAT"
+msgstr "IVA no acreditable"
+
+msgctxt "field:account.mx.diot.row,no_objeto:"
+msgid "Not Subject to VAT"
+msgstr "No objeto del IVA"
+
+msgctxt "field:account.mx.diot.row,operacion:"
+msgid "Operation Type"
+msgstr "Tipo de operación"
+
+msgctxt "field:account.mx.diot.row,retenido:"
+msgid "VAT Withheld"
+msgstr "IVA retenido"
+
+msgctxt "field:account.mx.diot.row,tercero:"
+msgid "Supplier"
+msgstr "Proveedor"
+
+msgctxt "field:account.mx.diot.row,tipo_tercero:"
+msgid "Type"
+msgstr "Tipo"
+
+msgctxt "field:account.mx.diot.row,valor:"
+msgid "Value with VAT"
+msgstr "Valor con IVA"
+
+msgctxt "field:account.mx.diot.start,anio:"
+msgid "Year"
+msgstr "Año"
+
+msgctxt "field:account.mx.diot.start,company:"
+msgid "Company"
+msgstr "Empresa"
+
+msgctxt "field:account.mx.diot.start,mes:"
+msgid "Month"
+msgstr "Mes"
+
+msgctxt "field:account.mx.diot.start,proporcion:"
+msgid "Crediting Proportion"
+msgstr "Proporción de acreditamiento"
+
 msgctxt "field:account.mx.tax_cash,amount:"
 msgid "Tax"
 msgstr "Impuesto"
@@ -86,6 +170,14 @@ msgctxt "field:account.tax,mx_cash_account:"
 msgid "Account when Paid"
 msgstr "Cuenta al cobrar o pagar"
 
+msgctxt "field:account.tax,mx_diot:"
+msgid "DIOT Concept"
+msgstr "Concepto en la DIOT"
+
+msgctxt "field:account.tax,mx_diot_acreditamiento:"
+msgid "VAT Crediting (DIOT)"
+msgstr "Acreditamiento del IVA (DIOT)"
+
 msgctxt "field:account.tax.template,mx_archived:"
 msgid "Create Archived"
 msgstr "Crear archivado"
@@ -93,6 +185,26 @@ msgstr "Crear archivado"
 msgctxt "field:account.tax.template,mx_cash_account:"
 msgid "Account when Paid"
 msgstr "Cuenta al cobrar o pagar"
+
+msgctxt "field:account.tax.template,mx_diot:"
+msgid "DIOT Concept"
+msgstr "Concepto en la DIOT"
+
+msgctxt "field:party.party,mx_diot_operacion:"
+msgid "Operation Type (DIOT)"
+msgstr "Tipo de operación (DIOT)"
+
+msgctxt "help:account.invoice,mx_diot_operacion:"
+msgid "Leave empty to use that of the supplier."
+msgstr "Vacío: se usa el del proveedor."
+
+msgctxt "help:account.mx.diot.start,proporcion:"
+msgid ""
+"From 0 to 1. It is only required if the period has taxes creditable in "
+"proportion."
+msgstr ""
+"De 0 a 1. Solo es obligatoria si el periodo tiene impuestos acreditables en "
+"proporción."
 
 msgctxt "help:account.mx.tax_cash,payment_date:"
 msgid ""
@@ -107,13 +219,41 @@ msgstr ""
 "Al cobrar o pagar la factura, el impuesto se traspasa a esta cuenta. Si está"
 " vacía no se traspasa ni se informa."
 
+msgctxt "help:account.tax,mx_diot:"
+msgid ""
+"Where the tax is reported on the DIOT when the supplier is paid. Leave "
+"empty to not report it."
+msgstr ""
+"Dónde se informa el impuesto en la DIOT cuando se paga al proveedor. Vacío: "
+"no se informa."
+
 msgctxt "help:account.tax.template,mx_archived:"
 msgid "The tax is created inactive; each company activates those it uses."
 msgstr "El impuesto se crea inactivo; cada empresa activa los que usa."
 
+msgctxt "help:party.party,mx_diot_operacion:"
+msgid ""
+"The usual operation with the supplier. With \"Global Operations\" it is "
+"reported together with the others of that type."
+msgstr ""
+"La operación habitual con el proveedor. Con «Operaciones globales» se "
+"informa junto con los demás de ese tipo."
+
 msgctxt "model:account.journal,name:journal_tax_cash"
 msgid "Tax Transfer"
 msgstr "Traspaso de impuestos"
+
+msgctxt "model:account.mx.diot.result,string:"
+msgid "DIOT"
+msgstr "DIOT"
+
+msgctxt "model:account.mx.diot.row,string:"
+msgid "DIOT Supplier"
+msgstr "Proveedor de la DIOT"
+
+msgctxt "model:account.mx.diot.start,string:"
+msgid "DIOT"
+msgstr "DIOT"
 
 msgctxt "model:account.mx.tax_cash,string:"
 msgid "Tax Collected or Paid"
@@ -134,6 +274,81 @@ msgstr "Impuestos cobrados y pagados por factura"
 msgctxt "model:ir.action,name:act_tax_cash_summary"
 msgid "Taxes Collected and Paid"
 msgstr "Impuestos cobrados y pagados"
+
+msgctxt "model:ir.action,name:wizard_diot"
+msgid "DIOT (SAT)"
+msgstr "DIOT (SAT)"
+
+#, python-format
+msgctxt "model:ir.message,text:msg_diot_currency"
+msgid ""
+"The DIOT is submitted in pesos and the currency of \"%(company)s\" is not "
+"MXN."
+msgstr "La DIOT se presenta en pesos y la moneda de «%(company)s» no es MXN."
+
+msgctxt "model:ir.message,text:msg_diot_empty"
+msgid "There are no payments to suppliers to report for that period."
+msgstr "No hay pagos a proveedores que informar en ese periodo."
+
+#, python-format
+msgctxt "model:ir.message,text:msg_diot_excess"
+msgid ""
+"The returns of \"%(party)s\" exceed the payments of the period by "
+"%(amount)s: the excess is not in the file."
+msgstr ""
+"Las devoluciones de «%(party)s» superan los pagos del periodo por "
+"%(amount)s: el excedente no va en el archivo."
+
+msgctxt "model:ir.message,text:msg_diot_global"
+msgid "Global Operations"
+msgstr "Operaciones globales"
+
+msgctxt "model:ir.message,text:msg_diot_no_country"
+msgid "the address of the invoice has no foreign country"
+msgstr "la dirección de la factura no tiene un país extranjero"
+
+msgctxt "model:ir.message,text:msg_diot_no_identifier"
+msgid "has no foreign tax identifier"
+msgstr "no tiene número de identificación fiscal extranjero"
+
+#, python-format
+msgctxt "model:ir.message,text:msg_diot_no_operation"
+msgid ""
+"These suppliers have no operation type and are reported as \"85 - Others\":\n"
+"%(parties)s"
+msgstr ""
+"Estos proveedores no tienen tipo de operación y se informan como «85 - Otros»:\n"
+"%(parties)s"
+
+msgctxt "model:ir.message,text:msg_diot_no_rfc"
+msgid "has no RFC"
+msgstr "no tiene RFC"
+
+msgctxt "model:ir.message,text:msg_diot_operation"
+msgid ""
+"the operation type is missing or not valid for a national or foreign "
+"supplier"
+msgstr ""
+"falta el tipo de operación o no es válido para un proveedor nacional o "
+"extranjero"
+
+#, python-format
+msgctxt "model:ir.message,text:msg_diot_parties"
+msgid ""
+"Complete the data of these suppliers to generate the DIOT:\n"
+"%(parties)s"
+msgstr ""
+"Completa los datos de estos proveedores para generar la DIOT:\n"
+"%(parties)s"
+
+#, python-format
+msgctxt "model:ir.message,text:msg_diot_proportion"
+msgid ""
+"Enter the crediting proportion: the tax \"%(tax)s\" is creditable in "
+"proportion."
+msgstr ""
+"Indica la proporción de acreditamiento: el impuesto «%(tax)s» es "
+"acreditable en proporción."
 
 msgctxt "model:ir.message,text:msg_tax_cash_copy"
 msgid "The taxes collected or paid can not be copied."
@@ -157,6 +372,10 @@ msgctxt "model:ir.rule.group,name:rule_group_tax_cash_summary_companies"
 msgid "User in companies"
 msgstr "Usuario en las empresas"
 
+msgctxt "model:ir.ui.menu,name:menu_diot"
+msgid "DIOT (SAT)"
+msgstr "DIOT (SAT)"
+
 msgctxt "model:ir.ui.menu,name:menu_tax_cash"
 msgid "Taxes Collected and Paid by Invoice"
 msgstr "Impuestos cobrados y pagados por factura"
@@ -165,6 +384,122 @@ msgctxt "model:ir.ui.menu,name:menu_tax_cash_summary"
 msgid "Taxes Collected and Paid"
 msgstr "Impuestos cobrados y pagados"
 
+msgctxt "selection:account.invoice,mx_diot_operacion:"
+msgid "02 - Sale of Goods"
+msgstr "02 - Enajenación de bienes"
+
+msgctxt "selection:account.invoice,mx_diot_operacion:"
+msgid "03 - Professional Services"
+msgstr "03 - Prestación de servicios profesionales"
+
+msgctxt "selection:account.invoice,mx_diot_operacion:"
+msgid "06 - Lease of Goods"
+msgstr "06 - Uso o goce temporal de bienes"
+
+msgctxt "selection:account.invoice,mx_diot_operacion:"
+msgid "07 - Import of Goods or Services"
+msgstr "07 - Importación de bienes o servicios"
+
+msgctxt "selection:account.invoice,mx_diot_operacion:"
+msgid "08 - Import by Virtual Transfer"
+msgstr "08 - Importación por transferencia virtual"
+
+msgctxt "selection:account.invoice,mx_diot_operacion:"
+msgid "85 - Others"
+msgstr "85 - Otros"
+
+msgctxt "selection:account.invoice,mx_diot_operacion:"
+msgid "87 - Global Operations"
+msgstr "87 - Operaciones globales"
+
+msgctxt "selection:account.mx.diot.row,operacion:"
+msgid "02 - Sale of Goods"
+msgstr "02 - Enajenación de bienes"
+
+msgctxt "selection:account.mx.diot.row,operacion:"
+msgid "03 - Professional Services"
+msgstr "03 - Prestación de servicios profesionales"
+
+msgctxt "selection:account.mx.diot.row,operacion:"
+msgid "06 - Lease of Goods"
+msgstr "06 - Uso o goce temporal de bienes"
+
+msgctxt "selection:account.mx.diot.row,operacion:"
+msgid "07 - Import of Goods or Services"
+msgstr "07 - Importación de bienes o servicios"
+
+msgctxt "selection:account.mx.diot.row,operacion:"
+msgid "08 - Import by Virtual Transfer"
+msgstr "08 - Importación por transferencia virtual"
+
+msgctxt "selection:account.mx.diot.row,operacion:"
+msgid "85 - Others"
+msgstr "85 - Otros"
+
+msgctxt "selection:account.mx.diot.row,operacion:"
+msgid "87 - Global Operations"
+msgstr "87 - Operaciones globales"
+
+msgctxt "selection:account.mx.diot.row,tipo_tercero:"
+msgid "National"
+msgstr "Nacional"
+
+msgctxt "selection:account.mx.diot.row,tipo_tercero:"
+msgid "Foreign"
+msgstr "Extranjero"
+
+msgctxt "selection:account.mx.diot.row,tipo_tercero:"
+msgid "Global"
+msgstr "Global"
+
+msgctxt "selection:account.mx.diot.start,mes:"
+msgid "01 - January"
+msgstr "01 - enero"
+
+msgctxt "selection:account.mx.diot.start,mes:"
+msgid "02 - February"
+msgstr "02 - febrero"
+
+msgctxt "selection:account.mx.diot.start,mes:"
+msgid "03 - March"
+msgstr "03 - marzo"
+
+msgctxt "selection:account.mx.diot.start,mes:"
+msgid "04 - April"
+msgstr "04 - abril"
+
+msgctxt "selection:account.mx.diot.start,mes:"
+msgid "05 - May"
+msgstr "05 - mayo"
+
+msgctxt "selection:account.mx.diot.start,mes:"
+msgid "06 - June"
+msgstr "06 - junio"
+
+msgctxt "selection:account.mx.diot.start,mes:"
+msgid "07 - July"
+msgstr "07 - julio"
+
+msgctxt "selection:account.mx.diot.start,mes:"
+msgid "08 - August"
+msgstr "08 - agosto"
+
+msgctxt "selection:account.mx.diot.start,mes:"
+msgid "09 - September"
+msgstr "09 - septiembre"
+
+msgctxt "selection:account.mx.diot.start,mes:"
+msgid "10 - October"
+msgstr "10 - octubre"
+
+msgctxt "selection:account.mx.diot.start,mes:"
+msgid "11 - November"
+msgstr "11 - noviembre"
+
+msgctxt "selection:account.mx.diot.start,mes:"
+msgid "12 - December"
+msgstr "12 - diciembre"
+
 msgctxt "selection:account.mx.tax_cash.summary,type:"
 msgid "Collected from Customers"
 msgstr "Cobrado a clientes"
@@ -172,3 +507,151 @@ msgstr "Cobrado a clientes"
 msgctxt "selection:account.mx.tax_cash.summary,type:"
 msgid "Paid to Suppliers"
 msgstr "Pagado a proveedores"
+
+msgctxt "selection:account.tax,mx_diot:"
+msgid "VAT 16%"
+msgstr "IVA 16%"
+
+msgctxt "selection:account.tax,mx_diot:"
+msgid "VAT Northern Border Region"
+msgstr "IVA región fronteriza norte"
+
+msgctxt "selection:account.tax,mx_diot:"
+msgid "VAT Southern Border Region"
+msgstr "IVA región fronteriza sur"
+
+msgctxt "selection:account.tax,mx_diot:"
+msgid "VAT on Import of Tangible Goods"
+msgstr "IVA de importación de bienes tangibles"
+
+msgctxt "selection:account.tax,mx_diot:"
+msgid "VAT on Import of Intangibles and Services"
+msgstr "IVA de importación de intangibles y servicios"
+
+msgctxt "selection:account.tax,mx_diot:"
+msgid "VAT Withheld"
+msgstr "IVA retenido"
+
+msgctxt "selection:account.tax,mx_diot:"
+msgid "Exempt Import"
+msgstr "Importación exenta"
+
+msgctxt "selection:account.tax,mx_diot:"
+msgid "Exempt"
+msgstr "Exento"
+
+msgctxt "selection:account.tax,mx_diot:"
+msgid "VAT 0%"
+msgstr "IVA 0%"
+
+msgctxt "selection:account.tax,mx_diot:"
+msgid "Not Subject to VAT"
+msgstr "No objeto del IVA"
+
+msgctxt "selection:account.tax,mx_diot:"
+msgid "Not Subject to VAT, without Establishment in Mexico"
+msgstr "No objeto del IVA, sin establecimiento en México"
+
+msgctxt "selection:account.tax,mx_diot_acreditamiento:"
+msgid "Creditable"
+msgstr "Acreditable"
+
+msgctxt "selection:account.tax,mx_diot_acreditamiento:"
+msgid "Creditable in Proportion"
+msgstr "Acreditable en proporción"
+
+msgctxt "selection:account.tax,mx_diot_acreditamiento:"
+msgid "Not Creditable: Requirements not Met"
+msgstr "No acreditable: no cumple requisitos"
+
+msgctxt "selection:account.tax,mx_diot_acreditamiento:"
+msgid "Not Creditable: Exempt Activities"
+msgstr "No acreditable: actividades exentas"
+
+msgctxt "selection:account.tax,mx_diot_acreditamiento:"
+msgid "Not Creditable: Activities not Subject to VAT"
+msgstr "No acreditable: actividades no objeto"
+
+msgctxt "selection:account.tax.template,mx_diot:"
+msgid "VAT 16%"
+msgstr "IVA 16%"
+
+msgctxt "selection:account.tax.template,mx_diot:"
+msgid "VAT Northern Border Region"
+msgstr "IVA región fronteriza norte"
+
+msgctxt "selection:account.tax.template,mx_diot:"
+msgid "VAT Southern Border Region"
+msgstr "IVA región fronteriza sur"
+
+msgctxt "selection:account.tax.template,mx_diot:"
+msgid "VAT on Import of Tangible Goods"
+msgstr "IVA de importación de bienes tangibles"
+
+msgctxt "selection:account.tax.template,mx_diot:"
+msgid "VAT on Import of Intangibles and Services"
+msgstr "IVA de importación de intangibles y servicios"
+
+msgctxt "selection:account.tax.template,mx_diot:"
+msgid "VAT Withheld"
+msgstr "IVA retenido"
+
+msgctxt "selection:account.tax.template,mx_diot:"
+msgid "Exempt Import"
+msgstr "Importación exenta"
+
+msgctxt "selection:account.tax.template,mx_diot:"
+msgid "Exempt"
+msgstr "Exento"
+
+msgctxt "selection:account.tax.template,mx_diot:"
+msgid "VAT 0%"
+msgstr "IVA 0%"
+
+msgctxt "selection:account.tax.template,mx_diot:"
+msgid "Not Subject to VAT"
+msgstr "No objeto del IVA"
+
+msgctxt "selection:account.tax.template,mx_diot:"
+msgid "Not Subject to VAT, without Establishment in Mexico"
+msgstr "No objeto del IVA, sin establecimiento en México"
+
+msgctxt "selection:party.party,mx_diot_operacion:"
+msgid "02 - Sale of Goods"
+msgstr "02 - Enajenación de bienes"
+
+msgctxt "selection:party.party,mx_diot_operacion:"
+msgid "03 - Professional Services"
+msgstr "03 - Prestación de servicios profesionales"
+
+msgctxt "selection:party.party,mx_diot_operacion:"
+msgid "06 - Lease of Goods"
+msgstr "06 - Uso o goce temporal de bienes"
+
+msgctxt "selection:party.party,mx_diot_operacion:"
+msgid "07 - Import of Goods or Services"
+msgstr "07 - Importación de bienes o servicios"
+
+msgctxt "selection:party.party,mx_diot_operacion:"
+msgid "08 - Import by Virtual Transfer"
+msgstr "08 - Importación por transferencia virtual"
+
+msgctxt "selection:party.party,mx_diot_operacion:"
+msgid "85 - Others"
+msgstr "85 - Otros"
+
+msgctxt "selection:party.party,mx_diot_operacion:"
+msgid "87 - Global Operations"
+msgstr "87 - Operaciones globales"
+
+msgctxt "wizard_button:account.mx.diot,result,end:"
+msgid "Close"
+msgstr "Cerrar"
+
+msgctxt "wizard_button:account.mx.diot,start,end:"
+msgid "Cancel"
+msgstr "Cancelar"
+
+msgctxt "wizard_button:account.mx.diot,start,generate:"
+msgid "Generate"
+msgstr "Generar"

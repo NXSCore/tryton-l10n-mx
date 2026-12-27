@@ -2,7 +2,11 @@
 # top level of this repository contains the full copyright notices and
 # license terms.
 import re
+from decimal import Decimal
+from unittest import TestCase
+
 from trytond.modules.account.tests import create_chart
+from trytond.modules.account_mx import diot_txt
 from trytond.modules.account_mx_electronic.account import naturaleza
 from trytond.modules.company.tests import (
     CompanyTestMixin, create_company, set_company)
@@ -150,6 +154,71 @@ class AccountMxTestCase(CompanyTestMixin, ModuleTestCase):
         self.assertEqual(naturaleza('801.01'), 'D')
         self.assertEqual(naturaleza('801.02'), 'A')
         self.assertEqual(naturaleza('899.02'), 'A')
+
+
+class DiotTestCase(TestCase):
+    "Test the batch file of the DIOT"
+
+    def test_line(self):
+        "Test the position of each field, as on the example of the SAT"
+        # The example has 1000 and 10 for the value and the returns, 10 for
+        # the creditable VAT, 1 for the not creditable and 100 for the others
+        row = diot_txt.Renglon(
+            tipo_tercero='05', operacion='02', id_fiscal='IDFISCAL',
+            nombre='Nombre ext', pais='ZZZ', lugar='Especificar')
+        for name in diot_txt.GRAVADOS:
+            row.valor[name] = Decimal(1000)
+            row.devoluciones[name] = Decimal(10)
+            row.iva[name, 'gravadas'] = Decimal(10)
+            row.iva[name, 'proporcion'] = Decimal(11)
+            for treatment in ['requisitos', 'exentas', 'no_objeto']:
+                row.iva[name, treatment] = Decimal(1)
+        for name in diot_txt.OTROS:
+            row.otros[name] = Decimal(100)
+        self.assertEqual(row.cerrar(Decimal('0.9')), 0)
+        self.assertEqual(
+            row.linea(),
+            '05|02||IDFISCAL|Nombre ext|ZZZ|Especificar|'
+            + '1000|10|' * 5 + '10|' * 10 + '1|' * 20 + '100|' * 6 + '01')
+
+    def test_national(self):
+        "Test a national supplier has no foreign data nor zeros"
+        row = diot_txt.Renglon(
+            tipo_tercero='04', operacion='85', rfc='AAA010101AAA',
+            nombre='Nombre')
+        row.valor['iva16'] = Decimal('1000.50')
+        row.iva['iva16', 'gravadas'] = Decimal('160.08')
+        row.cerrar()
+        fields = row.linea().split('|')
+        self.assertEqual(len(fields), 54)
+        self.assertEqual(
+            {i: f for i, f in enumerate(fields, 1) if f}, {
+                1: '04', 2: '85', 3: 'AAA010101AAA',
+                12: '1001', 22: '160', 54: '01'})
+
+    def test_excess(self):
+        "Test the returns do not exceed the value"
+        row = diot_txt.Renglon(tipo_tercero='04', operacion='85')
+        row.valor['iva16'] = Decimal(100)
+        row.devoluciones['iva16'] = Decimal(150)
+        row.iva['iva16', 'gravadas'] = Decimal(-8)
+        self.assertEqual(row.cerrar(), 50)
+        self.assertEqual(row.valor['iva16'], 100)
+        self.assertEqual(row.devoluciones['iva16'], 100)
+        self.assertEqual(row.acreditable['iva16', 'gravadas'], 0)
+
+    def test_removed_payment(self):
+        "Test a payment of a previous month that was removed"
+        row = diot_txt.Renglon(tipo_tercero='04', operacion='85')
+        row.valor['iva16'] = Decimal(-100)
+        self.assertEqual(row.cerrar(), 100)
+        self.assertFalse(any(row.importes))
+
+    def test_text(self):
+        "Test the separator is removed from the texts"
+        self.assertEqual(diot_txt.texto('A|B\n C', 40), 'A B C')
+        self.assertEqual(diot_txt.texto('ABCDEF', 3), 'ABC')
+        self.assertIn('USA', diot_txt.PAISES)
 
 
 del ModuleTestCase

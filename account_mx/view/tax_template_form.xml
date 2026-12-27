@@ -6,5 +6,7 @@
         <field name="mx_cash_account"/>
         <label name="mx_archived"/>
         <field name="mx_archived"/>
+        <label name="mx_diot"/>
+        <field name="mx_diot"/>
     </xpath>
 </data>

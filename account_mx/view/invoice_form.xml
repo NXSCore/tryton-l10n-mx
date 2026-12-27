@@ -1,0 +1,7 @@
+<?xml version="1.0"?>
+<data>
+    <xpath expr="//field[@name='mx_uuid_recibido']" position="after">
+        <label name="mx_diot_operacion"/>
+        <field name="mx_diot_operacion"/>
+    </xpath>
+</data>
