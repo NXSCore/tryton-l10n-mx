@@ -130,6 +130,64 @@ class CFDITestCase(unittest.TestCase):
             '500.000000|002|Tasa|0.160000|80.000000|'
             '001|50.000000|500.000000|002|Tasa|0.160000|80.000000||')
 
+    def test_pago_currency(self):
+        "Test a payment in pesos of invoices in dollars and in pesos"
+        iva = cfdi.Tax('002', 'Tasa', Decimal('0.16'), Decimal('100'),
+            Decimal('16'))
+        invoice = sample_comprobante()
+        invoice.conceptos = [cfdi.Concepto(
+                '80101507', Decimal(1), 'E48', 'Consultoría',
+                Decimal('100'), impuestos=[iva])]
+        taxes = cfdi.prorate_taxes(
+            cfdi.to_bytes(cfdi.build(invoice)), Decimal('116'))
+        uuid = '5803EB8D-81CD-4557-8719-26632D2FA434'
+        dollars = cfdi.PagoDocumento(
+            uuid, 'USD', 1, Decimal('116'), Decimal('116'),
+            monto=Decimal('2115.20'), impuestos=taxes)
+        comprobante = sample_comprobante()
+        comprobante.tipo_comprobante = 'P'
+        comprobante.pagos = [cfdi.Pago(
+                '2026-11-30T09:00:00', '03', documentos=[dollars])]
+
+        def nodes(name):
+            root = cfdi.build(comprobante, self.csd)
+            return root.findall('.//{*}' + name)
+
+        pago, = nodes('Pago')
+        self.assertEqual(pago.get('MonedaP'), 'MXN')
+        self.assertEqual(pago.get('TipoCambioP'), '1')
+        self.assertEqual(pago.get('Monto'), '2115.20')
+        document, = nodes('DoctoRelacionado')
+        self.assertEqual(document.get('MonedaDR'), 'USD')
+        self.assertEqual(document.get('ImpPagado'), '116.00')
+        rate = Decimal(document.get('EquivalenciaDR'))
+        self.assertEqual(str(rate), '0.0548411498')
+        # The limits of the SAT for the amount
+        half = Decimal('0.005')
+        half_rate = Decimal('0.00000000005')
+        self.assertGreaterEqual(
+            Decimal('2115.20'), (116 - half) / (rate + half_rate) - half)
+        self.assertLessEqual(
+            Decimal('2115.20'), (116 + half) / (rate - half_rate) + half)
+        tax, = nodes('TrasladoP')
+        self.assertEqual(
+            Decimal(tax.get('BaseP')),
+            cfdi.money(100 / rate, cfdi.SIX))
+        totals, = nodes('Totales')
+        self.assertEqual(totals.get('TotalTrasladosBaseIVA16'), '1823.45')
+        self.assertEqual(totals.get('TotalTrasladosImpuestoIVA16'), '291.75')
+        self.assertEqual(totals.get('MontoTotalPagos'), '2115.20')
+
+        comprobante.pagos[0].documentos.append(cfdi.PagoDocumento(
+                uuid, 'MXN', 1, Decimal('116'), Decimal('116'),
+                impuestos=taxes))
+        self.assertEqual(
+            [d.get('EquivalenciaDR') for d in nodes('DoctoRelacionado')],
+            ['0.0548411498', '1.0000000000'])
+        totals, = nodes('Totales')
+        self.assertEqual(totals.get('MontoTotalPagos'), '2231.20')
+        self.assertEqual(totals.get('TotalTrasladosBaseIVA16'), '1923.45')
+
     def test_sign_and_verify(self):
         root = cfdi.build(sample_comprobante(), self.csd)
         cadena = cfdi.sign(root, self.csd)

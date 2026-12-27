@@ -8,6 +8,10 @@
     <field name="date"/>
     <label name="amount"/>
     <field name="amount"/>
+    <label name="currency"/>
+    <field name="currency"/>
+    <label name="tipo_cambio"/>
+    <field name="tipo_cambio"/>
     <label name="forma_pago"/>
     <field name="forma_pago"/>
     <label name="num_operacion"/>
@@ -33,8 +37,6 @@
             <field name="company"/>
             <label name="move"/>
             <field name="move"/>
-            <label name="currency"/>
-            <field name="currency"/>
         </page>
     </notebook>
     <group id="buttons" colspan="4" col="-1">

@@ -6,6 +6,7 @@
     <field name="parcialidad"/>
     <field name="saldo_anterior"/>
     <field name="amount"/>
+    <field name="monto" optional="1"/>
     <field name="saldo_insoluto"/>
     <field name="estado" optional="0"/>
 </tree>

@@ -69,10 +69,9 @@ done
 
 ## Not supported yet
 
-- Payment complements in a currency other than that of the invoice
 - Global invoice of several sales
 - Discounts and foreign trade complement
-- VAT on imports, and VAT of foreign currency invoices at the exchange rate of the payment
+- VAT on imports
 - Bank data on the journal entries of the electronic accounting
 - Folio ledger of the electronic accounting
 - Aged balances with the Mexican format

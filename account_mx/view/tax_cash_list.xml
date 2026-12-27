@@ -7,5 +7,6 @@
     <field name="tax" expand="2"/>
     <field name="base" sum="1"/>
     <field name="amount" sum="1"/>
+    <field name="invoice_amount" sum="1" optional="1"/>
     <field name="move" optional="1"/>
 </tree>

@@ -6,7 +6,8 @@
 The invoice posts the VAT as not collected or pending payment. When it is paid,
 the corresponding part is transferred to the final account, and the base and
 the tax are stored with the date of the payment, which is how they are
-declared.
+declared.  They are at the exchange rate of the payment: the difference with
+what the invoice posted is part of the currency exchange gain or loss.
 """
 from collections import defaultdict
 from decimal import Decimal
@@ -16,7 +17,8 @@ from sql.aggregate import Min, Sum
 from trytond.i18n import gettext
 from trytond.model import ModelSQL, ModelView, dualmethod, fields
 from trytond.model.exceptions import AccessError
-from trytond.modules.account.exceptions import PeriodNotFoundError
+from trytond.modules.account.exceptions import (
+    AccountMissing, PeriodNotFoundError)
 from trytond.modules.currency.fields import Monetary
 from trytond.pool import Pool, PoolMeta
 from trytond.pyson import Eval, If
@@ -56,6 +58,12 @@ class TaxCash(ModelSQL, ModelView):
     amount = Monetary(
         "Tax", currency='currency', digits='currency', required=True,
         readonly=True)
+    invoice_amount = Monetary(
+        "Tax at Invoice Rate", currency='currency', digits='currency',
+        readonly=True,
+        help="The part of the tax posted by the invoice that was "
+        "transferred. It differs from the tax if the exchange rate of the "
+        "payment is another.")
     move = fields.Many2One(
         'account.move', "Move", readonly=True, ondelete='RESTRICT')
 
@@ -68,6 +76,12 @@ class TaxCash(ModelSQL, ModelView):
     @fields.depends('company')
     def on_change_with_currency(self, name=None):
         return self.company.currency if self.company else None
+
+    @property
+    def transferred(self):
+        # The first records only have the amount, at the rate of the invoice
+        return (self.amount if self.invoice_amount is None
+            else self.invoice_amount)
 
     def get_rec_name(self, name):
         return '%s - %s' % (self.tax.rec_name, self.invoice.rec_name)
@@ -238,10 +252,11 @@ class Invoice(metaclass=PoolMeta):
                         record.invoice_tax, record.payment_date]
                     amounts[0] -= record.base
                     amounts[1] -= record.amount
+                    amounts[2] -= record.transferred
                 by_date = defaultdict(list)
-                for (tax, date), (base, amount) in pending.items():
-                    if base or amount:
-                        by_date[date].append((tax, base, amount))
+                for (tax, date), values in pending.items():
+                    if any(values):
+                        by_date[date].append((tax, *values))
                 for payment_date, amounts in sorted(by_date.items()):
                     period, date = invoice._mx_tax_cash_period(payment_date)
                     move = invoice._mx_tax_cash_move(period, date, amounts)
@@ -256,19 +271,21 @@ class Invoice(metaclass=PoolMeta):
                             tax=tax.tax,
                             base=base,
                             amount=amount,
+                            invoice_amount=transferred,
                             move=move)
-                        for tax, base, amount in amounts)
+                        for tax, base, amount, transferred in amounts)
             Move.save(moves)
             Move.post(moves)
             TaxCash.save(to_save)
 
     def _mx_payment_shares(self):
-        """Return [(date, cumulated share)] of what was paid.
+        """Return [(date, cumulated share, exchange rate)] of what was paid.
 
         Everything that settles the invoice counts, also the credit notes: they
         transfer their own taxes in the opposite direction.
         """
         pool = Pool()
+        Configuration = pool.get('account.configuration')
         Currency = pool.get('currency.currency')
         if (self.state not in {'posted', 'paid', 'cancelled'}
                 or not self.move):
@@ -283,11 +300,27 @@ class Invoice(metaclass=PoolMeta):
         settled = set(self.reconciliation_lines)
         lines = settled | {
             line for line in self.payment_lines if not line.reconciliation}
+        foreign = self.currency != self.company.currency
+        if foreign:
+            exchange = Configuration(1).get_multivalue(
+                'currency_exchange_journal', company=self.company.id)
+        own_rate = self._mx_tax_cash_rate()
         paid = defaultdict(Decimal)
+        # To weight the rate of each date with the amounts that settle
+        weights = defaultdict(lambda: [Decimal(0), Decimal(0)])
         for line in lines:
+            if (foreign and not line.second_currency
+                    and line.move.journal == exchange):
+                # The exchange difference does not pay the invoice
+                continue
+            rate = None
             if (line.second_currency
                     and line.second_currency == self.currency):
                 amount = line.amount_second_currency
+                if foreign and amount and not (
+                        self.total_amount >= 0
+                        and self._mx_is_invoice_line(line)):
+                    rate = (line.debit - line.credit) / amount
             else:
                 with Transaction().set_context(date=self.currency_date):
                     amount = Currency.compute(
@@ -295,38 +328,79 @@ class Invoice(metaclass=PoolMeta):
                         self.currency)
             # An advance counts from the date of the invoice
             date = max(line.move.date, self.move.date)
-            paid[date] += amount if self.type == 'in' else -amount
+            amount = amount if self.type == 'in' else -amount
+            paid[date] += amount
+            if amount * self.total_amount > 0:
+                weights[date][0] += amount
+                weights[date][1] += amount * (rate or own_rate)
+        rates = {d: value / amount for d, (amount, value) in weights.items()}
         shares, total = [], Decimal(0)
         for date, amount in sorted(paid.items()):
             total += amount
             share = total / self.total_amount if self.total_amount else 1
-            shares.append((date, min(max(share, Decimal(0)), Decimal(1))))
+            shares.append((
+                    date, min(max(share, Decimal(0)), Decimal(1)),
+                    rates.get(date, own_rate)))
         if self.reconciled:
-            # Settled: adjust the rounding and the exchange differences
-            date = shares.pop()[0] if shares else self.reconciled
-            shares.append((date, Decimal(1)))
+            # Settled: adjust the rounding
+            date, _, rate = (
+                shares.pop() if shares
+                else (self.reconciled, None, own_rate))
+            shares.append((date, Decimal(1), rate))
         return shares
 
+    def _mx_tax_cash_rate(self):
+        "Exchange rate of the invoice to the company currency"
+        pool = Pool()
+        Currency = pool.get('currency.currency')
+        with Transaction().set_context(date=self.currency_date):
+            return Currency.compute(
+                self.currency, Decimal(1), self.company.currency, round=False)
+
+    @classmethod
+    def _mx_is_invoice_line(cls, line):
+        """Whether the line is from another invoice and not from a payment.
+
+        No money is exchanged when an invoice is settled with a credit note, so
+        both use the rate of the invoice to offset each other.
+        """
+        origin = line.move.origin
+        return isinstance(origin, cls) and line.move in {
+            origin.move, origin.cancel_move}
+
     def _mx_tax_cash_expected(self, taxes):
-        "Return {(tax, payment date): [base, amount]} in company currency"
+        """Return {(tax, payment date): [base, amount, transferred]}.
+
+        They are in the currency of the company: the base and the amount at the
+        rate of the payment, and the transferred at that of the invoice, as it
+        was posted.
+        """
         pool = Pool()
         Currency = pool.get('currency.currency')
         currency = self.company.currency
-        expected = defaultdict(lambda: [Decimal(0), Decimal(0)])
+        foreign = self.currency != currency
+        expected = defaultdict(lambda: [Decimal(0)] * 3)
         shares = self._mx_payment_shares()
         for tax in taxes:
-            # At the exchange rate of the invoice, as it was posted
             with Transaction().set_context(date=self.currency_date):
                 totals = [
                     Currency.compute(self.currency, value, currency)
                     for value in (tax.base, tax.amount)]
-            previous = [Decimal(0), Decimal(0)]
-            for date, share in shares:
-                current = [currency.round(t * share) for t in totals]
+            previous, previous_share = [Decimal(0)] * 3, Decimal(0)
+            paid = [Decimal(0), Decimal(0)]
+            for date, share, rate in shares:
+                posted = [currency.round(t * share) for t in totals]
+                if foreign:
+                    for i, value in enumerate([tax.base, tax.amount]):
+                        paid[i] += value * (share - previous_share) * rate
+                    current = [currency.round(p) for p in paid]
+                else:
+                    current = list(posted)
+                current.append(posted[1])
                 amounts = expected[tax, date]
-                for i in range(2):
+                for i in range(3):
                     amounts[i] += current[i] - previous[i]
-                previous = current
+                previous, previous_share = current, share
         return expected
 
     def _mx_tax_cash_period(self, date):
@@ -348,20 +422,35 @@ class Invoice(metaclass=PoolMeta):
         Journal = pool.get('account.journal')
         ModelData = pool.get('ir.model.data')
         lines = []
-        for tax, _, amount in amounts:
+
+        def add_line(account, balance, description=None):
+            if not balance:
+                return
+            line = Line(account=account, description=description)
+            line.debit = max(balance, Decimal(0))
+            line.credit = max(-balance, Decimal(0))
+            if account.party_required:
+                line.party = self.party
+            lines.append(line)
+
+        difference = Decimal(0)
+        for tax, _, amount, transferred in amounts:
             cash_account = tax.tax.mx_cash_account
-            if not amount or cash_account == tax.account:
-                continue
             if self.type == 'out':
-                amount = -amount
-            for account, balance in [
-                    (tax.account, -amount), (cash_account, amount)]:
-                line = Line(account=account, description=tax.description)
-                line.debit = max(balance, Decimal(0))
-                line.credit = max(-balance, Decimal(0))
-                if account.party_required:
-                    line.party = self.party
-                lines.append(line)
+                amount, transferred = -amount, -transferred
+            if cash_account != tax.account:
+                add_line(tax.account, -transferred, tax.description)
+                add_line(cash_account, amount, tax.description)
+            elif cash_account.type.statement == 'balance':
+                # Without transfer, but it is due at the rate of the payment
+                add_line(cash_account, amount - transferred, tax.description)
+            else:
+                # It is an expense, at the rate of the invoice
+                continue
+            difference += transferred - amount
+        if difference:
+            add_line(self._mx_tax_cash_exchange_account(difference),
+                difference)
         if lines:
             return Move(
                 company=self.company,
@@ -375,6 +464,25 @@ class Invoice(metaclass=PoolMeta):
                     + ('received' if self.type == 'out' else 'paid'),
                     invoice=self.rec_name, party=self.party.rec_name),
                 lines=lines)
+
+    def _mx_tax_cash_exchange_account(self, difference):
+        """Account of the exchange difference of the taxes.
+
+        The payment posts the difference of the whole invoice, and the part of
+        the taxes is not of the company.  So it goes to the opposite account:
+        a debit reduces the gain and a credit reduces the loss.
+        """
+        pool = Pool()
+        Configuration = pool.get('account.configuration')
+        name = 'credit' if difference > 0 else 'debit'
+        account = Configuration(1).get_multivalue(
+            'currency_exchange_%s_account' % name, company=self.company.id)
+        if not account:
+            raise AccountMissing(gettext(
+                    'account.msg_reconciliation_currency_exchange_'
+                    '%s_account_missing' % name,
+                    company=self.company.rec_name))
+        return account
 
 
 class Reconciliation(metaclass=PoolMeta):

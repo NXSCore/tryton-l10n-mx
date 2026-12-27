@@ -44,6 +44,12 @@ For each payment of a PPD invoice a draft is created in
 Review the date and the payment form, and use the :guilabel:`Stamp` button.
 The installment, the balances and the taxes are computed.
 
+The payment can be in a currency other than that of the invoices.
+The one of the move is proposed: change it on the draft, or set the
+:guilabel:`Payment Currency` of the payment method.
+The wizard that pays the invoices always uses the currency of the invoice, so
+set it on the methods of the accounts in pesos.
+
 To correct a stamped one, cancel it and use the
 :guilabel:`Prepare Payment Complements` button of the invoice.
 

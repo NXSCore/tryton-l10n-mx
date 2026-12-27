@@ -143,7 +143,10 @@ el cobro o el pago se contabiliza solo un asiento que traspasa la parte proporci
 
 Ten en cuenta:
 
-- En facturas en moneda extranjera el IVA se traspasa al tipo de cambio de la factura, no al del pago.
+- En facturas en moneda extranjera, el IVA y las retenciones se declaran al tipo de cambio de cada pago. La
+  diferencia con lo que registró la factura se descuenta de la ganancia o pérdida cambiaria.
+- Si ya tenías facturas en moneda extranjera cobradas en parte, al registrar otro cobro o usar «Procesar» se
+  ajustan también sus traspasos anteriores a ese criterio.
 - Todo lo que salda la factura cuenta como cobro, también un ajuste o castigo.
 
 ### Impuestos locales
@@ -163,8 +166,12 @@ público en general. Las tasas locales cambian cada año: confírmalas con tu co
 
 Ten en cuenta:
 
-- El pago se declara en la moneda de la factura. Falta el caso de cobrar en pesos una factura en
-  dólares, o al revés.
+- El pago puede estar en otra moneda, por ejemplo una factura en dólares cobrada en pesos. Se propone la
+  moneda del asiento; cámbiala en el borrador, o indica «Moneda del pago» en el método de pago para que
+  siempre se proponga esa. El asistente de pago registra los cobros en la moneda de la factura, así que
+  conviene indicarla en los métodos de tus cuentas en pesos.
+- El importe en pesos es el del asiento del cobro, según el tipo de cambio de Tryton en esa fecha: si el
+  banco depositó otra cantidad, corrígelo antes de timbrar.
 - Un depósito que paga varias facturas genera un solo complemento si se contabiliza en un solo
   asiento. El asistente de pago hace un asiento, y por tanto un complemento, por factura.
 - Si reviertes el asiento de un cobro ya declarado, cancela también su complemento: Tryton no lo
@@ -249,11 +256,9 @@ done
 
 ## Pendientes
 
-- Complementos de pago en una moneda distinta a la de la factura
 - Factura global que agrupe varias ventas (hoy cada factura a público en general lleva su propio CFDI)
 - Descuentos y comercio exterior
 - IVA de importación en el plan de cuentas
-- IVA de facturas en moneda extranjera al tipo de cambio del pago
 - Datos bancarios en las pólizas y auxiliar de folios
 - Antigüedad de saldos con formato de México
 

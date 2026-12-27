@@ -13,6 +13,7 @@ from decimal import Decimal
 from trytond.i18n import gettext
 from trytond.model import ModelSQL, ModelView, fields
 from trytond.model.exceptions import AccessError
+from trytond.modules.currency.exceptions import RateError
 from trytond.modules.currency.fields import Monetary
 from trytond.pool import Pool
 from trytond.pyson import Eval
@@ -44,7 +45,14 @@ class Pago(ComprobanteMixin, ModelSQL, ModelView):
     move = fields.Many2One(
         'account.move', "Payment Move", required=True, readonly=True)
     currency = fields.Many2One(
-        'currency.currency', "Currency", required=True, readonly=True)
+        'currency.currency', "Payment Currency", required=True,
+        states=_states,
+        help="The currency in which the payment was received. It can be "
+        "different from that of the invoices.")
+    tipo_cambio = fields.Function(fields.Numeric(
+            "Exchange Rate", digits=(None, 6),
+            help="Pesos per unit of the payment currency."),
+        'get_tipo_cambio')
     date = fields.Date(
         "Payment Date", required=True, states=_states,
         help="The day the payment was received.")
@@ -102,7 +110,16 @@ class Pago(ComprobanteMixin, ModelSQL, ModelView):
             ]
 
     def get_amount(self, name):
-        return sum((d.amount for d in self.documentos), Decimal(0))
+        amounts = [d.monto for d in self.documentos]
+        if None not in amounts:
+            return sum(amounts, Decimal(0))
+
+    def get_tipo_cambio(self, name):
+        try:
+            rate = self._mx_tipo_cambio()
+        except RateError:
+            return None
+        return cfdi.money(rate, cfdi.SIX) if rate else None
 
     # -----------------------------------------------------------------
     # Drafts from the payments
@@ -129,9 +146,9 @@ class Pago(ComprobanteMixin, ModelSQL, ModelView):
             groups = defaultdict(list)
             for invoice, line in candidates:
                 if line not in existing:
+                    currency = cls._payment_currency(invoice, line)
                     groups[
-                        line.move, invoice.party, invoice.currency
-                        ].append(Documento(
+                        line.move, invoice.party, currency].append(Documento(
                             invoice=invoice, payment_line=line,
                             amount=Documento.compute_amount(invoice, line)))
             forma_pago = Transaction().context.get('mx_forma_pago')
@@ -144,6 +161,24 @@ class Pago(ComprobanteMixin, ModelSQL, ModelView):
                 for (move, party, currency), documentos in groups.items()]
             cls.save(pagos)
         return pagos
+
+    @classmethod
+    def _payment_currency(cls, invoice, line):
+        "Proposed currency for the payment, it can be changed on the draft"
+        pool = Pool()
+        Currency = pool.get('currency.currency')
+        currency = Transaction().context.get('mx_moneda_pago')
+        if currency:
+            return Currency(currency)
+        # That of the line of the bank
+        currencies = {
+            x.second_currency or line.move.company.currency
+            for x in line.move.lines
+            if x.account != line.account and x.debit > x.credit}
+        if len(currencies) == 1:
+            currency, = currencies
+            return currency
+        return invoice.currency
 
     @classmethod
     def remove_lines(cls, lines):
@@ -192,12 +227,20 @@ class Pago(ComprobanteMixin, ModelSQL, ModelView):
         Currency = pool.get('currency.currency')
         if self.currency.code == 'MXN':
             return None
-        lines = [d.payment_line for d in self.documentos]
-        if (self.company.currency.code == 'MXN'
-                and all(x.second_currency == self.currency for x in lines)):
-            # The exchange rate used to post it
-            pesos = sum(x.credit - x.debit for x in lines)
-            return pesos / sum(abs(x.amount_second_currency) for x in lines)
+        if self.company.currency.code == 'MXN':
+            # The exchange rate used to post it: the lines of the bank and
+            # those of the invoices have the same amount
+            lines = [
+                x for x in self.move.lines
+                if x.second_currency == self.currency
+                and x.amount_second_currency]
+            for side in ('debit', 'credit'):
+                side_lines = [x for x in lines if getattr(x, side)]
+                if side_lines:
+                    return (
+                        sum(getattr(x, side) for x in side_lines)
+                        / sum(abs(x.amount_second_currency)
+                            for x in side_lines))
         with Transaction().set_context(date=self.date):
             mxn, = Currency.search([('code', '=', 'MXN')], limit=1)
             return Currency.compute(
@@ -300,6 +343,12 @@ class PagoDocumento(ModelSQL, ModelView):
     amount = Monetary(
         "Amount Paid", currency='currency', digits='currency',
         required=True, readonly=True)
+    monto = fields.Function(Monetary(
+            "Amount in Payment Currency", currency='payment_currency',
+            digits='payment_currency'), 'get_monto')
+    payment_currency = fields.Function(fields.Many2One(
+            'currency.currency', "Payment Currency"),
+        'on_change_with_payment_currency')
     parcialidad = fields.Integer("Installment", readonly=True)
     saldo_anterior = Monetary(
         "Previous Balance", currency='currency', digits='currency',
@@ -314,6 +363,32 @@ class PagoDocumento(ModelSQL, ModelView):
     @fields.depends('invoice')
     def on_change_with_currency(self, name=None):
         return self.invoice.currency if self.invoice else None
+
+    @fields.depends('pago', '_parent_pago.currency')
+    def on_change_with_payment_currency(self, name=None):
+        return self.pago.currency if self.pago else None
+
+    def get_monto(self, name):
+        try:
+            return self._compute_monto()
+        except RateError:
+            return None
+
+    def _compute_monto(self):
+        "Amount of the payment in its own currency"
+        pool = Pool()
+        Currency = pool.get('currency.currency')
+        pago, line = self.pago, self.payment_line
+        if pago.currency == self.invoice.currency:
+            return self.amount
+        company_currency = pago.company.currency
+        amount = line.credit - line.debit
+        if pago.currency == company_currency:
+            return amount
+        if company_currency.code == 'MXN':
+            return pago.currency.round(amount / pago._mx_tipo_cambio())
+        with Transaction().set_context(date=pago.date):
+            return Currency.compute(company_currency, amount, pago.currency)
 
     def get_saldo_insoluto(self, name):
         if self.saldo_anterior is not None:
@@ -401,5 +476,8 @@ class PagoDocumento(ModelSQL, ModelView):
             parcialidad=self.parcialidad,
             saldo_anterior=self.saldo_anterior,
             pagado=self.amount,
+            monto=(
+                self._compute_monto()
+                if self.pago.currency != invoice.currency else None),
             impuestos=cfdi.prorate_taxes(
                 bytes(invoice.mx_cfdi_xml), self.amount))

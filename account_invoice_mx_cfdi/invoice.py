@@ -520,8 +520,10 @@ class Invoice(ComprobanteMixin, metaclass=PoolMeta):
     # -----------------------------------------------------------------
     def pay_invoice(self, amount, payment_method, *args, **kwargs):
         forma_pago = payment_method.mx_forma_pago
+        moneda = payment_method.mx_moneda_pago
         with Transaction().set_context(
-                mx_forma_pago=forma_pago.id if forma_pago else None):
+                mx_forma_pago=forma_pago.id if forma_pago else None,
+                mx_moneda_pago=moneda.id if moneda else None):
             return super().pay_invoice(
                 amount, payment_method, *args, **kwargs)
 
@@ -575,3 +577,7 @@ class PaymentMethod(metaclass=PoolMeta):
             ('code', '!=', '99'),
             ],
         help="Proposed on the payment complements.")
+    mx_moneda_pago = fields.Many2One(
+        'currency.currency', "Payment Currency", ondelete='RESTRICT',
+        help="The currency in which the payments are received, proposed on "
+        "the payment complements. Leave empty to use that of the move.")

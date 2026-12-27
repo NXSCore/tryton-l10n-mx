@@ -12,6 +12,7 @@ Payment Complement
 The *Payment Complement* reports to the SAT the payments received for invoices
 paid in installments or later.
 It groups the invoices paid by the same move.
+Its amount comes from the move, converted at the exchange rate used to post it.
 
 .. _model-mx.sat.code:
 

@@ -19,4 +19,6 @@
     <field name="base"/>
     <label name="amount"/>
     <field name="amount"/>
+    <label name="invoice_amount"/>
+    <field name="invoice_amount"/>
 </form>

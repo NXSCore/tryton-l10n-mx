@@ -80,7 +80,7 @@ td, th { vertical-align: top; text-align: left; padding: 0; }
 </tr></table>
 <table class="lines"><thead><tr><th>Factura pagada</th><th class="n">Parcialidad</th><th class="n">Saldo anterior</th><th class="n">Pagado</th><th class="n">Saldo pendiente</th></tr></thead>
 <tbody><tr py:for="d in p.iterfind('{*}DoctoRelacionado')">
-<td>${d.get('Folio') or ''} · ${d.get('IdDocumento')}<br/><span class="small">Objeto de impuesto: ${d.get('ObjetoImpDR')}<py:for each="t in d.iterfind('{*}ImpuestosDR/*/*')"> · ${'Ret. ' if t.tag.endswith('RetencionDR') else ''}${tax_name(t, 'DR')}: ${numero(redondeo(t.get('ImporteDR') or 0))}</py:for></span></td>
+<td>${d.get('Folio') or ''} · ${d.get('IdDocumento')}<br/><span class="small"><py:if test="d.get('MonedaDR') != p.get('MonedaP')">Moneda: ${d.get('MonedaDR')} · Equivalencia: ${d.get('EquivalenciaDR')} · </py:if>Objeto de impuesto: ${d.get('ObjetoImpDR')}<py:for each="t in d.iterfind('{*}ImpuestosDR/*/*')"> · ${'Ret. ' if t.tag.endswith('RetencionDR') else ''}${tax_name(t, 'DR')}: ${numero(redondeo(t.get('ImporteDR') or 0))}</py:for></span></td>
 <td class="n">${d.get('NumParcialidad')}</td>
 <td class="n">${numero(d.get('ImpSaldoAnt'))}</td>
 <td class="n">${numero(d.get('ImpPagado'))}</td>

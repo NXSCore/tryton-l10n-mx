@@ -42,6 +42,7 @@ IMPUESTOS = {'001': 'ISR', '002': 'IVA', '003': 'IEPS'}
 
 TWO = Decimal('0.01')
 SIX = Decimal('0.000001')
+TEN = Decimal('0.0000000001')
 
 
 def money(value, exp=TWO):
@@ -109,16 +110,24 @@ class Concepto:
 class PagoDocumento:
     "Invoice paid, totally or partially"
     uuid: str
-    moneda: str              # the same as the payment
+    moneda: str
     parcialidad: int
     saldo_anterior: Decimal
     pagado: Decimal
+    monto: Decimal = None    # in the currency of the payment, if different
     folio: str = None
     impuestos: list = field(default_factory=list)
 
     @property
     def saldo_insoluto(self):
         return self.saldo_anterior - self.pagado
+
+    @property
+    def equivalencia(self):
+        "Units of the currency of the invoice per unit of that of the payment"
+        if self.monto is None:
+            return Decimal(1)
+        return money(self.pagado / self.monto, TEN)
 
 
 @dataclass
@@ -132,7 +141,9 @@ class Pago:
 
     @property
     def monto(self):
-        return sum((d.pagado for d in self.documentos), Decimal(0))
+        return sum((
+                d.pagado if d.monto is None else d.monto
+                for d in self.documentos), Decimal(0))
 
 
 @dataclass
@@ -365,17 +376,28 @@ def prorate_taxes(xml, pagado):
 
 
 def _pago_totals(pago):
-    "Taxes of the payment: withheld by tax, transferred by rate"
+    """Taxes of the payment: withheld by tax, transferred by rate.
+
+    They are in the currency of the payment.
+    """
     retenciones, traslados = OrderedDict(), OrderedDict()
     for documento in pago.documentos:
         for x in documento.impuestos:
             if x.retencion:
                 retenciones[x.impuesto] = (
-                    retenciones.get(x.impuesto, Decimal(0)) + x.importe)
+                    retenciones.get(x.impuesto, Decimal(0))
+                    + x.importe / documento.equivalencia)
             else:
                 key = (x.impuesto, x.tipo_factor, x.tasa)
                 base, importe = traslados.get(key, (Decimal(0), Decimal(0)))
-                traslados[key] = (base + x.base, importe + x.importe)
+                traslados[key] = (
+                    base + x.base / documento.equivalencia,
+                    importe + x.importe / documento.equivalencia)
+    # The totals are computed from the rounded amounts
+    for key, importe in retenciones.items():
+        retenciones[key] = money(importe, SIX)
+    for key, amounts in traslados.items():
+        traslados[key] = tuple(money(a, SIX) for a in amounts)
     return retenciones, traslados
 
 
@@ -407,12 +429,15 @@ def _build_pagos(parent, pagos):
         _set(n_pago, 'NumOperacion', clean(pago.num_operacion, 100))
         add('MontoTotalPagos', pago.monto, rate)
 
+        # With several currencies the SAT uses 10 decimals also for the 1
+        several = any(d.monto is not None for d in pago.documentos)
         for d in pago.documentos:
             n_doc = etree.SubElement(n_pago, p('DoctoRelacionado'))
             _set(n_doc, 'IdDocumento', d.uuid)
             _set(n_doc, 'Folio', clean(d.folio, 40))
             _set(n_doc, 'MonedaDR', d.moneda)
-            _set(n_doc, 'EquivalenciaDR', '1')
+            _set(n_doc, 'EquivalenciaDR',
+                fmt(d.equivalencia, TEN) if several else '1')
             _set(n_doc, 'NumParcialidad', d.parcialidad)
             _set(n_doc, 'ImpSaldoAnt', fmt(d.saldo_anterior))
             _set(n_doc, 'ImpPagado', fmt(d.pagado))

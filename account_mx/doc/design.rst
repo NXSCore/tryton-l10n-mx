@@ -27,7 +27,10 @@ number of times.
   offset each other.
 * If the period of the payment is closed, the move uses the current date.
 * The taxes of invoices in foreign currency use the exchange rate of the
-  invoice.
+  payment.
+  The difference with the amount posted by the invoice reduces the currency
+  exchange gain or loss of the payment, because it is not of the company.
+* An invoice and the credit note that settles it use the rate of the invoice.
 * A write-off counts as a payment.
 
 .. seealso::
